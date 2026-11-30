@@ -49,6 +49,10 @@ const NAV = [
 ]
 
 
+// The full menu shows from this width up; below it the hamburger menu (Jim, 30 Nov 2026: 130px under
+// Tailwind's xl, 1280px). Keep MOBILE_UP_PX and the min-[1150px] classes below the same number.
+const MOBILE_UP_PX = 1150
+
 const isActive = (pathname, href) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`))
 
 function Dropdown({ item, pathname, onNavigate, align = 'left' }) {
@@ -105,6 +109,15 @@ export default function AppNavbar() {
 
   const closeAll = () => { setMobileOpen(false); setProfileOpen(false) }
 
+  // Collapse the hamburger menu by itself when the window grows past the breakpoint, and on every page change.
+  useEffect(() => {
+    const wide = window.matchMedia(`(min-width: ${MOBILE_UP_PX}px)`)
+    const onChange = e => e.matches && setMobileOpen(false)
+    wide.addEventListener('change', onChange)
+    return () => wide.removeEventListener('change', onChange)
+  }, [])
+  useEffect(() => { setMobileOpen(false); setProfileOpen(false) }, [pathname])
+
   return (
     <nav
       className={cn(
@@ -114,10 +127,10 @@ export default function AppNavbar() {
     >
       <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
-              className="rounded-md p-2 text-blue-100 hover:bg-white/15 hover:text-white xl:hidden"
+              className="rounded-md p-2 text-blue-100 hover:bg-white/15 hover:text-white min-[1150px]:hidden"
               aria-label="Open main menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(o => !o)}
@@ -125,7 +138,7 @@ export default function AppNavbar() {
               {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
             <Link href="/" className="flex shrink-0 items-center gap-2" onClick={closeAll}>
-              <Image src="/images/timebars-ltd-logo-final-w.svg" alt="Timebars Ltd." width={150} height={48} className="h-12 w-auto" priority />
+              <Image src="/images/timebars-ltd-logo-final-w.svg" alt="Timebars Ltd." width={150} height={48} className="h-9 w-auto sm:h-12" priority />
               <span className="hidden pr-2 text-sm font-semibold text-blue-100 sm:inline">Cloud</span>
               {!IS_PROD && (
                 <span className="rounded bg-white px-2 py-0.5 text-xs font-bold tracking-wide text-red-800" title="Not production">
@@ -133,7 +146,7 @@ export default function AppNavbar() {
                 </span>
               )}
             </Link>
-            <div className="ml-2 hidden items-center gap-0.5 xl:flex">
+            <div className="ml-2 hidden items-center gap-0.5 min-[1150px]:flex">
               {items.map(item =>
                 item.children ? (
                   <Dropdown key={item.label} item={item} pathname={pathname} />
@@ -150,7 +163,7 @@ export default function AppNavbar() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {signedIn ? (
               <div className="relative">
                 <button
@@ -179,7 +192,7 @@ export default function AppNavbar() {
               </div>
             ) : (
               status !== 'loading' && (
-                <Link href="/auth/signin" className="rounded-md bg-white px-4 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50">
+                <Link href="/auth/signin" className="whitespace-nowrap rounded-md bg-white px-3 py-2 sm:px-4 text-sm font-medium text-blue-900 hover:bg-blue-50">
                   Sign In
                 </Link>
               )
@@ -189,7 +202,7 @@ export default function AppNavbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-white/20 px-2 pb-3 pt-2 xl:hidden">
+        <div className="border-t border-white/20 px-2 pb-3 pt-2 min-[1150px]:hidden">
           {items.flatMap(item => (item.children ? item.children : [item])).map(item => (
             <Link
               key={item.href}
@@ -201,6 +214,15 @@ export default function AppNavbar() {
               {item.label}
             </Link>
           ))}
+          {!signedIn && status !== 'loading' && (
+            <Link
+              href="/auth/signin"
+              onClick={closeAll}
+              className="mt-2 block rounded-md bg-white px-3 py-2 text-base font-medium text-blue-900 hover:bg-blue-50"
+            >
+              Sign In
+            </Link>
+          )}
         </div>
       )}
     </nav>
