@@ -8,12 +8,18 @@ cd /home/jcox/docker/tbhelp
 
 2026.11.06
 2026.11.15
+2026.11.28
 
-NWI cust id TB-KW7R4R6PEV
-join code: 9VB7-PGSZ-4DR5-GP4Z
 
 # use this for force pull on reused tag
 docker compose pull && docker compose up -d --force-recreate
+
+
+# Get started with Twilio
+jimecox@live.ca pd4g$
+
+# Use this when pushing same tag in one day
+cd /docker/compose/tbApps/tbwww && TB_PULL=1 ./deploy.sh
 
 
 docker stats is command to see high cpu or this is better
