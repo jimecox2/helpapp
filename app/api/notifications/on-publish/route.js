@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { getMyOrders, getNotificationsByOrder, fetchProjectDataFromPubset, updateNotification } from '@/crud/coreCrud';
 import { evaluateInProgressProjects } from '@/lib/notifications/notificationEvaluator';
-import { sendNotificationBasedOnEscalation } from '@/lib/notifications/twilio';
+import { deliverAlert } from '@/lib/notifications/deliver';
 import { API_URL, FRONTEND_URL } from '@/config/site';
 
 // CORS is configured centrally in next.config.mjs for this route.
@@ -147,16 +147,11 @@ export async function POST(request) {
     for (const notification of evaluation.notifications) {
       const { notificationConfig, flaggedProjects, managerName, projectCount } = notification;
       try {
-        await sendNotificationBasedOnEscalation(
-          notificationConfig,
-          flaggedProjects,
-          {
-            title: `Publish Alert — ${projectCount} Project${projectCount > 1 ? 's' : ''} Need Attention`,
-            url: `${FRONTEND_URL}/admin/notifications`,
-            url_title: 'View PPM Dashboard',
-          },
-          jwt
-        );
+        const delivery = await deliverAlert(notificationConfig, flaggedProjects, { url: `${FRONTEND_URL}/admin/notifications` });
+        if (delivery.sent === 0) {
+          results.push({ manager: managerName, status: 'failed', error: 'No channel delivered', delivery: delivery.results });
+          continue;
+        }
 
         // Update Strapi record — persistent dedup entry (Layer 2)
         try {
@@ -174,7 +169,7 @@ export async function POST(request) {
           console.error(`❌ Failed to update Strapi notification record for ${managerName}:`, updateErr);
         }
 
-        results.push({ manager: managerName, status: 'sent', projectCount });
+        results.push({ manager: managerName, status: 'sent', projectCount, delivery: delivery.results });
         console.log(`✅ on-publish notification sent to ${managerName}`);
       } catch (err) {
         console.error(`❌ on-publish: failed to send notification to ${managerName}:`, err);

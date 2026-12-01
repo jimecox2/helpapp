@@ -19,12 +19,13 @@ import { formatTimeForStrapi } from '@/lib/helpers/customfunctions';
 
 const schema = z.object({
   manager_name: z.string().min(2, 'Manager name must be at least 2 characters'),
-  manager_phone: z.string().min(10, 'Phone number must be at least 10 characters'),
+  manager_phone: z.string(),
   manager_email: z.string().email('Invalid email address'),
   timezone: z.string().min(1, 'Timezone is required'),
   is_active: z.boolean(),
   primary_channel: z.string().min(1, 'Primary channel is required'),
   secondary_channel: z.string(),
+  pushover_user_key: z.string().optional(),
   business_hours_only: z.boolean(),
   quiet_hours_start: z.string(),
   quiet_hours_end: z.string(),
@@ -44,7 +45,10 @@ const schema = z.object({
   escalation_phone: z.string().optional(),
   notes: z.string().optional(),
   order_id: z.number().min(1, 'Order selection is required'),
-});
+}).refine(
+  d => ![d.primary_channel, d.secondary_channel].includes('sms') || d.manager_phone.replace(/\D/g, '').length >= 10,
+  { message: 'Text messages need a mobile phone with at least 10 digits', path: ['manager_phone'] }
+);
 
 const getProductType = (orderData) => {
   const code = (orderData?.product?.product_code || '').toUpperCase();
@@ -84,8 +88,18 @@ const riskOptions = [
   { value: 'Extremely Complex and Risky', label: '91-100 Extremely Complex and Risky' },
 ];
 
-const NotificationForm = ({ notificationData = null, orderData = null, onSuccess }) => {
+// Channel names people see. Only channels the server has keys for are offered (see lib/notifications/channels.js).
+const CHANNEL_OPTIONS = [
+  { value: 'sms', label: 'Text message (SMS)' },
+  { value: 'email', label: 'Email' },
+  { value: 'push', label: 'Push alert (Pushover app)' },
+];
+
+const NotificationForm = ({ notificationData = null, orderData = null, onSuccess, channels = null }) => {
   const productType = getProductType(orderData);
+  const isAvailable = (c) => !channels || !!channels[c]?.available;
+  const availableChannels = CHANNEL_OPTIONS.filter(o => isAvailable(o.value));
+  const firstChannel = availableChannels[0]?.value || 'sms';
   const { data: session } = useSession();
   const [orders, setOrders] = useState([]);
   const [formData, setFormData] = useState({
@@ -94,8 +108,9 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
     manager_email: '',
     timezone: 'America/New_York',
     is_active: true,
-    primary_channel: 'sms',
-    secondary_channel: 'email',
+    primary_channel: firstChannel,
+    secondary_channel: 'none',
+    pushover_user_key: '',
     business_hours_only: true,
     quiet_hours_start: '06:00:00',
     quiet_hours_end: '18:00:00',
@@ -145,11 +160,8 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
   // Populate form if editing
   useEffect(() => {
     if (notificationData) {
-      console.log('Edit mode - notificationData:', notificationData);
-      console.log('Edit mode - orderData:', orderData);
       
       const orderIdValue = (notificationData.order_id || notificationData.order?.id || orderData?.id)?.toString() || '';
-      console.log('Setting order_id to:', orderIdValue);
       
       setFormData({
         manager_name: notificationData.manager_name || '',
@@ -157,8 +169,9 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         manager_email: notificationData.manager_email || '',
         timezone: notificationData.timezone || 'America/New_York',
         is_active: notificationData.is_active ?? true,
-        primary_channel: notificationData.primary_channel || 'sms',
-        secondary_channel: notificationData.secondary_channel || 'email',
+        primary_channel: notificationData.primary_channel || firstChannel,
+        secondary_channel: notificationData.secondary_channel || 'none',
+        pushover_user_key: notificationData.pushover_user_key || '',
         business_hours_only: notificationData.business_hours_only ?? true,
         quiet_hours_start: notificationData.quiet_hours_start || '06:00:00',
         quiet_hours_end: notificationData.quiet_hours_end || '18:00:00',
@@ -204,7 +217,6 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         validOrderId = parseInt(formData.order_id);
       }
 
-      console.log('Order ID for validation:', validOrderId);
 
       // Convert string numbers to actual numbers for validation
       const processedData = {
@@ -223,10 +235,8 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         quiet_hours_end: formatTimeForStrapi(formData.quiet_hours_end),
       };
 
-      console.log('Processed data before validation:', processedData);
       
       const validatedData = schema.parse(processedData);
-      console.log('Validation successful:', validatedData);
 
       // Prepare data for Strapi (wrap in data object)
       const strapiData = {
@@ -236,6 +246,8 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         }
       };
       delete strapiData.data.order_id; // Remove the temp field
+      // Strapi's secondary_channel list has no "none": no second channel is stored as empty.
+      if (strapiData.data.secondary_channel === 'none') strapiData.data.secondary_channel = null;
 
       if (isEditMode) {
         // Update existing notification
@@ -292,10 +304,10 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         <form onSubmit={handleSubmit} className="space-y-6">
           <Tabs defaultValue="basic" className="w-full">
             <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="basic">Basic Info</TabsTrigger>
-              <TabsTrigger value="preferences">Preferences</TabsTrigger>
-              <TabsTrigger value="thresholds">Thresholds</TabsTrigger>
-              <TabsTrigger value="escalation">Escalation</TabsTrigger>
+              <TabsTrigger value="basic">1. Who</TabsTrigger>
+              <TabsTrigger value="preferences">2. How and when</TabsTrigger>
+              <TabsTrigger value="thresholds">3. Thresholds</TabsTrigger>
+              <TabsTrigger value="escalation">4. Executive text</TabsTrigger>
             </TabsList>
 
             {/* Basic Information Tab */}
@@ -328,7 +340,7 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="manager_name">Target User Name *</Label>
+                  <Label htmlFor="manager_name">Person to alert *</Label>
                   <Input
                     id="manager_name"
                     value={formData.manager_name}
@@ -339,13 +351,14 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="manager_phone">Phone Number *</Label>
+                  <Label htmlFor="manager_phone">Mobile phone</Label>
                   <Input
                     id="manager_phone"
                     value={formData.manager_phone}
                     onChange={(e) => handleChange('manager_phone', e.target.value)}
-                    placeholder="+16292765378"
+                    placeholder="+1 416 555 0199"
                   />
+                  <p className="text-xs text-gray-500">With the country code. Used for text messages.</p>
                   {errors.manager_phone && <p className="text-red-500 text-sm">{errors.manager_phone}</p>}
                 </div>
 
@@ -387,7 +400,7 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
                   />
                   <Label 
                     title="Uncheck to stop notifications to this person."
-                    htmlFor="is_active">Is Active?</Label>
+                    htmlFor="is_active">Alerts on for this person</Label>
                 </div>
               </div>
             </TabsContent>
@@ -395,34 +408,60 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
             {/* Preferences Tab */}
             <TabsContent value="preferences" className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {availableChannels.length === 0 && (
+                  <div className="md:col-span-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    No delivery channel is set up on this server yet, so this alert cannot be sent. Your Administrator
+                    adds a Brevo, Twilio or Pushover key on the Notification Setup page.
+                  </div>
+                )}
                 <div className="space-y-2">
-                  <Label htmlFor="primary_channel">Primary Channel</Label>
+                  <Label htmlFor="primary_channel">Send alerts by</Label>
                   <Select onValueChange={(value) => handleChange('primary_channel', value)} value={formData.primary_channel}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="sms">SMS</SelectItem>
-                      <SelectItem value="push">Push Notification</SelectItem>
-                      <SelectItem value="email">Email</SelectItem>
+                      {CHANNEL_OPTIONS.filter(o => isAvailable(o.value) || o.value === formData.primary_channel).map(o => (
+                        <SelectItem key={o.value} value={o.value} disabled={!isAvailable(o.value)}>
+                          {o.label}{isAvailable(o.value) ? '' : ' (not set up)'}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
+                  {!isAvailable(formData.primary_channel) && (
+                    <p className="text-xs text-red-600">This channel is not set up on this server. Pick another one.</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="secondary_channel">Secondary Channel</Label>
+                  <Label htmlFor="secondary_channel">Also send by (optional)</Label>
                   <Select onValueChange={(value) => handleChange('secondary_channel', value)} value={formData.secondary_channel}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="sms">SMS</SelectItem>
-                      <SelectItem value="push">Push Notification</SelectItem>
-                      <SelectItem value="email">Email</SelectItem>
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">Nothing else</SelectItem>
+                      {CHANNEL_OPTIONS.filter(o => o.value !== formData.primary_channel && (isAvailable(o.value) || o.value === formData.secondary_channel)).map(o => (
+                        <SelectItem key={o.value} value={o.value} disabled={!isAvailable(o.value)}>
+                          {o.label}{isAvailable(o.value) ? '' : ' (not set up)'}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
+
+                {isAvailable('push') && (formData.primary_channel === 'push' || formData.secondary_channel === 'push') && (
+                  <div className="space-y-2 md:col-span-2">
+                    <Label htmlFor="pushover_user_key">Pushover user key</Label>
+                    <Input
+                      id="pushover_user_key"
+                      value={formData.pushover_user_key}
+                      onChange={(e) => handleChange('pushover_user_key', e.target.value)}
+                      placeholder="From the person's Pushover app: Settings, Your User Key"
+                    />
+                    <p className="text-xs text-gray-500">Leave empty to use the server's default Pushover user.</p>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="quiet_hours_start">Quiet Hours Start</Label>
@@ -689,6 +728,15 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
 
             {/* Escalation Tab */}
             <TabsContent value="escalation" className="space-y-4">
+              {!isAvailable('sms') && (
+                <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  Text messages are not set up on this server, so executive texts cannot be sent.
+                </div>
+              )}
+              <p className="text-sm text-gray-600">
+                Projects whose <strong>Escalation Level</strong> is <strong>Executives</strong> (Core Detail form) are also
+                texted to the number below.
+              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -699,7 +747,7 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
                   <Label
                     htmlFor="enable_escalation"
                     title="Check to enable SMS messagging to the Phone number below. The Escalation Level field on the project must be set to Executives. Use the Core Detail form available from the Project Green Bar."
-                  >Enable Escalation</Label>
+                  >Text executives</Label>
                 </div>
 
                 <div className="space-y-2">
@@ -727,12 +775,12 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="escalation_phone">Escalation Phone</Label>
+                  <Label htmlFor="escalation_phone">Executive mobile phone</Label>
                   <Input
                     id="escalation_phone"
                     value={formData.escalation_phone}
                     onChange={(e) => handleChange('escalation_phone', e.target.value)}
-                    placeholder="+16292765378"
+                    placeholder="+1 416 555 0199"
                     disabled={!formData.enable_escalation}
                   />
                 </div>
@@ -757,7 +805,7 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
             </Button>
           </div>
           
-          {/* Debug errors - remove this after fixing */}
+          {/* Validation errors */}
           {Object.keys(errors).length > 0 && (
             <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded">
               <h4 className="font-medium text-red-800 mb-2">Validation Errors:</h4>

@@ -32,10 +32,9 @@ const NAV = [
   {
     label: 'Notifications',
     children: [
-      { label: 'Notification Settings', href: '/admin/notifications' },
-      { label: 'Notification History', href: '/admin/notifications/history' },
-      { label: 'Test Pushover / SMS', href: '/admin/testnotifications', adminOnly: true },
-      { label: 'Notification Control Panel', href: '/admin', adminOnly: true },
+      { label: 'Project Alerts', href: '/admin/notifications' },
+      { label: 'Alert History', href: '/admin/notifications/history' },
+      { label: 'Notification Setup (IT)', href: '/admin/notifications/setup', adminOnly: true },
     ],
   },
   {

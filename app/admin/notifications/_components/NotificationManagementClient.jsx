@@ -16,6 +16,7 @@ const NotificationManagementClient = ({
   notificationData = null, 
   initialNotifications = [], 
   session,
+  channels = null,
   mode = 'add' // 'add' or 'edit'
 }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -59,12 +60,13 @@ const NotificationManagementClient = ({
           </DialogTrigger>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Edit Notification - {notificationData?.manager_name}</DialogTitle>
+              <DialogTitle>Edit alert for {notificationData?.manager_name}</DialogTitle>
             </DialogHeader>
             <NotificationForm 
               notificationData={notificationData}
               orderData={orderData} // Pass order data to form
               onSuccess={handleSuccess}
+              channels={channels}
             />
           </DialogContent>
         </Dialog>
@@ -118,17 +120,18 @@ const NotificationManagementClient = ({
       <DialogTrigger asChild>
         <Button size="sm">
           <Plus className="w-4 h-4 mr-1" />
-          Add Notification
+          Add a person
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Notification</DialogTitle>
+          <DialogTitle>Add a person to alert</DialogTitle>
         </DialogHeader>
         <NotificationForm 
           notificationData={{ order_id: orderId }}
           orderData={orderData} // Pass order data to form for add mode too
           onSuccess={handleSuccess}
+              channels={channels}
         />
       </DialogContent>
     </Dialog>

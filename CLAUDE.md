@@ -678,3 +678,20 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 - Copies of tbwww, kept the same (only import paths differ; last synced 23 Nov 2026): `lib/org/orgRules.js`, `lib/orders/seatRules.js`,
   `lib/orders/seatPrice.js`, `lib/orders/licenseOrders.js` (tbwww `lib/licenseOrders.js`), `lib/strapiAdmin.js`,
   `tests/fakeStrapi.mjs`. All writes use `STRAPI_ADMIN_TOKEN` on the server.
+
+## Project alerts (notifications) (Jim, 1 Dec 2026)
+
+- **Project Alerts** `/admin/notifications` (every signed-in user): people to alert, how (text / email / Pushover),
+  thresholds, executive text, "Send now", and a preview. **Notification Setup (IT)** `/admin/notifications/setup`:
+  Administrator only (role read again from Strapi, `lib/notifications/access.js`): which keys are set, where they
+  go, a one-channel test, and **Send test** per person (ignores thresholds, quiet hours and the daily limit).
+  `/admin/testnotifications` redirects there.
+- Channels come from the server's keys only (`lib/notifications/channels.js`; values never leave the server):
+  text = Brevo (`BREVO_API_KEY` + `BREVO_SMS_SENDER`) or Twilio (`TWILIO_*`; Brevo wins unless `SMS_PROVIDER=twilio`),
+  email = Brevo (`BREVO_API_KEY` + `NOTIFICATION_EMAIL_FROM`), push = Pushover (`PUSHOVER_APP_TOKEN`, per-person
+  `pushover_user_key`, `PUSHOVER_USER_KEY` default). A channel without keys is hidden from the form's choices.
+- Every send goes through `deliverAlert()` (`lib/notifications/deliver.js`): publish check, scheduled run,
+  `/api/notifications/send` (Send now / Send test), and `/api/notifications/test` (setup page, Administrator).
+  No STOP wording in texts (Brevo turns those into marketing SMS).
+- Keys: tbown `secrets.env` (listed in `templates/scripts/make-secrets.py`, copied to tbhelp `.secrets.env`).
+- Test: `npm run test:notifications` (providers stubbed, no key needed).

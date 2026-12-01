@@ -141,10 +141,10 @@ const NotificationTestButton = ({ pjRows, notificationSettings, orderList, sessi
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 text-orange-500" />
-          Notification Testing & Message Generation
+          Preview: which projects would trigger alerts
         </CardTitle>
         <CardDescription>
-          Manually trigger the notification evaluation algorithm to test with current project data and generate individual notification messages for each active manager configuration.
+          Checks your published in-progress projects against every active person's thresholds and shows the message each would get. Nothing is sent from here: use Send now on a person to send.
         </CardDescription>
       </CardHeader>
       
@@ -159,12 +159,12 @@ const NotificationTestButton = ({ pjRows, notificationSettings, orderList, sessi
             {isRunning ? (
               <>
                 <RefreshCw className="h-4 w-4 animate-spin" />
-                Running Test...
+                Checking...
               </>
             ) : (
               <>
                 <Play className="h-4 w-4" />
-                Run Manual Test
+                Run preview
               </>
             )}
           </Button>

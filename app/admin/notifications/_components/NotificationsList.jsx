@@ -8,6 +8,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Badge } from "@/components/ui/badge";
 import moment from 'moment';
 import NotificationManagementClient from './NotificationManagementClient';
+import SendAlertButton from './SendAlertButton';
+
+const CHANNEL_NAMES = { sms: 'Text', email: 'Email', push: 'Pushover' };
 
 const getProductType = (order) => {
   const code = (order?.product?.product_code || '').toUpperCase();
@@ -25,7 +28,12 @@ const PRODUCT_LABELS = {
 };
 
 
-const NotificationsList = ({ orderList, orderNotifications, session }) => {
+const NotificationsList = ({ orderList, orderNotifications, session, channels = null, isAdmin = false }) => {
+  const channelText = (c) => {
+    if (!c || c === 'none') return null;
+    const ok = !channels || channels[c]?.available;
+    return <span className={ok ? '' : 'text-red-600'}>{CHANNEL_NAMES[c] || c}{ok ? '' : ' (not set up)'}</span>;
+  };
   const formatTime = (timeString) => {
     if (!timeString) return 'N/A';
     return moment(timeString, 'HH:mm:ss').format('h:mm A');
@@ -115,13 +123,14 @@ const NotificationsList = ({ orderList, orderNotifications, session }) => {
                 <div className="border-t pt-4">
                   <div className="flex justify-between items-center mb-4">
                     <h4 className="text-md font-medium text-gray-900">
-                      Manager Notifications ({notifications.length})
+                      People to alert ({notifications.length})
                     </h4>
                     <NotificationManagementClient
                       orderId={order.id}
                       orderData={order} // Pass the full order data
                       initialNotifications={notifications}
                       session={session}
+                      channels={channels}
                     />
                   </div>
 
@@ -129,10 +138,10 @@ const NotificationsList = ({ orderList, orderNotifications, session }) => {
                     <div className="bg-gray-50 rounded-lg p-4 text-center">
                       <BellOff className="mx-auto h-8 w-8 text-gray-400 mb-2" />
                       <p className="text-sm text-gray-500">
-                        No notifications configured for this order
+                        Nobody is set up to get alerts for this licence yet
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
-                        Click "Add Notification" to set up manager alerts
+                        Press "Add a person" to choose who is alerted, how, and at which thresholds
                       </p>
                     </div>
                   ) : (
@@ -167,7 +176,8 @@ const NotificationsList = ({ orderList, orderNotifications, session }) => {
                                   <span className="font-medium">Email:</span> {notification.manager_email}
                                 </div>
                                 <div>
-                                  <span className="font-medium">Delivery:</span> {notification.primary_channel}
+                                  <span className="font-medium">Delivery:</span> {channelText(notification.primary_channel || 'push')}
+                                  {notification.secondary_channel && notification.secondary_channel !== notification.primary_channel && <> + {channelText(notification.secondary_channel)}</>}
                                 </div>
                                 <div>
                                   <span className="font-medium">Timezone:</span> {notification.timezone}
@@ -213,8 +223,8 @@ const NotificationsList = ({ orderList, orderNotifications, session }) => {
                                   {formatTime(notification.quiet_hours_start)} - {formatTime(notification.quiet_hours_end)}
                                 </div>
                                 <div>
-                                  <span className="font-medium">Escalation:</span>
-                                  {notification.enable_escalation ? 'Enabled' : 'Disabled'}
+                                  <span className="font-medium">Executive text:</span>{' '}
+                                  {notification.enable_escalation ? (notification.escalation_phone || 'on, no phone') : 'off'}
                                 </div>
                               </div>
 
@@ -225,15 +235,17 @@ const NotificationsList = ({ orderList, orderNotifications, session }) => {
                               )}
                             </div>
 
-                            <div className="flex space-x-2 ml-4 flex-shrink-0">
+                            <div className="flex flex-col items-end gap-2 ml-4 flex-shrink-0">
                               <NotificationManagementClient
                                 orderId={order.id}
                                 orderData={order} // Pass the full order data
                                 notificationData={notification}
                                 initialNotifications={notifications}
                                 session={session}
+                                channels={channels}
                                 mode="edit"
                               />
+                              <SendAlertButton notificationId={notification.id} active={notification.is_active} isAdmin={isAdmin} />
                             </div>
                           </div>
                         </div>

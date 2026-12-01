@@ -2,8 +2,9 @@
 import { NextResponse } from 'next/server';
 import { updateNotification, getMyOrders, getNotificationsByOrder, fetchProjectDataFromPubset } from '@/crud/coreCrud';
 import { evaluateInProgressProjects } from '@/lib/notifications/notificationEvaluator';
-import { shouldSendNotificationNew } from '@/lib/notifications/pushover';
-import { sendNotificationBasedOnEscalation } from '@/lib/notifications/twilio';
+import { shouldSendNotificationNew } from '@/lib/notifications/schedule';
+import { deliverAlert } from '@/lib/notifications/deliver';
+import { getChannelStatus } from '@/lib/notifications/channels';
 
 import { FRONTEND_URL } from '@/config/site';
 
@@ -42,9 +43,7 @@ export async function POST(request) {
       }, { status: 500 });
     }
 
-    // Check Twilio configuration for escalations
-    const twilioConfigured = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER);
-    console.log(`📱 Twilio SMS: ${twilioConfigured ? 'Configured' : 'Not configured (escalations will use Pushover only)'}`);
+    console.log('📡 Channels:', JSON.stringify(getChannelStatus()));
 
     // Fetch all active notification configurations
     console.log('📋 Fetching notification configurations...');
@@ -185,36 +184,14 @@ export async function POST(request) {
         const userTime = new Date().toLocaleString('en-US', { timeZone: notificationConfig.timezone });
         console.log(`📤 Sending notification to ${managerName} (${notificationConfig.timezone}: ${userTime})...`);
         
-        const isEscalated = notificationConfig?.enable_escalation || false;
-        const hasEscalationPhone = !!notificationConfig?.escalation_phone;
-        
-        console.log(`   📱 Escalation: ${isEscalated ? 'Enabled' : 'Disabled'}`);
-        console.log(`   ☎️ SMS Phone: ${hasEscalationPhone ? notificationConfig.escalation_phone : 'Not set'}`);
-        
-        const result = await sendNotificationBasedOnEscalation(
-          notificationConfig,
-          projects,
-          {
-            title: `PPM Alert - ${projects.length} Project${projects.length > 1 ? 's' : ''} Need Attention`,
-            url: `${FRONTEND_URL}/admin/notifications`,
-            url_title: 'View PPM Dashboard'
-          },
-          systemJWT
-        );
-
-        console.log(`✅ Notification sent successfully to ${managerName}`);
-        
-        // Log what was sent
-        if (result.primary) {
-          console.log(`   📧 Pushover: Sent (Message ID: ${result.primary.request_id || 'N/A'})`);
-        }
-        if (result.escalation && !result.escalation.skipped) {
-          console.log(`   📱 SMS: Sent to ${notificationConfig.escalation_phone} (Message ID: ${result.escalation.messageId})`);
-        } else if (result.escalation?.skipped) {
-          console.log(`   📱 SMS: Skipped (${result.escalation.reason})`);
+        const delivery = await deliverAlert(notificationConfig, projects, { url: `${FRONTEND_URL}/admin/notifications` });
+        delivery.results.forEach(r => console.log(`   ${r.channel} ${r.to || ''}: ${r.status}${r.reason ? ` (${r.reason})` : ''}`));
+        if (delivery.sent === 0) {
+          notificationResults.push({ manager: managerName, status: 'failed', error: 'No channel delivered', delivery: delivery.results, timezone: notificationConfig.timezone });
+          continue;
         }
 
-// Update last_notification_sent and notification_count_today
+        // Update last_notification_sent and notification_count_today
         try {
           await updateNotification(systemJWT, {
             data: {
@@ -235,12 +212,7 @@ export async function POST(request) {
           projectCount: projects.length,
           timezone: notificationConfig.timezone,
           userLocalTime: userTime,
-          channels: {
-            pushover: !!result.primary,
-            sms: result.escalation && !result.escalation.skipped ? true : false,
-            smsPhone: notificationConfig?.escalation_phone || null
-          },
-          result: result
+          delivery: delivery.results
         });
 
       } catch (error) {
@@ -257,7 +229,7 @@ export async function POST(request) {
     const sent = notificationResults.filter(r => r.status === 'sent').length;
     const skipped = notificationResults.filter(r => r.status === 'skipped').length;
     const failed = notificationResults.filter(r => r.status === 'failed').length;
-    const smsCount = notificationResults.filter(r => r.channels?.sms).length;
+    const smsCount = notificationResults.filter(r => (r.delivery || []).some(d => d.channel === 'sms' && d.status === 'sent')).length;
 
     console.log(`📊 Notification Summary: ${sent} sent, ${skipped} skipped, ${failed} failed`);
     console.log(`📱 SMS Summary: ${smsCount} escalation SMS sent`);
@@ -271,8 +243,8 @@ export async function POST(request) {
         sent: sent,
         skipped: skipped,
         failed: failed,
-        smsEscalations: smsCount,
-        twilioConfigured: twilioConfigured
+        textMessagesSent: smsCount,
+        channels: getChannelStatus()
       },
       results: notificationResults,
       evaluation: evaluationResult.summary,
@@ -290,55 +262,11 @@ export async function POST(request) {
 }
 
 export async function GET() {
-  try {
-    const twilioConfigured = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER);
-    const pushoverConfigured = !!(process.env.PUSHOVER_APP_TOKEN && process.env.PUSHOVER_USER_KEY);
-    const jwtConfigured = !!process.env.NOTIFICATION_STRAPI_KEY;
-    
-    console.log('📋 Configuration check:');
-    console.log(`   Pushover: ${pushoverConfigured ? 'Configured' : 'Missing'}`);
-    console.log(`   Twilio: ${twilioConfigured ? 'Configured' : 'Missing'}`);
-    console.log(`   JWT: ${jwtConfigured ? 'Configured' : 'Missing'}`);
-    
-    if (pushoverConfigured) {
-      console.log(`   - PUSHOVER_APP_TOKEN: Set`);
-      console.log(`   - PUSHOVER_USER_KEY: Set`);
-    }
-    
-    if (twilioConfigured) {
-      console.log(`   - TWILIO_ACCOUNT_SID: Set`);
-      console.log(`   - TWILIO_AUTH_TOKEN: Set`);
-      console.log(`   - TWILIO_PHONE_NUMBER: ${process.env.TWILIO_PHONE_NUMBER}`);
-    }
-    
-    return NextResponse.json({ 
-      message: 'Automated notification endpoint', 
-      schedule: 'Every 4 hours, 24/7 (timezone logic handled per user)',
-      status: 'ready',
-      features: {
-        pushover: pushoverConfigured,
-        sms: twilioConfigured,
-        systemAuth: jwtConfigured ? 'JWT (NOTIFICATION_STRAPI_KEY)' : 'Not configured'
-      },
-      authMethod: 'JWT via NOTIFICATION_STRAPI_KEY',
-      twilioPhone: process.env.TWILIO_PHONE_NUMBER || 'Not configured',
-      configDetails: {
-        pushover: {
-          appToken: !!process.env.PUSHOVER_APP_TOKEN,
-          userKey: !!process.env.PUSHOVER_USER_KEY
-        },
-        twilio: {
-          accountSid: !!process.env.TWILIO_ACCOUNT_SID,
-          authToken: !!process.env.TWILIO_AUTH_TOKEN,
-          phoneNumber: !!process.env.TWILIO_PHONE_NUMBER
-        }
-      }
-    });
-  } catch (error) {
-    console.error('❌ Error in GET endpoint:', error);
-    return NextResponse.json({ 
-      error: 'Internal server error', 
-      details: error.message 
-    }, { status: 500 });
-  }
+  // Booleans only: which channels this server can use. No key values or phone numbers.
+  return NextResponse.json({
+    message: 'Automated notification endpoint (POST from send-notification.sh)',
+    status: 'ready',
+    channels: getChannelStatus(),
+    systemAuth: !!process.env.NOTIFICATION_STRAPI_KEY,
+  });
 }

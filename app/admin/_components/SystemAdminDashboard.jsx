@@ -146,10 +146,10 @@ const SystemAdminDashboard = ({ session }) => {
                         <Button
                             className="h-30 flex flex-col items-center justify-center space-y-2"
                             variant="outline"
-                            onClick={() => window.location.href = '/admin/testnotifications'}
+                            onClick={() => window.location.href = '/admin/notifications/setup'}
                         >
                             <Settings className="h-6 w-6 text-red-700" />
-                            <span>Test Notification Platform </span>
+                            <span>Notification Setup (IT)</span>
                              <span>Connectivity</span>
                         </Button>
 
