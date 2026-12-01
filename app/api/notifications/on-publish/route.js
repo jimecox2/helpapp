@@ -1,6 +1,6 @@
 // app/api/notifications/on-publish/route.js
 import { NextResponse } from 'next/server';
-import { getMyOrders, getNotificationsByOrder, fetchProjectDataFromPubset, updateNotification } from '@/crud/coreCrud';
+import { getMyOrders, getNotificationsByOrder, fetchProjectDataFromPubset, fetchPubsetProjects, updateNotification } from '@/crud/coreCrud';
 import { evaluateInProgressProjects } from '@/lib/notifications/notificationEvaluator';
 import { deliverAlert } from '@/lib/notifications/deliver';
 import { API_URL, FRONTEND_URL } from '@/config/site';
@@ -16,6 +16,7 @@ function getTodayStr() {
   return new Date().toISOString().split('T')[0]; // "2026-04-24"
 }
 
+// Key is the user, plus the pubset when the app sends one (Auto Alert), so each pubset can alert once a day.
 function getCacheKey(email) {
   return `${email}:${getTodayStr()}`;
 }
@@ -62,8 +63,27 @@ export async function POST(request) {
     if (!strapiUser) {
       return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
     }
-    const email = strapiUser.email;
-    console.log(`📬 on-publish triggered by ${email}`);
+    // Body { pubsetId } from the app's Publish (Auto Alert ticked): check that pubset. No body: the user's active pubset.
+    let pubsetId = null;
+    try {
+      const body = await request.json();
+      const n = Number(body?.pubsetId);
+      if (Number.isInteger(n) && n > 0) pubsetId = n;
+    } catch { /* no body */ }
+    const email = pubsetId ? `${strapiUser.email}:pubset${pubsetId}` : strapiUser.email; // dedup key
+    console.log(`📬 on-publish triggered by ${strapiUser.email}${pubsetId ? ` for pubset ${pubsetId}` : ''}`);
+
+    let pubset = null;
+    if (pubsetId) {
+      try {
+        pubset = await fetchPubsetProjects(pubsetId, jwt);
+      } catch (err) {
+        return NextResponse.json({ error: 'That pubset was not found, or you cannot read it.', details: err.message }, { status: 404 });
+      }
+      if (!pubset.autoAlert) {
+        return NextResponse.json({ status: 'skipped', reason: 'auto_alert_off', message: 'Auto Alert is off for this pubset' });
+      }
+    }
 
     // 3. In-memory dedup check (Layer 1 — fast)
     const cached = checkCache(email);
@@ -72,7 +92,7 @@ export async function POST(request) {
       return NextResponse.json({
         status: 'skipped',
         reason: 'duplicate',
-        message: 'Already notified today',
+        message: 'Already alerted today for this pubset, so nothing was sent again',
         sentAt: cached.sentAt,
       });
     }
@@ -80,7 +100,7 @@ export async function POST(request) {
     // 4. Fetch orders and active notification configs for this user
     let activeConfigs = [];
     try {
-      const orderList = await getMyOrders(email, jwt);
+      const orderList = await getMyOrders(strapiUser.email, jwt);
       for (const order of orderList) {
         const notifications = await getNotificationsByOrder(order.id, jwt);
         activeConfigs.push(...notifications.filter(n => n.is_active));
@@ -91,7 +111,7 @@ export async function POST(request) {
     }
 
     if (activeConfigs.length === 0) {
-      return NextResponse.json({ status: 'skipped', reason: 'no_configs', message: 'No active notification configurations found' });
+      return NextResponse.json({ status: 'skipped', reason: 'no_configs', message: 'Nobody is set up in Project Alerts (Timebars Cloud) yet' });
     }
 
     // 5. Strapi date check (Layer 2 — persistent, survives server restarts)
@@ -112,7 +132,7 @@ export async function POST(request) {
       return NextResponse.json({
         status: 'skipped',
         reason: 'duplicate',
-        message: 'Already notified today',
+        message: 'Everyone set up for alerts was already alerted today, so nothing was sent again',
         sentAt: activeConfigs[0]?.last_notification_sent,
       });
     }
@@ -120,16 +140,16 @@ export async function POST(request) {
     // 6. Fetch user's published project data using their own JWT
     let pjRows = [];
     try {
-      const result = await fetchProjectDataFromPubset(email, jwt);
+      const result = pubset || await fetchProjectDataFromPubset(strapiUser.email, jwt);
       pjRows = result.pjRows || [];
-      console.log(`📊 on-publish: ${pjRows.length} in-progress projects found for ${email}`);
+      console.log(`📊 on-publish: ${pjRows.length} in-progress projects found${pubset ? ` in pubset "${pubset.name}"` : ''}`);
     } catch (err) {
       console.error('❌ on-publish: failed to fetch project data:', err);
       return NextResponse.json({ error: 'Failed to fetch project data', details: err.message }, { status: 500 });
     }
 
     if (pjRows.length === 0) {
-      return NextResponse.json({ status: 'skipped', reason: 'no_projects', message: 'No in-progress projects found' });
+      return NextResponse.json({ status: 'skipped', reason: 'no_projects', message: 'No in-progress projects to check' });
     }
 
     // 7. Run the same evaluation engine used by the automated route and manual UI
@@ -184,11 +204,15 @@ export async function POST(request) {
 
     const flaggedCount = evaluation.flaggedProjects.length;
 
+    const sentCount = results.filter(r => r.status === 'sent').length;
+    const projects = `${flaggedCount} project${flaggedCount !== 1 ? 's' : ''} flagged`;
     return NextResponse.json({
-      status: 'sent',
-      message: `${flaggedCount} project${flaggedCount !== 1 ? 's' : ''} flagged — notification sent`,
+      status: sentCount ? 'sent' : 'failed',
+      message: sentCount
+        ? `${projects}, alert sent to ${sentCount} ${sentCount === 1 ? 'person' : 'people'}`
+        : `${projects}, but no alert could be delivered (check Notification Setup in Timebars Cloud)`,
       flaggedProjects: flaggedCount,
-      sentCount: results.filter(r => r.status === 'sent').length,
+      sentCount,
       results,
       summary: evaluation.summary,
     });

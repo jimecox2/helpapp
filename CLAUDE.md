@@ -695,3 +695,8 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   No STOP wording in texts (Brevo turns those into marketing SMS).
 - Keys: tbown `secrets.env` (listed in `templates/scripts/make-secrets.py`, copied to tbhelp `.secrets.env`).
 - Test: `npm run test:notifications` (providers stubbed, no key needed).
+- **Auto Alert** (Jim, 1 Dec 2026): pubset field `auto_alert` (tbbe timebar schema), ticked in the app's Publishing
+  table (tbrunp `scripts/tbAutoAlert.js`). After a Publish of such a pubset the app POSTs `{ pubsetId }` to
+  `/ai/publish-alert` (= `/api/ai/publish-alert`, same handler as `/api/notifications/on-publish`), which reads that
+  pubset with the user's login, skips it when Auto Alert is off, and alerts at most once a day per person.
+  App test: `npm run build && npm run test:notifications:app` (Strapi stubbed; `SHOTS=<dir>` also saves screenshots).

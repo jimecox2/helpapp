@@ -15,8 +15,16 @@ export const dynamic = 'force-dynamic'
 
 const CARDS = [
   {
-    id: 'brevo', title: 'Brevo (recommended)', providers: ['brevoSms', 'brevoEmail'],
-    text: 'Text messages and email from the Brevo account already used for sign-up email. Buy SMS credits in Brevo, and for Canada and the USA register a toll-free sender number there (Transactional SMS, Configuration).',
+    id: 'pushover', title: 'Pushover', providers: ['pushover'],
+    text: 'Push alerts to the Pushover phone app (a one-time app purchase per person, no carrier registration). Each person can put their own Pushover user key on their alert.',
+    notes: [
+      ['PUSHOVER_APP_TOKEN', 'pushover.net, Your Applications, create an application.'],
+      ['PUSHOVER_USER_KEY', 'Optional default user, for people with no key of their own.'],
+    ],
+  },
+  {
+    id: 'brevo', title: 'Brevo', providers: ['brevoSms', 'brevoEmail'],
+    text: 'Email alerts, and text messages, from the Brevo account already used for sign-up email. Texts need a paid Brevo SMS plan and, for Canada and the USA, a registered toll-free sender number (Transactional SMS, Configuration). Email works without SMS.',
     notes: [
       ['BREVO_API_KEY', 'Brevo, SMTP & API, API Keys. An API key (xkeysib-...), not the SMTP key.'],
       ['BREVO_SMS_SENDER', 'The registered sender: your toll-free number with country code, e.g. 18005550199.'],
@@ -30,14 +38,6 @@ const CARDS = [
       ['TWILIO_ACCOUNT_SID', 'Twilio Console, Account Info.'],
       ['TWILIO_AUTH_TOKEN', 'Twilio Console, Account Info.'],
       ['TWILIO_PHONE_NUMBER', 'Your Twilio number with country code, e.g. +14165550199.'],
-    ],
-  },
-  {
-    id: 'pushover', title: 'Pushover (optional)', providers: ['pushover'],
-    text: 'Push alerts to the Pushover phone app. Each person can put their own Pushover user key on their alert.',
-    notes: [
-      ['PUSHOVER_APP_TOKEN', 'pushover.net, Your Applications, create an application.'],
-      ['PUSHOVER_USER_KEY', 'Optional default user, for people with no key of their own.'],
     ],
   },
   {

@@ -18,7 +18,8 @@
     "test:license": "node --no-warnings tests/license-expiry.mjs && node --no-warnings tests/license-signin.mjs",
     "test:license:app": "node --no-warnings tests/license-redirect.mjs",
     "test:licences": "node --no-warnings tests/licence-self-managed.mjs",
-    "test:notifications": "node --no-warnings --import ./tests/aliasLoader.mjs tests/notifications.mjs"
+    "test:notifications": "node --no-warnings --import ./tests/aliasLoader.mjs tests/notifications.mjs",
+    "test:notifications:app": "node --no-warnings tests/notifications-app.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.12",
