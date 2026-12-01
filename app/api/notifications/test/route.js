@@ -29,6 +29,7 @@ export async function POST(request) {
     else return NextResponse.json({ error: 'Pick sms, email or push.' }, { status: 400 })
     return NextResponse.json({ ok: true, provider: r.provider })
   } catch (e) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 502 })
+    // 200, not 502: a proxy (Cloudflare) replaces a 502 with its own page and the provider's reason is lost.
+    return NextResponse.json({ ok: false, error: e.message })
   }
 }

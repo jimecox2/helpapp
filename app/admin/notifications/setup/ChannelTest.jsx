@@ -30,7 +30,7 @@ export default function ChannelTest({ channels, defaultEmail = '' }) {
         body: JSON.stringify({ channel, to }),
       })
       const body = await res.json().catch(() => ({}))
-      setOutcome(res.ok ? { ok: `Sent through ${body.provider}. Check that it arrived.` } : { error: body.error || `Failed (HTTP ${res.status})` })
+      setOutcome(res.ok && body.ok ? { ok: `Sent through ${body.provider}. Check that it arrived.` } : { error: body.error || `Failed (HTTP ${res.status})` })
     } catch (e) {
       setOutcome({ error: e.message })
     } finally {

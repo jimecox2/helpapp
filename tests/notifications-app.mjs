@@ -83,8 +83,10 @@ try {
   // Tests are for Administrators. No keys on this server: the channel is skipped, nothing is sent.
   assert.equal((await post('/api/notifications/test', { channel: 'sms', to: '+14165550199' }, { Cookie: pm })).status, 403)
   const t = await post('/api/notifications/test', { channel: 'sms', to: '+14165550199' }, { Cookie: admin })
-  assert.equal(t.status, 502)
-  assert.match((await t.json()).error, /not set up/)
+  assert.equal(t.status, 200)
+  const tb = await t.json()
+  assert.equal(tb.ok, false)
+  assert.match(tb.error, /not set up/)
   assert.equal((await post('/api/notifications/send', { notificationId: 9, test: true }, { Cookie: pm })).status, 403)
   const st = await (await post('/api/notifications/send', { notificationId: 9, test: true }, { Cookie: admin })).json()
   assert.equal(st.test, true)
