@@ -170,7 +170,8 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         timezone: notificationData.timezone || 'America/New_York',
         is_active: notificationData.is_active ?? true,
         primary_channel: notificationData.primary_channel || firstChannel,
-        secondary_channel: notificationData.secondary_channel || 'none',
+        secondary_channel: notificationData.secondary_channel && notificationData.secondary_channel !== notificationData.primary_channel
+          ? notificationData.secondary_channel : 'none',
         pushover_user_key: notificationData.pushover_user_key || '',
         business_hours_only: notificationData.business_hours_only ?? true,
         quiet_hours_start: notificationData.quiet_hours_start || '06:00:00',
@@ -246,8 +247,9 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
         }
       };
       delete strapiData.data.order_id; // Remove the temp field
-      // Strapi's secondary_channel list has no "none": no second channel is stored as empty.
-      if (strapiData.data.secondary_channel === 'none') strapiData.data.secondary_channel = null;
+      // Strapi's secondary_channel is required and has no "none": no second channel is stored as the
+      // primary channel again (sending skips a repeated channel, and the form shows it as "none").
+      if (strapiData.data.secondary_channel === 'none') strapiData.data.secondary_channel = strapiData.data.primary_channel;
 
       if (isEditMode) {
         // Update existing notification
@@ -459,7 +461,7 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
                       onChange={(e) => handleChange('pushover_user_key', e.target.value)}
                       placeholder="From the person's Pushover app: Settings, Your User Key"
                     />
-                    <p className="text-xs text-gray-500">Leave empty to use the server's default Pushover user.</p>
+                    <p className="text-xs text-gray-500">30 letters and digits, also at the top of their pushover.net dashboard (not the ...@pomail.net address). Leave empty to use the server's default Pushover user.</p>
                   </div>
                 )}
 

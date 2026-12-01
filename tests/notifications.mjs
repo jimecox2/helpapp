@@ -80,6 +80,12 @@ r = await deliverAlert({ ...person, secondary_channel: null, enable_escalation: 
 assert.strictEqual(r.sent, 1)
 assert.ok(sent[0].url.includes('api.twilio.com') && sent[0].body.To === '+14165550199' && sent[0].body.From === '+14165550100')
 
+// No second channel is stored as the primary again (Strapi requires one): it is sent once.
+sent.length = 0
+r = await deliverAlert({ ...person, primary_channel: 'sms', secondary_channel: 'sms', enable_escalation: false }, flagged)
+assert.strictEqual(r.sent, 1)
+assert.strictEqual(sent.length, 1)
+
 // A channel the server has no keys for is skipped, not failed.
 setEnv({ PUSHOVER_APP_TOKEN: 'p', PUSHOVER_USER_KEY: 'u-default' })
 sent.length = 0

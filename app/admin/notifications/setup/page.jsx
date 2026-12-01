@@ -18,8 +18,8 @@ const CARDS = [
     id: 'pushover', title: 'Pushover', providers: ['pushover'],
     text: 'Push alerts to the Pushover phone app (a one-time app purchase per person, no carrier registration). Each person can put their own Pushover user key on their alert.',
     notes: [
-      ['PUSHOVER_APP_TOKEN', 'pushover.net, Your Applications, create an application.'],
-      ['PUSHOVER_USER_KEY', 'Optional default user, for people with no key of their own.'],
+      ['PUSHOVER_APP_TOKEN', 'pushover.net, scroll to Your Applications, Create an Application/API Token, open it and copy its API Token/Key (30 letters and digits). Not the user key.'],
+      ['PUSHOVER_USER_KEY', 'Optional default person: Your User Key at the top of the pushover.net dashboard (30 letters and digits). Not the ...@pomail.net address, which is for email-to-push.'],
     ],
   },
   {
@@ -157,7 +157,7 @@ export default async function NotificationSetupPage() {
                   <div className="text-sm">
                     <div className="font-medium text-gray-900">{p.manager_name} {!p.is_active && <span className="text-xs text-gray-500">(alerts off)</span>}</div>
                     <div className="text-xs text-gray-500">
-                      {p.licence} · {p.primary_channel || 'push'}{p.secondary_channel && p.secondary_channel !== 'none' ? ` + ${p.secondary_channel}` : ''}
+                      {p.licence} · {p.primary_channel || 'push'}{p.secondary_channel && p.secondary_channel !== 'none' && p.secondary_channel !== p.primary_channel ? ` + ${p.secondary_channel}` : ''}
                       {p.enable_escalation && p.escalation_phone ? ` · executive text ${p.escalation_phone}` : ''}
                     </div>
                   </div>
