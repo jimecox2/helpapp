@@ -929,6 +929,63 @@ async bootstrap({ strapi }) {
 },
 ```
 
+### 17.10 Copying users, organisations, orders and pubsets to another server
+
+`$TB/scripts/09-copy-strapi-tables.sh` copies four Strapi tables from one server (source) to another
+(target): users (`up_users`), organisations, orders and pubsets (`timebars`). The rest of the target
+database is not changed. Use it, for example, to move accounts and licences from staging to production.
+
+**Run it**
+
+1. On the source server:
+   ```
+   bash $TB/scripts/09-copy-strapi-tables.sh export
+   ```
+   This only reads the database. It writes `~/strapi-4tables-<date>.dump` and prints the row counts.
+2. Copy the dump to the target server:
+   ```
+   scp ~/strapi-4tables-<date>.dump <target>:
+   ```
+3. On the target server:
+   ```
+   bash $TB/scripts/09-copy-strapi-tables.sh import ~/strapi-4tables-<date>.dump
+   ```
+
+**What the import does**
+
+1. Makes a full backup (`05-backup.sh`).
+2. Loads the dump into a side schema, `mig`. Strapi does not read it.
+3. Shows the row counts (now here, from the dump) and asks you to type `COPY`. Any other answer stops
+   the import, and nothing changes.
+4. Stops Strapi.
+5. In one transaction, it empties the tables, copies the rows, checks that every row arrived and
+   resets the id sequences. If anything fails, the whole copy is rolled back.
+6. Starts Strapi and drops `mig`.
+
+**Which tables**
+
+Strapi 5 keeps every relation in a separate link table (`*_lnk`). The script finds them by foreign key.
+
+| What | Tables |
+|---|---|
+| Copied | The four tables, and the link tables between them or to roles and products (user-role, user-organisation, organisation owner, order-user, order-product, order-contract, order-organisation, pubset-user) |
+| Matched, not copied | `up_roles` by `type` and `products` by `product_code`, because ids differ between servers |
+| Emptied | Link tables from other content to the four tables (events, dashboard sources, notifications). Left in place, they would point at the wrong rows |
+| Not kept | `created_by_id` / `updated_by_id` (admin users differ per server) and profile photos |
+
+**Before and after**
+
+- Every role and product code on the source must exist on the target. If one is missing, the import
+  stops and rolls back.
+- The target's PostgreSQL must be the same version as the source's, or newer.
+- Users on the target get the source's passwords.
+- Logins already open on the target carry the old user ids, so they could land on another account.
+  After the copy, make a new JWT secret on the target. This signs everyone out:
+  ```
+  sed -i 's/^JWT_SECRET=.*/JWT_SECRET=/' $TB/secrets.env && bash $TB/scripts/03-make-passwords.sh && cd $TB/tbbe && docker compose up -d --force-recreate
+  ```
+- To undo the copy, restore the backup from step 1 with `04-restore.sh` (section 17.6).
+
 ---
 
 ## 18. Handover by purchase option
