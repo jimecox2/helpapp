@@ -4,7 +4,13 @@
 'use client'
 
 import { SessionProvider } from "next-auth/react"
+import ActivityTracker from "@/components/ActivityTracker"
 
 export function AuthProvider({ children }) {
-  return <SessionProvider>{children}</SessionProvider>
+  return (
+    <SessionProvider>
+      <ActivityTracker />
+      {children}
+    </SessionProvider>
+  )
 }

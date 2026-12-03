@@ -700,3 +700,17 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   `/ai/publish-alert` (= `/api/ai/publish-alert`, same handler as `/api/notifications/on-publish`), which reads that
   pubset with the user's login, skips it when Auto Alert is off, and alerts at most once a day per person.
   App test: `npm run build && npm run test:notifications:app` (Strapi stubbed; `SHOTS=<dir>` also saves screenshots).
+
+## User activity logging (Jim, 3 Dec 2026)
+
+- Events go to the **tbactivity** container (`ACTIVITY_URL`, `ACTIVITY_INGEST_KEY`, server only); empty URL = off.
+  The app never waits on it. Plan: "User Activity Logging – Plan v2".
+- `lib/activity/send.js` (same file in tbwww): `sendActivity()`, and sign-in / failed sign-in / sign-out events
+  called from `app/auth/auth.js`. `components/ActivityTracker.jsx` (same file in tbwww, mounted in `AuthProvider`):
+  page views and visible time for signed-in users, posted to `/api/ev` (`app/api/ev/route.js`), which adds the
+  session's user and accepts only `page_view`, `page_time`, `error`.
+- **Activity** page `/admin/activity` (+ `/api/activity/<report>`): rule in `lib/activity/access.js`, role and
+  customer_id re-read from Strapi: emails in `GLOBAL_ADMIN` (.env.local, Timebars Ltd. staff, either LICENSING_MODE)
+  see every organisation; `primary_role` Administrator or Project Manager see their own `customer_id`; nobody else.
+  The tenant is set on the server, never taken from the browser.
+- Test: `npm run build && npm run test:activity:app` (Strapi and tbactivity stubbed).

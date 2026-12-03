@@ -9,6 +9,8 @@ const axiosInstance = axios.create({
 });
 
 import { API_URL, WWW_URL } from '@/config/site';
+import { logSignIn, logSignInFailed, logSignOut } from '@/lib/activity/send';
+import { isGlobalAdmin } from '@/lib/activity/globalAdmin';
 import { checkLicenseAtSignIn } from '@/lib/license/signInLicense';
 
 async function checkUserInStrapi(email, password) {
@@ -93,7 +95,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: "Password", type: "password" },
       },
 
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         try {
           // console.log("Attempting login with email:", credentials.email);
           // Make a request to Strapi to check if the user exists
@@ -118,6 +120,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           if (error.response && error.response.status === 400) {
             const strapiErrorMessage = error.response.data?.error?.message || "An unknown error occurred";
             console.log("jauth custom error: ", strapiErrorMessage)
+            logSignInFailed('cloud', credentials?.email, request, strapiErrorMessage);
             // error message 1: Your account email is not confirmed
             // error message 2: Your account has been blocked by an administrator
             // error message 3: Invalid identifier or password
@@ -140,6 +143,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
 
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+
+  events: {
+    async signOut(message) { await logSignOut('cloud', message?.token); },   // activity log (tbactivity)
+  },
 
   callbacks: {
 
@@ -176,6 +183,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           primaryRole: token.primary_role,
         });
       }
+      if (user) logSignIn('cloud', token, account);   // activity log (tbactivity), not awaited
       return token;
     },
 
@@ -187,6 +195,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // Add RBAC fields to session
       session.user.customer_id = token.customer_id;
       session.user.primary_role = token.primary_role;
+      // Activity menu for GLOBAL_ADMIN staff (pages and API check again on the server: lib/activity/access.js)
+      session.user.globalAdmin = isGlobalAdmin(token.email);
 
       // License notices from sign-in (components/LicenseBanner.jsx works out the wording)
       session.license = token.license ? { notices: token.license.notices || [], company: token.license.company || null } : null;

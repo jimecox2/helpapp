@@ -11,7 +11,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import { ChevronDown, Menu, X, User } from 'lucide-react'
-import { isAdminRole } from '@/lib/auth/roles'
+import { isAdminRole, isProjectManagerRole } from '@/lib/auth/roles'
 import { WWW_URL, TB_ENVIRONMENT, IS_PROD, SELF_MANAGED } from '@/config/site'
 import { cn } from '@/lib/utils'
 
@@ -45,6 +45,8 @@ const NAV = [
       { label: SELF_MANAGED ? 'Account Groups' : 'Licences & Accounts', href: '/admin/licences', adminOnly: true },
     ],
   },
+  // Administrators and Project Managers (own organisation) and GLOBAL_ADMIN staff (every one)
+  { label: 'Activity', href: '/admin/activity', activityOnly: true },
 ]
 
 
@@ -99,10 +101,11 @@ export default function AppNavbar() {
   const [profileOpen, setProfileOpen] = useState(false)
   const signedIn = status === 'authenticated'
   const admin = isAdminRole(session?.user?.primary_role)
+  const activity = admin || isProjectManagerRole(session?.user?.primary_role) || !!session?.user?.globalAdmin
 
   // Signed-out visitors only see the public pages (Home, Help).
   const items = signedIn
-    ? NAV.filter(i => !i.adminOnly || admin)
+    ? NAV.filter(i => (!i.adminOnly || admin) && (!i.activityOnly || activity))
         .map(i => (i.children ? { ...i, children: i.children.filter(c => !c.adminOnly || admin) } : i))
     : NAV.filter(i => i.public)
 
