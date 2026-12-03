@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { getActivityCaller } from '@/lib/activity/access'
 import ActivityReports from './_components/ActivityReports'
+import ClearLogs from './_components/ClearLogs'
 
 export const metadata = { title: 'Activity' }
 export const dynamic = 'force-dynamic'
@@ -17,9 +18,10 @@ export default async function ActivityPage() {
       <h1 className="text-3xl font-extrabold text-gray-900">Activity</h1>
       <p className="text-gray-600 mt-2 mb-6">
         Sign-ins, pages and time on page, and app functions used on the website, Timebars Cloud and the apps.
-        {access.scope === 'all' ? ' You see every organisation.' : ' You see your own organisation.'} Raw events are kept six months.
+        {access.scope === 'all' ? ' You see every organisation.' : ' You see your own organisation.'} Events are kept for this month and the two months before.
       </p>
       <ActivityReports all={access.scope === 'all'} />
+      {access.scope === 'all' && <ClearLogs />}
     </div>
   )
 }

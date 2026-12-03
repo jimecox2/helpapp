@@ -713,4 +713,8 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   customer_id re-read from Strapi: emails in `GLOBAL_ADMIN` (.env.local, Timebars Ltd. staff, either LICENSING_MODE)
   see every organisation; `primary_role` Administrator or Project Manager see their own `customer_id`; nobody else.
   The tenant is set on the server, never taken from the browser.
+- The page shows one day (default today, the viewer's own days) or a date range. **Download Excel**
+  (`/api/activity/export`, exceljs, server side) gives the raw events of that period, same tenant rule, up to 100 000 rows.
+  Pages are grouped by Customer ID. **Clear logs** (`/api/activity/clear`): GLOBAL_ADMIN only, one Customer ID or all;
+  the account list stays. Events are kept for this month and the two before (tbactivity `ACTIVITY_RETENTION_MONTHS=3`).
 - Test: `npm run build && npm run test:activity:app` (Strapi and tbactivity stubbed).

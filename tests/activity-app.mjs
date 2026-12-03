@@ -28,6 +28,7 @@ const strapi = await listen((req, r) => {
 
 const ingested = []
 const reads = []
+const clears = []
 const activity = await listen((req, r) => {
   if (req.headers['x-activity-key'] !== KEY) return json(r, 401, { error: 'bad key' })
   const url = new URL(req.url, 'http://x')
@@ -36,6 +37,16 @@ const activity = await listen((req, r) => {
     req.on('data', c => { b += c })
     req.on('end', () => { const { events } = JSON.parse(b); ingested.push(...events); json(r, 202, { stored: events.length }) })
     return
+  }
+  if (req.method === 'POST' && url.pathname === '/clear') {
+    let b = ''
+    req.on('data', c => { b += c })
+    req.on('end', () => { clears.push(JSON.parse(b)); json(r, 200, { deleted: 7 }) })
+    return
+  }
+  if (url.pathname === '/read/export') {
+    reads.push(url)
+    return json(r, 200, { rows: [{ ts: '2026-12-03T15:00:00Z', app: 'cloud', event: 'page_view', email: 'pm@example.com', customer_id: 'TB-A', path: '/help', props: { fn: 'x' } }] })
   }
   if (url.pathname.startsWith('/read/')) { reads.push(url); return json(r, 200, { rows: [] }) }
   json(r, 404, {})
@@ -105,6 +116,30 @@ try {
   const html = await pmPage.text()
   assert.match(html, /You see your own organisation/)
   assert.match(await (await get('/admin/activity', staff)).text(), /You see every organisation/)
+  // Excel download: a PM gets an .xlsx of their own tenant only
+  res = await get('/api/activity/export?from=2026-12-03T05:00:00.000Z&to=2026-12-04T05:00:00.000Z&fromDay=2026-12-03&toDay=2026-12-03&customer_id=TB-B', pm)
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('content-type'), /spreadsheetml/)
+  assert.match(res.headers.get('content-disposition'), /activity_TB-A_2026-12-03_2026-12-03\.xlsx/)
+  const xlsx = Buffer.from(await res.arrayBuffer())
+  assert.equal(xlsx.subarray(0, 2).toString(), 'PK')
+  q = reads.at(-1).searchParams
+  assert.equal(q.get('customer_id'), 'TB-A')
+  assert.equal(q.get('scope'), null)
+  assert.equal(q.get('from'), '2026-12-03T05:00:00.000Z')
+  res = await get('/api/activity/export?customer_id=TB-B', staff)
+  assert.equal(res.status, 200)
+  assert.equal(reads.at(-1).searchParams.get('scope'), 'all')
+  assert.equal((await get('/api/activity/export', user)).status, 403)
+
+  // clear: GLOBAL_ADMIN only
+  const clear = (body, cookie) => fetch(base + '/api/activity/clear', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(body) })
+  assert.equal((await clear({ all: true }, pm)).status, 403)
+  assert.equal(clears.length, 0)
+  assert.equal((await clear({}, staff)).status, 400)
+  assert.deepEqual(await (await clear({ customerId: 'TB-B' }, staff)).json(), { deleted: 7, customerId: 'TB-B' })
+  assert.deepEqual(await (await clear({ all: true }, staff)).json(), { deleted: 7, customerId: null })
+  assert.deepEqual(clears, [{ customer_id: 'TB-B' }, { scope: 'all' }])
   console.log('activity app test: OK')
 } finally {
   try { process.kill(-app.pid) } catch {}
