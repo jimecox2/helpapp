@@ -573,9 +573,12 @@ grep -r "useLocalAI" --include="*.jsx" --include="*.js"
 
 ## AI routes (`/api/ai/*`)
 
-Six route handlers called by the app (tbrunp, `scripts/ai/`): `create-project`, `create-wbs`, `staff-tasks`,
-`resource-plan`, `bcase`, `help`. Request and response JSON are shared with the app: do not change them on one
-side only.
+Route handlers called by the app (tbrunp, `scripts/ai/`, `scripts/aido/`): `do` (AI Do planner, Gemini tool
+calling), `create-project`, `create-wbs`, `staff-tasks`, `resource-plan`, `bcase`, `help`, `publish-alert`. Request and
+response JSON are shared with the app: do not change them on one side only. Every route's JSON: `lib/ai/contract.md`.
+
+- Shared Gemini client `lib/ai/gemini.js` (model, key in the `x-goog-api-key` header, errors). `do` uses it; the older
+  routes move onto it in step 2 of the AI Do plan. `do` only plans: the app sends its action list and runs the actions.
 
 - Model `gemini-2.5-flash`. `GEMINI_API_KEY` is read from `process.env` on the server only
   (the tbown package's `secrets.env` → `.secrets.env`, `chmod 600`, never committed, never a `NEXT_PUBLIC_` name).

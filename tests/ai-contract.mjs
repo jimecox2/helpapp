@@ -13,8 +13,20 @@ const gemini = await listen((req, res) => {
   let b = ''
   req.on('data', c => (b += c))
   req.on('end', () => {
-    geminiCalls.push({ url: req.url, body: b })
+    geminiCalls.push({ url: req.url, body: b, key: req.headers['x-goog-api-key'] })
     res.setHeader('Content-Type', 'application/json')
+    // /api/ai/do sends tools: answer with function calls (one action, one made-up name, the reply).
+    // A request text containing "WHICH?" gets an askUser call instead.
+    if (b.includes('"functionDeclarations"')) {
+      const parts = b.includes('WHICH?')
+        ? [{ functionCall: { name: 'askUser', args: { question: 'Do you mean NP-001 or NP-014?', choices: [{ tbID: 'NP-001', label: 'NP-001 Tech' }, { tbID: 'NP-014', label: 'NP-014 Tech 2' }] } } }]
+        : [
+          { functionCall: { name: 'addTasks', args: { parentID: 'NP-001', count: 5 } } },
+          { functionCall: { name: 'hackTheBox', args: {} } },
+          { functionCall: { name: 'reply', args: { say: 'I will add 5 tasks.', after: 'Name them.' } } },
+        ]
+      return res.end(JSON.stringify({ candidates: [{ content: { parts } }] }))
+    }
     res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] }))
   })
 })
@@ -79,6 +91,39 @@ await t('help: 400 missing userQuestion', async () => assert.equal((await post(s
 await t('help: 400 missing docsContext', async () => assert.equal((await post(s.base, '/api/ai/help', { userQuestion: 'x' }, auth)).status, 400))
 await t('help: GET gives the worker 405 body', async () => {
   const r = await fetch(s.base + '/api/ai/help'); assert.equal(r.status, 405); assert.deepEqual(await r.json(), { error: 'Method not allowed. Use POST.' })
+})
+const doBody = {
+  v: 1, text: 'add 5 blank tasks to NP-001', product: 'TB', statusDate: '04-Dec-2026', view: 'canvas',
+  subject: { tbID: 'NP-001', tbType: 'Project', tbName: 'Tech' },
+  bars: [{ tbID: 'NP-001', tbType: 'Project', tbName: 'Tech', parent: 'PF-01' }],
+  actions: [{ name: 'addTasks', description: 'Add tasks', parameters: { type: 'object', properties: { parentID: { type: 'string' }, count: { type: 'integer' } }, required: ['parentID'] } },
+    { name: 'reply', description: 'shadow attempt', parameters: {} }],
+}
+await t('do: 401 without login', async () => assert.equal((await post(s.base, '/api/ai/do', doBody)).status, 401))
+await t('do: plan shape, unknown call dropped, key in header not URL', async () => {
+  geminiCalls.length = 0
+  const r = await post(s.base, '/api/ai/do', doBody, auth)
+  assert.equal(r.status, 200)
+  const j = await r.json()
+  assert.equal(j.success, true)
+  assert.equal(j.say, 'I will add 5 tasks.'); assert.equal(j.after, 'Name them.')
+  assert.deepEqual(j.calls, [{ action: 'addTasks', params: { parentID: 'NP-001', count: 5 } }])
+  assert.deepEqual(j.dropped, ['hackTheBox']); assert.equal(j.ask, null)
+  assert.equal(geminiCalls[0].url, '/v1beta/models/gemini-2.5-flash:generateContent'); assert.equal(geminiCalls[0].key, 'TESTKEY')
+  const sent = JSON.parse(geminiCalls[0].body)
+  const names = sent.tools[0].functionDeclarations.map(f => f.name)
+  assert.deepEqual(names, ['reply', 'askUser', 'addTasks'])
+  assert.equal(sent.tools[0].functionDeclarations[2].parameters.properties.count.type, 'INTEGER')
+  assert.equal(sent.toolConfig.functionCallingConfig.mode, 'ANY')
+})
+await t('do: askUser comes back as ask with choices, no calls', async () => {
+  const r = await post(s.base, '/api/ai/do', { ...doBody, text: 'WHICH? delete tasks under Tech' }, auth)
+  const j = await r.json()
+  assert.deepEqual(j.calls, []); assert.equal(j.ask.question, 'Do you mean NP-001 or NP-014?'); assert.equal(j.ask.choices.length, 2)
+})
+await t('do: 400 without text or actions', async () => {
+  assert.equal((await post(s.base, '/api/ai/do', { ...doBody, text: '' }, auth)).status, 400)
+  assert.equal((await post(s.base, '/api/ai/do', { ...doBody, actions: [] }, auth)).status, 400)
 })
 await t('no CORS headers by default', async () => {
   const r = await post(s.base, '/api/ai/help', { userQuestion: 'x', docsContext: 'x' }, { ...auth, Origin: 'https://evil.example' })
