@@ -1,3 +1,14 @@
+// /api/chat - AI Ask by Guide (HelpChatPanel), Gemini or local Ollama. SWITCHED OFF (Jim, 4 Dec 2026):
+// the local models were too slow and the AI Help Assistant (/api/ai/help) covers the job. On-prem /
+// air-gapped AI is a parked todo, not being worked on. The old handler is kept below, commented out;
+// to bring it back, uncomment it, delete the 410 handler, and see AskAiHelp.jsx (TOOLS) and config/ai.js.
+import { NextResponse } from 'next/server'
+
+export async function POST() {
+  return NextResponse.json({ success: false, error: 'AI Ask by Guide is switched off. Use the AI Help Assistant.' }, { status: 410 })
+}
+
+/* ---- parked handler -------------------------------------------------------------------------
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth/auth'
 import { getModelById, OLLAMA_HOST } from '@/config/ai'
@@ -145,3 +156,5 @@ export async function POST(request) {
     )
   }
 }
+
+---- end parked handler ---- */

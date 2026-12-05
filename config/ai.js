@@ -10,6 +10,7 @@
 // All local models share OLLAMA_HOST; each has its own context window and limits.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Parked with the Ollama models below; still exported so the parked code keeps building.
 export const OLLAMA_HOST = 'http://192.168.1.9:11434'
 
 // Default model shown on first load (must match an id in MODELS)
@@ -55,7 +56,10 @@ export const MODELS = [
     maxDocsChars:    200000,  // Gemini 2.5 has a 1M token context — no practical limit
   },
 
-  // ── Local: Ollama ─────────────────────────────────────────────────────────
+  // ── Local: Ollama - PARKED (Jim, 4 Dec 2026) ────────────────────────────
+  // The local models were too slow; Ask by Guide (/api/chat) is switched off. On-prem / air-gapped AI
+  // is a todo only. The models are kept here, commented out, for when it comes back.
+/*
   //
   // Context window sizing guide:
   //   num_ctx should comfortably fit:
@@ -132,6 +136,7 @@ export const MODELS = [
     temperature:  0.2,
   },
 
+*/
 ]
 
 // ─── Helper ───────────────────────────────────────────────────────────────────

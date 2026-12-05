@@ -11,14 +11,15 @@ const nextConfig = {
     ],
   },
 
-  // The AI Generator and Ask by Guide (was "AI Help (beta)") moved onto the Help Assistant page.
+  // The AI Generator (moved into the app's AI Create Assistant) and Ask by Guide (parked) are gone:
+  // their old addresses open Ask AI.
   // The Personal Dashboard was removed; its reports are in the Enterprise Dashboard.
   async redirects() {
     return [
       { source: '/personaldashboard', destination: '/dashboard', permanent: true },
       { source: '/personaldashboard/:path*', destination: '/dashboard', permanent: true },
-      { source: '/tbgenerator', destination: '/help/ask?tool=generator', permanent: true },
-      { source: '/aitemp', destination: '/help/ask?tool=byguide', permanent: true },
+      { source: '/tbgenerator', destination: '/help/ask', permanent: true },
+      { source: '/aitemp', destination: '/help/ask', permanent: true },
       // Users & Roles was /admin/dashboardusers on www; www forwards /admin/* here with the same path
       { source: '/admin/dashboardusers', destination: '/admin/users', permanent: true },
     ]

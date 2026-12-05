@@ -1,10 +1,10 @@
 // AI route /api/ai/bcase: the Timebars app (tbrunp) calls it at /ai/bcase (scripts/ai/aiAuth.js).
 // The request and response JSON are shared with the app: change them on both sides together.
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
+import { generate } from '@/lib/ai/gemini'
+import { parseOrRaw } from '@/lib/ai/json'
 
 export const dynamic = 'force-dynamic'
-
-const GEMINI_BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'
 
 export async function OPTIONS(request) {
   return optionsResponse(request)
@@ -16,10 +16,6 @@ export async function POST(request) {
 
   let dynamicPrompt = '';
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error("GEMINI_API_KEY is not set on the server (paste it into $TB/secrets.env, then run 03-make-passwords.sh and deploy-all.sh; local dev: .env.local).");
-    }
-
     // Parse the incoming request body
     let projectData = {};
     let resultFields = [];
@@ -34,49 +30,13 @@ export async function POST(request) {
     // --- Construct Dynamic Prompt ---
     dynamicPrompt = constructProjectCharterPrompt(projectData, resultFields);
 
-    console.log({ log: "  xxx dynamicPrompt", dynamicPrompt: dynamicPrompt, })
-
-
-    // --- Call the Gemini API ---
-    const geminiUrl = `${GEMINI_BASE}/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`;
-
-    const requestBody = {
-      contents: [{
-        parts: [{
-          text: dynamicPrompt
-        }]
-      }]
-    };
-
-    const geminiResponse = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
+    // The model's own defaults (temperature, output length, thinking), as this route always had.
+    const { text } = await generate({
+      contents: [{ role: 'user', parts: [{ text: dynamicPrompt }] }],
+      generation: { temperature: undefined, maxOutputTokens: undefined, thinkingConfig: undefined },
+      timeoutMs: 120000,
     });
-
-    if (!geminiResponse.ok) {
-      const errorText = await geminiResponse.text();
-      throw new Error(`Gemini API error: ${errorText}`);
-    }
-
-    // new
-    // ... (rest of the Worker code remains unchanged up to the Gemini call)
-
-    const responseData = await geminiResponse.json();
-    const text = responseData.candidates[0].content.parts[0].text;
-
-    // Try to parse the response as JSON
-    let parsedResult;
-    try {
-      // Clean the response in case it has markdown formatting
-      const cleanedText = text.replace(/```json\n?|\n?```/g, '').trim();
-      parsedResult = JSON.parse(cleanedText);
-    } catch (parseError) {
-      // If parsing fails, return the raw text
-      parsedResult = { error: "Failed to parse JSON", rawResponse: text };
-    }
+    const parsedResult = parseOrRaw(text);
 
     const headers = corsHeaders(request);
     // Bundle the parsed result and the prompt together

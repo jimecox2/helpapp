@@ -1,10 +1,10 @@
 // AI route /api/ai/staff-tasks: the Timebars app (tbrunp) calls it at /ai/staff-tasks (scripts/ai/aiAuth.js).
 // The request and response JSON are shared with the app: change them on both sides together.
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
+import { generateJson } from '@/lib/ai/gemini'
+import { parseOrRaw } from '@/lib/ai/json'
 
 export const dynamic = 'force-dynamic'
-
-const GEMINI_BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'
 
 export async function OPTIONS(request) {
   return optionsResponse(request)
@@ -15,10 +15,6 @@ export async function POST(request) {
   if (denied) return denied
 
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error("GEMINI_API_KEY is not set on the server (paste it into $TB/secrets.env, then run 03-make-passwords.sh and deploy-all.sh; local dev: .env.local).");
-    }
-
     let userAsk = "";
     let tasks = [];
     let candidates = [];
@@ -34,40 +30,10 @@ export async function POST(request) {
 
     const dynamicPrompt = constructStaffingPrompt(userAsk, tasks, candidates, rules);
 
-    // --- Call the Gemini API ---
-    const geminiUrl = `${GEMINI_BASE}/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`;
-
-    const requestBody = {
-      generationConfig: {
-        response_mime_type: "application/json",
-        temperature: 0.2,
-        // Headroom so staffing details for many Tasks plus gemini-2.5-flash
-        // thinking tokens cannot truncate the JSON.
-        max_output_tokens: 32768
-      },
-      contents: [{ parts: [{ text: dynamicPrompt }] }]
-    };
-
-    const geminiResponse = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!geminiResponse.ok) {
-      const errorText = await geminiResponse.text();
-      throw new Error(`Gemini API error: ${errorText}`);
-    }
-
-    const responseData = await geminiResponse.json();
-    const text = String(responseData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
-
-    let parsedResult;
-    try {
-      parsedResult = tryParseJSONLoose(text);
-    } catch (parseError) {
-      parsedResult = { error: "Failed to parse JSON", rawResponse: text };
-    }
+    // Headroom so staffing details for many Tasks plus gemini-2.5-flash
+    // thinking tokens cannot truncate the JSON.
+    const { text } = await generateJson(dynamicPrompt, { temperature: 0.2, maxOutputTokens: 32768 });
+    const parsedResult = parseOrRaw(text);
 
     const headers = corsHeaders(request);
     return new Response(JSON.stringify(parsedResult), {
@@ -174,14 +140,3 @@ function stripHtml(html) {
   return String(html).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
 }
 
-// --- Helper: forgiving JSON parse ---
-function tryParseJSONLoose(text) {
-  const cleaned = String(text)
-    .replace(/```json\s*([\s\S]*?)```/gi, "$1")
-    .replace(/```([\s\S]*?)```/g, "$1")
-    .trim();
-  try { return JSON.parse(cleaned); } catch { }
-  const noTrailingCommas = cleaned.replace(/,\s*([}\]])/g, "$1");
-  try { return JSON.parse(noTrailingCommas); } catch { }
-  throw new Error("Model output was not valid JSON.");
-}

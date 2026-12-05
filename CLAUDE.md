@@ -574,11 +574,15 @@ grep -r "useLocalAI" --include="*.jsx" --include="*.js"
 ## AI routes (`/api/ai/*`)
 
 Route handlers called by the app (tbrunp, `scripts/ai/`, `scripts/aido/`): `do` (AI Do planner, Gemini tool
-calling), `create-project`, `create-wbs`, `staff-tasks`, `resource-plan`, `bcase`, `help`, `publish-alert`. Request and
+calling), `create-project`, `create-wbs`, `staff-tasks`, `resource-plan`, `bcase`, `help`, `generate` (AI Create
+"Project from a document"), `samples` (GET, files in `public/projectArtifacts`), `publish-alert`. Request and
 response JSON are shared with the app: do not change them on one side only. Every route's JSON: `lib/ai/contract.md`.
 
-- Shared Gemini client `lib/ai/gemini.js` (model, key in the `x-goog-api-key` header, errors). `do` uses it; the older
-  routes move onto it in step 2 of the AI Do plan. `do` only plans: the app sends its action list and runs the actions.
+- Every route calls Gemini through `lib/ai/gemini.js` (model, key in the `x-goog-api-key` header, errors, `stream` for
+  long JSON) and parses with `lib/ai/json.js`. `do` only plans: the app sends its action list and runs the actions.
+- Gone (Jim, 4 Dec 2026): the AI Generator page (`TbGeneratorPanel`, `/api/generate`; its job is the app's AI Create
+  "Project from a document"). AI Ask by Guide (`HelpChatPanel`, `/api/chat`, Ollama models in `config/ai.js`) is
+  commented out, `/api/chat` answers 410. On-prem / air-gapped AI is a parked todo: do not work on it unasked.
 
 - Model `gemini-2.5-flash`. `GEMINI_API_KEY` is read from `process.env` on the server only
   (the tbown package's `secrets.env` → `.secrets.env`, `chmod 600`, never committed, never a `NEXT_PUBLIC_` name).
@@ -605,13 +609,11 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 | `/` | Public home page about Timebars Cloud | no |
 | `/help` | Help library: TB / AB / CB tabs listing the guides and downloads (`components/HelpLibrary.jsx`, `lib/help/helpDocs.js`) | no |
 | `/help/<slug>` | One guide, rendered from `public/docsHelp/` (`app/help/[slug]/page.jsx`, `lib/help/renderGuide.js`) | no |
-| `/help/ask` | Ask AI: three tools switched by buttons at the top (AI Help Assistant, AI Ask by Guide, AI Generator; `?tool=assistant|byguide|generator`). The AI Help Assistant is ported from tbrunp `scripts/ai/askHelp.js` (`components/AskAiHelp.jsx`) | yes |
-| `/help/ask?tool=byguide` | **AI Ask by Guide** button on Ask AI: the original helpapp help panel (`HelpChatPanel.jsx`, guide picker, Gemini/Ollama). Was `/aitemp` "AI Help (beta)", which redirects here | yes |
+| `/help/ask` | Ask AI: the AI Help Assistant, ported from tbrunp `scripts/ai/askHelp.js` (`components/AskAiHelp.jsx`). `/aitemp` and `/tbgenerator` redirect here | yes |
 | `/dashboard/*` | Enterprise Dashboard, copied from tbwww (two nav rows: app nav + `EnterpriseHeader`). Data comes from `lib/crud/dashboardData.js` (active source, or the user's connected pubset). `/personaldashboard` was removed and redirects here | yes |
 | `/pubsets` | Redirects to `/dashboard/pubsets` | yes |
 | `/admin/*` | Notifications (settings, history, tests) and `/admin/users` (Users, Roles & Seats, Administrator only) | yes |
 | `/update-help` | Push `public/docsHelp` into Strapi help-articles: Create / Update per guide, Update All (existing articles only), checkbox to also update title, description, tags and SEO (`app/update-help/`, `/api/help-sync`, `lib/help/strapiSync.js`). Strapi Administrator whose email is in `HELP_EDITORS` | yes |
-| `/help/ask?tool=generator` | AI Generator (`components/TbGeneratorPanel.jsx`), opened by the **AI Generator** button on the Help Assistant: paste text, get a transferBars JSON file; sample documents in `public/projectArtifacts/` (login needed to download). `/tbgenerator` redirects here | yes |
 
 - `middleware.js`: `help.`, `dashboard.`, `pubsets.<domain>` 308 to `/help`, `/dashboard`, `/pubsets` on
   `cloud.<domain>`; staging names (`helps.`, `dashboards.`, `pubsetss.`) go to `clouds.<domain>`. On a help host the

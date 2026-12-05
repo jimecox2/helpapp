@@ -1,10 +1,10 @@
 // AI route /api/ai/create-project: the Timebars app (tbrunp) calls it at /ai/create-project (scripts/ai/aiAuth.js).
 // The request and response JSON are shared with the app: change them on both sides together.
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
+import { generateJson } from '@/lib/ai/gemini'
+import { parseOrRaw } from '@/lib/ai/json'
 
 export const dynamic = 'force-dynamic'
-
-const GEMINI_BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'
 
 export async function OPTIONS(request) {
   return optionsResponse(request)
@@ -15,10 +15,6 @@ export async function POST(request) {
   if (denied) return denied
 
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error("GEMINI_API_KEY is not set on the server (paste it into $TB/secrets.env, then run 03-make-passwords.sh and deploy-all.sh; local dev: .env.local).");
-    }
-
     let userAsk = "";
     let contextData = {};
     let mode = "createProject";
@@ -38,40 +34,10 @@ export async function POST(request) {
       ? constructUpdateFieldsPrompt(userAsk, contextData)
       : constructCreateProjectPrompt(userAsk, contextData);
 
-    // --- Call the Gemini API ---
-    const geminiUrl = `${GEMINI_BASE}/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`;
-
-    const requestBody = {
-      generationConfig: {
-        response_mime_type: "application/json",
-        temperature: 0.3,
-        // Charter mapping returns ~50 fields; a detailed Business Case can be
-        // large, so allow more room to avoid truncated (unparseable) JSON.
-        max_output_tokens: 16384
-      },
-      contents: [{ parts: [{ text: dynamicPrompt }] }]
-    };
-
-    const geminiResponse = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!geminiResponse.ok) {
-      const errorText = await geminiResponse.text();
-      throw new Error(`Gemini API error: ${errorText}`);
-    }
-
-    const responseData = await geminiResponse.json();
-    const text = String(responseData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
-
-    let parsedResult;
-    try {
-      parsedResult = tryParseJSONLoose(text);
-    } catch (parseError) {
-      parsedResult = { error: "Failed to parse JSON", rawResponse: text };
-    }
+    // Charter mapping returns ~50 fields; a detailed Business Case can be
+    // large, so allow more room to avoid truncated (unparseable) JSON.
+    const { text } = await generateJson(dynamicPrompt, { temperature: 0.3, maxOutputTokens: 16384 });
+    const parsedResult = parseOrRaw(text);
 
     const headers = corsHeaders(request);
     return new Response(JSON.stringify(parsedResult), {
@@ -423,14 +389,3 @@ function stripHtml(html) {
   return String(html).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
 }
 
-// --- Helper: forgiving JSON parse (pattern from askAI.js) ---
-function tryParseJSONLoose(text) {
-  const cleaned = String(text)
-    .replace(/```json\s*([\s\S]*?)```/gi, "$1")
-    .replace(/```([\s\S]*?)```/g, "$1")
-    .trim();
-  try { return JSON.parse(cleaned); } catch { }
-  const noTrailingCommas = cleaned.replace(/,\s*([}\]])/g, "$1");
-  try { return JSON.parse(noTrailingCommas); } catch { }
-  throw new Error("Model output was not valid JSON.");
-}

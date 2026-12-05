@@ -8,11 +8,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { Bot, User, Send, Trash2, Copy, CheckCheck, AlertCircle, Loader2, Wand2, BookOpenCheck } from 'lucide-react'
+import { Bot, User, Send, Trash2, Copy, CheckCheck, AlertCircle, Loader2 } from 'lucide-react'
 import { PRODUCTS, loadProductDocs, estimateQueryCost } from '@/lib/help/helpDocs'
 import { cn } from '@/lib/utils'
-import TbGeneratorPanel from '@/components/TbGeneratorPanel'
-import HelpChatPanel from '@/components/HelpChatPanel'
+// AI Ask by Guide (HelpChatPanel, /api/chat, Ollama) is switched off and the AI Generator is gone
+// (Jim, 4 Dec 2026): its job is "Project from a document" in the app's AI Create Assistant.
+// import HelpChatPanel from '@/components/HelpChatPanel'
 
 const MAX_HISTORY_ITEMS = 10
 const HISTORY_KEY = 'helpAiHistory'
@@ -40,24 +41,23 @@ function errorText(err) {
   return msg || 'Please try again later.'
 }
 
-// The three tools on /help/ask, switched by the buttons at the top; one shows at a time (?tool= picks one).
-// Hidden tools stay mounted, so a conversation or a generated file survives switching back and forth.
+// Tools on /help/ask, switched by buttons at the top when there is more than one (?tool= picks one).
+// Hidden tools stay mounted, so a conversation survives switching back and forth.
+// Only the AI Help Assistant is left (Jim, 4 Dec 2026); Ask by Guide is parked, see below.
 const TOOLS = {
   assistant: {
     label: 'AI Help Assistant',
     icon: Bot,
     title: 'Pick your product and ask a question in plain words. It reads every guide for that product.',
   },
-  byguide: {
-    label: 'AI Ask by Guide',
-    icon: BookOpenCheck,
-    title: 'Choose which guides to search when you know where the answer is. Fewer guides give a quicker, more focused answer.',
-  },
-  generator: {
-    label: 'AI Generator',
-    icon: Wand2,
-    title: 'Paste the text of a charter, business case, risk register, task list or cost estimate and get a Timebars file you can import into the app. Check the file before you import it.',
-  },
+  // Parked (Jim, 4 Dec 2026): Ask by Guide with the local Ollama models was too slow. On-prem /
+  // air-gapped AI is a todo only. To bring it back, restore this entry, the HelpChatPanel import and
+  // the panel below, /api/chat, and the Ollama models in config/ai.js.
+  // byguide: {
+  //   label: 'AI Ask by Guide',
+  //   icon: BookOpenCheck,
+  //   title: 'Choose which guides to search when you know where the answer is. Fewer guides give a quicker, more focused answer.',
+  // },
 }
 
 export default function AskAiHelp({ initialProduct, initialTool }) {
@@ -148,8 +148,8 @@ export default function AskAiHelp({ initialProduct, initialTool }) {
 
   return (
     <>
-    {/* Tool switcher */}
-    <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="AI tools">
+    {/* Tool switcher (only when there is more than one tool) */}
+    {Object.keys(TOOLS).length > 1 && <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="AI tools">
       {Object.entries(TOOLS).map(([key, { label, icon: Icon, title }]) => (
         <button
           key={key}
@@ -165,7 +165,7 @@ export default function AskAiHelp({ initialProduct, initialTool }) {
           <Icon className="h-4 w-4" /> {label}
         </button>
       ))}
-    </div>
+    </div>}
 
     <div className={cn('rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden', tool !== 'assistant' && 'hidden')}>
       {/* Header with product tabs */}
@@ -287,10 +287,7 @@ export default function AskAiHelp({ initialProduct, initialTool }) {
       </div>
     </div>
 
-    {/* Ask by Guide: pick the guides to search, cloud or local model (was /aitemp, "AI Help (beta)").
-        AI Generator: paste a document, get a Timebars file to import (was /tbgenerator). */}
-    <div className={cn(tool !== 'byguide' && 'hidden')}><HelpChatPanel /></div>
-    <div className={cn(tool !== 'generator' && 'hidden')}><TbGeneratorPanel /></div>
+    {/* Ask by Guide (parked, see TOOLS): <div className={cn(tool !== 'byguide' && 'hidden')}><HelpChatPanel /></div> */}
     </>
   )
 }

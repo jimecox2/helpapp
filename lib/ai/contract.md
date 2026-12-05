@@ -17,10 +17,15 @@ Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by
 | `staff-tasks` | `scripts/ai/aiCreateStaffing.js` | People on Tasks |
 | `resource-plan` | `scripts/ai/aiCreateResourcePlan.js` | Generic-role resource plan |
 | `bcase` | `scripts/ai/timebars-gemini-bcase.js` | Business case fill |
+| `generate` | `scripts/ai/aiCreateFromDocument.js` | AI Create, L1 "Project from a document" (below) |
+| `samples` (GET) | `scripts/ai/aiCreateInput.js` | "Insert sample": files in `public/projectArtifacts` (below) |
 | `publish-alert` | `scripts/tbAutoAlert.js` | Alerts after a publish (no AI call) |
 
-Shared Gemini client: `lib/ai/gemini.js` (model, key in header, errors). `do` uses it; the other routes move
-onto it next without changing their JSON.
+Shared Gemini client: `lib/ai/gemini.js` (model, key in header, errors, `stream` for long JSON), shared
+JSON parser: `lib/ai/json.js`. Every route uses both (5 Dec 2026).
+
+Gone (Jim, 4 Dec 2026): `/api/generate` (the AI Generator page) became `generate` here. `/api/chat` (AI Ask
+by Guide, Ollama) is switched off and answers 410; on-prem / air-gapped AI is a parked todo.
 
 ## `do`
 
@@ -59,3 +64,18 @@ Response:
 When the bar is unclear: `calls` is empty and `ask` is `{ "question": "...", "choices": [{ "tbID", "label" }] }`.
 The app resends the request with the user's choice added to `text`.
 Calls to names the app did not send are dropped and listed in `dropped`. The app still validates every call.
+
+## `generate`
+
+Request: `{ "text": "<pasted or dropped documents>", "contextData": { "parentData": { "tbID", "tbName", "tbType" }, "statusDate" } }`
+(`text` at most 200 000 characters).
+
+Response: `{ "success": true, "_control": { "notes": "..." }, "rows": [ ... ] }`, the AI Create row shape:
+tb* and tbMD* fields in one flat row, sparse, `tbID` a throwaway key, `tbSelfKey2` the parent's key. One L2
+Project with its Sub-Projects, Tasks, Milestones and Risks (Task + `tbSubType` "Risk", picklists already fixed).
+No Portfolio row: the app puts the Project under the L1 it ran from. Errors: `{ "success": false, "error" }`.
+
+## `samples`
+
+`GET /ai/samples` → `{ "success": true, "files": [{ "name": "Project_Charter.md", "type": "md", "size": 4120 }] }`.
+`GET /ai/samples?file=<name>` → the file (text for md / csv / txt, bytes for xlsx); a name not in the list is 404.

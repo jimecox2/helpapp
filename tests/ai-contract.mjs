@@ -27,6 +27,24 @@ const gemini = await listen((req, res) => {
         ]
       return res.end(JSON.stringify({ candidates: [{ content: { parts } }] }))
     }
+    // /api/ai/generate streams (SSE): a Portfolio, a Project, a Task and a Risk, cut into two chunks.
+    if (req.url.includes(':streamGenerateContent')) {
+      res.setHeader('Content-Type', 'text/event-stream')
+      const gen = b.includes('tbTimebars')
+        ? JSON.stringify({
+          tbTimebars: [
+            { tbID: 'P1', tbType: 'Portfolio', tbName: 'Dummy Portfolio', tbSelfKey2: '' },
+            { tbID: 'J1', tbType: 'Project', tbName: 'Data Lake', tbSelfKey2: 'P1', tbStart: '01-Jan-2027', tbFinish: '30-Apr-2027' },
+            { tbID: 'T1', tbType: 'Task', tbName: 'Design', tbSelfKey2: 'J1', tbWork: 40 },
+            { tbID: 'R1', tbType: 'Risk', tbSubType: 'Risk', tbName: 'Vendor late', tbSelfKey2: 'J1' },
+          ],
+          tbMetaData: [{ tbMDID: 'J1', tbMDObjectivesAndScope: 'Build it' }, { tbMDID: 'R1', tbMDProbability: 'likely', tbMDImpact: 'huge' }],
+        })
+        : '{"ok":true}'
+      const half = Math.floor(gen.length / 2)
+      const chunk = (t, fin) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] }, ...(fin ? { finishReason: 'STOP' } : {}) }] })}\n\n`
+      return res.end(chunk(gen.slice(0, half)) + chunk(gen.slice(half), true))
+    }
     res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] }))
   })
 })
@@ -78,7 +96,9 @@ for (const [route, body] of Object.entries(bodies)) {
     assert.equal(r.status, 200)
     const j = await r.json()
     assert.ok(j && typeof j === 'object')
-    assert.match(geminiCalls[0].url, /^\/v1beta\/models\/gemini-2\.5-flash:generateContent\?key=TESTKEY$/)
+    // Every route goes through lib/ai/gemini.js: model in the path, key in the header, never in the URL.
+    assert.match(geminiCalls[0].url, /^\/v1beta\/models\/gemini-2\.5-flash:(generateContent|streamGenerateContent\?alt=sse)$/)
+    assert.equal(geminiCalls[0].key, 'TESTKEY')
   })
 }
 await t('help: success shape', async () => {
@@ -91,6 +111,34 @@ await t('help: 400 missing userQuestion', async () => assert.equal((await post(s
 await t('help: 400 missing docsContext', async () => assert.equal((await post(s.base, '/api/ai/help', { userQuestion: 'x' }, auth)).status, 400))
 await t('help: GET gives the worker 405 body', async () => {
   const r = await fetch(s.base + '/api/ai/help'); assert.equal(r.status, 405); assert.deepEqual(await r.json(), { error: 'Method not allowed. Use POST.' })
+})
+await t('generate: rows for AI Create, Portfolio dropped, metadata merged, risk picklists fixed', async () => {
+  const r = await post(s.base, '/api/ai/generate', { text: '# Charter\nBuild a data lake', contextData: { parentData: { tbID: 'PF-9', tbName: 'Ops', tbType: 'Portfolio' } } }, auth)
+  assert.equal(r.status, 200)
+  const j = await r.json()
+  assert.equal(j.success, true)
+  assert.deepEqual(j.rows.map(x => x.tbType), ['Project', 'Task', 'Task'])
+  const proj = j.rows[0], risk = j.rows[2]
+  assert.equal(proj.tbName, 'Data Lake'); assert.equal(proj.tbMDObjectivesAndScope, 'Build it'); assert.equal(proj.tbMDID, undefined)
+  assert.equal(j.rows[1].tbSelfKey2, proj.tbID)
+  assert.equal(risk.tbSubType, 'Risk'); assert.equal(risk.tbMDProbability, 'Likely'); assert.equal(risk.tbMDImpact, 'Not Assessed')
+  assert.ok(geminiCalls.at(-1).body.includes('under the existing Portfolio \\"Ops\\"'))
+})
+await t('generate: 401 without login, 400 without text', async () => {
+  assert.equal((await post(s.base, '/api/ai/generate', { text: 'x' })).status, 401)
+  assert.equal((await post(s.base, '/api/ai/generate', { text: '  ' }, auth)).status, 400)
+})
+await t('samples: list, one file, no path escape, login needed', async () => {
+  assert.equal((await fetch(s.base + '/api/ai/samples')).status, 401)
+  const list = await (await fetch(s.base + '/api/ai/samples', { headers: auth })).json()
+  assert.equal(list.success, true)
+  assert.ok(list.files.some(f => f.name === 'Project_Charter.md' && f.type === 'md'))
+  const md = await fetch(s.base + '/api/ai/samples?file=Project_Charter.md', { headers: auth })
+  assert.equal(md.status, 200); assert.match(md.headers.get('content-type'), /markdown/); assert.ok((await md.text()).length > 100)
+  assert.equal((await fetch(s.base + '/api/ai/samples?file=..%2Fpackage.json', { headers: auth })).status, 404)
+})
+await t('chat: Ask by Guide is switched off (410)', async () => {
+  assert.equal((await post(s.base, '/api/chat', { userQuestion: 'x' })).status, 410)
 })
 const doBody = {
   v: 1, text: 'add 5 blank tasks to NP-001', product: 'TB', statusDate: '04-Dec-2026', view: 'canvas',

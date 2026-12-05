@@ -15,12 +15,12 @@ export default function HelpPage({ searchParams }) {
       <h1 className="text-3xl font-bold text-gray-900">Ask AI</h1>
       <div className="text-gray-600 mt-2 mb-6 space-y-2">
         <p>
-          Three AI tools for Agilebars, Timebars and Costbars. Switch between them with the buttons below; hover over a
-          button to see what it does.
+          Ask how to do something in Agilebars, Timebars or Costbars. Pick your product and ask in plain words.
         </p>
         <p className="text-sm">
-          This is a custom AI solution built by Timebars Ltd. The AI Help Assistant and AI Ask by Guide answer only from
-          our official help guides, and tell you when the guides do not cover your question.
+          This is a custom AI solution built by Timebars Ltd. The AI Help Assistant answers only from our official help
+          guides, and tells you when the guides do not cover your question. To have AI create projects from your own
+          documents, use the AI Create Assistant in the app (right-click a Portfolio bar).
         </p>
       </div>
       <AskAiHelp

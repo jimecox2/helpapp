@@ -1,10 +1,10 @@
 // AI route /api/ai/create-wbs: the Timebars app (tbrunp) calls it at /ai/create-wbs (scripts/ai/aiAuth.js).
 // The request and response JSON are shared with the app: change them on both sides together.
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
+import { generateJson } from '@/lib/ai/gemini'
+import { parseOrRaw } from '@/lib/ai/json'
 
 export const dynamic = 'force-dynamic'
-
-const GEMINI_BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'
 
 export async function OPTIONS(request) {
   return optionsResponse(request)
@@ -15,10 +15,6 @@ export async function POST(request) {
   if (denied) return denied
 
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error("GEMINI_API_KEY is not set on the server (paste it into $TB/secrets.env, then run 03-make-passwords.sh and deploy-all.sh; local dev: .env.local).");
-    }
-
     let userAsk = "";
     let mode = "taskChildren";
     let contextData = {};
@@ -32,41 +28,11 @@ export async function POST(request) {
 
     const dynamicPrompt = constructWbsPrompt(userAsk, mode, contextData);
 
-    // --- Call the Gemini API ---
-    const geminiUrl = `${GEMINI_BASE}/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`;
-
-    const requestBody = {
-      generationConfig: {
-        response_mime_type: "application/json",
-        temperature: 0.3,
-        // A full project WBS (up to ~40 rows with prose) plus gemini-2.5-flash
-        // thinking tokens easily exceeds 8192 and truncates the JSON mid-row.
-        // Give the model ample room to finish a complete document.
-        max_output_tokens: 65536
-      },
-      contents: [{ parts: [{ text: dynamicPrompt }] }]
-    };
-
-    const geminiResponse = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!geminiResponse.ok) {
-      const errorText = await geminiResponse.text();
-      throw new Error(`Gemini API error: ${errorText}`);
-    }
-
-    const responseData = await geminiResponse.json();
-    const text = String(responseData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
-
-    let parsedResult;
-    try {
-      parsedResult = tryParseJSONLoose(text);
-    } catch (parseError) {
-      parsedResult = { error: "Failed to parse JSON", rawResponse: text };
-    }
+    // A full project WBS (up to ~40 rows with prose) plus gemini-2.5-flash
+    // thinking tokens easily exceeds 8192 and truncates the JSON mid-row.
+    // Give the model ample room to finish a complete document.
+    const { text } = await generateJson(dynamicPrompt, { temperature: 0.3, maxOutputTokens: 65536, stream: true, timeoutMs: 300000 });
+    const parsedResult = parseOrRaw(text);
 
     const headers = corsHeaders(request);
     return new Response(JSON.stringify(parsedResult), {
@@ -314,51 +280,4 @@ function stripHtml(html) {
   return String(html).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
 }
 
-// --- Helper: forgiving JSON parse ---
-function tryParseJSONLoose(text) {
-  const cleaned = String(text)
-    .replace(/```json\s*([\s\S]*?)```/gi, "$1")
-    .replace(/```([\s\S]*?)```/g, "$1")
-    .trim();
-  try { return JSON.parse(cleaned); } catch { }
-  const noTrailingCommas = cleaned.replace(/,\s*([}\]])/g, "$1");
-  try { return JSON.parse(noTrailingCommas); } catch { }
-  // Last resort: if the response was truncated mid-row (e.g. the model hit
-  // the output token limit), keep the complete row objects we did get and
-  // close the JSON, rather than failing the whole request.
-  const salvaged = salvageTruncatedRows(cleaned);
-  if (salvaged) {
-    try { return JSON.parse(salvaged); } catch { }
-  }
-  throw new Error("Model output was not valid JSON.");
-}
 
-// --- Helper: rebuild valid JSON from a response truncated inside the rows
-// array. Walks the array tracking string/brace depth, finds the last fully
-// closed row object, and re-closes the array and root object. ---
-function salvageTruncatedRows(text) {
-  const rowsKey = text.indexOf('"rows"');
-  if (rowsKey === -1) return null;
-  const arrStart = text.indexOf('[', rowsKey);
-  if (arrStart === -1) return null;
-
-  let depth = 0, inStr = false, esc = false, lastCompleteRow = -1;
-  for (let i = arrStart; i < text.length; i++) {
-    const ch = text[i];
-    if (inStr) {
-      if (esc) esc = false;
-      else if (ch === '\\') esc = true;
-      else if (ch === '"') inStr = false;
-      continue;
-    }
-    if (ch === '"') { inStr = true; continue; }
-    if (ch === '[' || ch === '{') depth++;
-    else if (ch === ']' || ch === '}') {
-      depth--;
-      // depth back to 1 means a complete row object just closed inside the array
-      if (depth === 1) lastCompleteRow = i;
-    }
-  }
-  if (lastCompleteRow === -1) return null; // no whole row survived
-  return text.slice(0, lastCompleteRow + 1) + "]}";
-}

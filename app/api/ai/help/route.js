@@ -1,19 +1,9 @@
 // AI route /api/ai/help: the Timebars app (tbrunp) calls it at /ai/help (scripts/ai/aiAuth.js).
 // The request and response JSON are shared with the app: change them on both sides together.
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
+import { generate, GEMINI_MODEL } from '@/lib/ai/gemini'
 
 export const dynamic = 'force-dynamic'
-
-const GEMINI_BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'
-
-const GEMINI_MODEL = 'gemini-2.5-flash';
-
-/**
- * API endpoint version
- * v1: Standard API (limited features)
- * v1beta: Beta API (has JSON mode, context caching)
- */
-const API_VERSION = 'v1beta';
 
 /**
  * Response temperature (0.0 to 1.0)
@@ -79,7 +69,7 @@ export async function POST(request) {
 
     // Call Gemini API
     const startTime = Date.now();
-    const geminiResponse = await callGeminiAPI(process.env.GEMINI_API_KEY, prompt);
+    const geminiResponse = await callGeminiAPI(prompt);
     const endTime = Date.now();
 
     // Extract the answer
@@ -101,7 +91,7 @@ export async function POST(request) {
     if (includeDebugInfo) {
       response.debug = {
         prompt,
-        rawResponse: geminiResponse,
+        rawResponse: geminiResponse.raw,
         docsContextLength: docsContext.length,
         estimatedTokens: Math.ceil(docsContext.length / 4),
       };
@@ -174,57 +164,23 @@ Please provide a helpful, well-formatted answer based on the documentation above
 
 
 /**
- * Call the Gemini API
+ * Call Gemini through the shared client (lib/ai/gemini.js). Returns { text, raw }.
  */
-async function callGeminiAPI(apiKey, prompt) {
-  const url = `${GEMINI_BASE}/${API_VERSION}/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-
-  const requestBody = {
-    contents: [{
-      parts: [{
-        text: prompt
-      }]
-    }],
-    generationConfig: {
-      temperature: TEMPERATURE,
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
-      topP: 0.95,
-      topK: 40,
-    },
-  };
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(requestBody),
+async function callGeminiAPI(prompt) {
+  return generate({
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generation: { temperature: TEMPERATURE, maxOutputTokens: MAX_OUTPUT_TOKENS, topP: 0.95, topK: 40, thinkingConfig: undefined },
+    timeoutMs: 120000,
   });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Gemini API error ${response.status}: ${errorText}`);
-  }
-
-  return await response.json();
 }
 
 /**
- * Extract the answer text from Gemini API response
+ * Extract the answer text from the Gemini reply
  */
 function extractAnswer(geminiResponse) {
-  try {
-    const text = geminiResponse?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!text) {
-      throw new Error('No text in Gemini response');
-    }
-
-    return text.trim();
-  } catch (error) {
-    console.error('Failed to extract answer:', error);
-    throw new Error('Invalid response from AI model');
-  }
+  const text = geminiResponse?.text;
+  if (!text) throw new Error('Invalid response from AI model');
+  return text.trim();
 }
 
 function jsonResponseFor(request, data, status = 200) {
