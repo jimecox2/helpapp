@@ -195,6 +195,21 @@ await t('do: field catalogue and people reach the prompt; sprint rule outside Ag
   await post(s.base, '/api/ai/do', doBody, auth)
   assert.doesNotMatch(JSON.parse(geminiCalls[0].body).contents[0].parts[0].text, /FIELDS \(/)
 })
+await t('do: bars of the right-clicked project carry dates, %, predecessor and owner', async () => {
+  geminiCalls.length = 0
+  const bars = [{ tbID: 'P1', tbType: 'Project', tbName: 'Portal', parent: 'PF', start: '01-Dec-2026', finish: '30-Jan-2027', pct: 10, pred: '', owner: 'Jim', sub: '' },
+    { tbID: 'T1', tbType: 'Task', tbName: 'Docker setup', parent: 'P1', start: '01-Dec-2026', finish: '04-Dec-2026', pct: 100, pred: '', owner: 'Raj', sub: '' },
+    { tbID: 'X9', tbType: 'Project', tbName: 'Other', parent: 'PF' }]
+  const r = await post(s.base, '/api/ai/do', { ...doBody, bars }, auth)
+  assert.equal(r.status, 200)
+  const sent = JSON.parse(geminiCalls[0].body)
+  const user = sent.contents[0].parts[0].text
+  assert.match(user, /T1 \| Task \| Docker setup \| P1 \| 01-Dec-2026 \| 04-Dec-2026 \| 100 \|  \| Raj \|/)
+  assert.match(user, /\nX9 \| Project \| Other \| PF\n/)
+  assert.match(sent.systemInstruction.parts[0].text, /PROGRESS/)
+  assert.match(sent.systemInstruction.parts[0].text, /blocked true with the reason/)
+  assert.equal(sent.generationConfig.maxOutputTokens, 8192)
+})
 await t('rewrite: 401 without login, 400 without text, 200 with text; default is spelling and grammar', async () => {
   const body = { text: 'teh project is on trak', label: 'Executive Summary', product: 'TB' }
   assert.equal((await post(s.base, '/api/ai/rewrite', body)).status, 401)
