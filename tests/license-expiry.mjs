@@ -9,6 +9,18 @@ assert.strictEqual(formatLicenseDate(parseExpiresOn('08-Jul-2024')), '08-Jul-202
 assert.strictEqual(formatLicenseDate(parseExpiresOn('27 March 2025')), '27-Mar-2025')
 assert.strictEqual(formatLicenseDate(parseExpiresOn('2025-03-27')), '27-Mar-2025')
 assert.strictEqual(formatLicenseDate(parseExpiresOn('2025-03-27T00:00:00.000Z')), '27-Mar-2025')
+// Formats from Excel sync, Strapi edits and old orders (Jim, 6 Dec 2026). Read by hand, not by
+// new Date(text), so Safari and Firefox read them the same as Chrome.
+for (const text of ['3Dec2026', '03Dec2026', '3 Dec 2026', '03 Dec 2026', '3-Dec-2026', '03-Dec-2026',
+  '3.Dec.2026', '3/Dec/2026', '03DEC2026', '3-dec-26', '3 December 2026', '3-December-2026', 'Dec 3, 2026',
+  'December 3 2026', '2026-12-03', '2026-12-3']) {
+  assert.strictEqual(formatLicenseDate(parseExpiresOn(text)), '03-Dec-2026', text)
+}
+assert.strictEqual(formatLicenseDate(parseExpiresOn('29 November 2027')), '29-Nov-2027')
+assert.strictEqual(formatLicenseDate(parseExpiresOn('8 Sept 2026')), '08-Sep-2026')
+assert.strictEqual(parseExpiresOn('31-Feb-2026'), null) // no rolling into March
+assert.strictEqual(parseExpiresOn('03/12/2026'), null)  // March or December: never guessed
+assert.strictEqual(parseExpiresOn('3 Ma 2026'), null)   // too short to name a month
 assert.strictEqual(parseExpiresOn(''), null)
 assert.strictEqual(parseExpiresOn('soon'), null)
 assert.strictEqual(parseExpiresOn(null), null)

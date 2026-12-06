@@ -633,6 +633,8 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 
 - Rule: `lib/license/expiry.js` (same file in tbrunp `scripts/tbLicenseExpiry.js` and tbwww `lib/licenseExpiry.js`;
   change all three). Good to the end of the `expires_on` day, then 7 days of grace, then expired.
+- `expires_on` dates (Jim, 6 Dec 2026): written as `03-Dec-2026` (`formatLicenseDate`). `parseExpiresOn` reads
+  them by hand, never with `new Date(text)`: 3Dec2026, 3 Dec 2026, 3-Dec-2026, 29 November 2027, Dec 3, 2026, 2026-12-03.
 - `getLicenseTier()` skips orders past grace, so an expired Tier 3 loses the Enterprise pages on the next page load.
 - At sign-in (`app/auth/auth.js` jwt callback → `lib/license/signInLicense.js`, rules in `signInRules.js`): orders
   past grace are set inactive with the user's own JWT, `token.license` keeps the notices. `middleware.js` sends the

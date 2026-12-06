@@ -89,16 +89,16 @@ await t('manager: set up a company with a new Administrator account, then a cont
   assert.match((await saveCompanyContracts(strapi, { orgId: org, seats: { TBT03: -1, CBT03: 3 }, expiresOn: '2027-11-15' }, NOW)).error, /0 to/)
   const c = await saveCompanyContracts(strapi, { orgId: org, seats: { CBT03: 1, TBT03: 5, ABT03: 0 }, expiresOn: '2027-11-15' }, NOW)
   assert.equal(c.ok, true, c.error)
-  assert.deepEqual([c.made, c.changed, c.ended, c.expiresOn], [['CBT03', 'TBT03'], [], [], '15 November 2027'])
+  assert.deepEqual([c.made, c.changed, c.ended, c.expiresOn], [['CBT03', 'TBT03'], [], [], '15-Nov-2027'])
   const tb = c.contracts.find(x => x.productCode === 'TBT03')
   const o = db.orders.get(tb.id)
   assert.deepEqual([o.order_type, o.seats, o.total, o.status, o.active_status, o.owner, o.expires_on, o.checkout_session],
-    ['contract', 5, 0, 'paid', true, 'boss@acme.com', '15 November 2027', 'self-managed'])
+    ['contract', 5, 0, 'paid', true, 'boss@acme.com', '15-Nov-2027', 'self-managed'])
   assert.equal(db.orders.get(c.contracts.find(x => x.productCode === 'CBT03').id).seats, 1)
   const view = await managerOverview(strapi, NOW)
   assert.equal(view.organisations[0].administrator, 'boss@acme.com')
   assert.deepEqual(view.organisations[0].contracts.map(x => [x.productCode, x.seats]).sort(), [['CBT03', 1], ['TBT03', 5]])
-  assert.deepEqual([view.organisations[0].expiresOn, view.organisations[0].expiresOnInput], ['15 November 2027', '2027-11-15'])
+  assert.deepEqual([view.organisations[0].expiresOn, view.organisations[0].expiresOnInput], ['15-Nov-2027', '2027-11-15'])
   assert.deepEqual(view.products.map(p => p.code), ['CBT03', 'TBT03', 'ABT03'])
 })
 
@@ -125,7 +125,7 @@ await t('manager: changing a contract keeps at least the seats in use and moves 
   const ch = await saveContract(strapi, { orgId: r.organisation.id, productId: 9, seats: 10, expiresOn: '2028-01-31' }, NOW)
   assert.deepEqual(ch.changed, ['TBT03'])
   assert.equal(db.orders.get(c.contract.id).seats, 10)
-  assert.deepEqual(seatOrders(db, c.contract.id).map(o => o.expires_on), ['31 January 2028', '31 January 2028'])
+  assert.deepEqual(seatOrders(db, c.contract.id).map(o => o.expires_on), ['31-Jan-2028', '31-Jan-2028'])
 })
 
 await t('administrator: accounts from the pool get one-time passwords and seats until seats run out', async () => {
@@ -267,8 +267,8 @@ await t('manager: one date for the company; a product added later, or ended only
   const add = await saveCompanyContracts(strapi, { orgId: org, seats: { CBT03: 2, TBT03: 3, ABT03: 4 }, expiresOn: '2027-12-31' }, NOW)
   assert.equal(add.ok, true, add.error)
   assert.deepEqual([add.made, add.changed.sort()], [['ABT03'], ['CBT03', 'TBT03']])
-  assert.deepEqual(add.contracts.map(x => x.expiresOn), ['31 December 2027', '31 December 2027', '31 December 2027'])
-  assert.deepEqual(seatOrders(db, id('TBT03')).map(o => o.expires_on), ['31 December 2027'])
+  assert.deepEqual(add.contracts.map(x => x.expiresOn), ['31-Dec-2027', '31-Dec-2027', '31-Dec-2027'])
+  assert.deepEqual(seatOrders(db, id('TBT03')).map(o => o.expires_on), ['31-Dec-2027'])
 
   // Timebars has a member's seat: it cannot end, nor go below the 2 in use. Costbars (only the Administrator) can end.
   assert.match((await saveCompanyContracts(strapi, { orgId: org, seats: { CBT03: 2, TBT03: 0, ABT03: 4 }, expiresOn: '2027-12-31' }, NOW)).error, /1 person holds a seat/)
@@ -291,7 +291,7 @@ await t('manager: one step makes an account group, its Administrator and its pro
   assert.equal(r.ok, true, r.error)
   assert.ok(r.administrator.password)
   assert.equal(r.organisation.name, 'Human Resources')
-  assert.deepEqual([r.products.made.sort(), r.products.expiresOn], [['ABT03', 'TBT03'], '15 November 2027'])
+  assert.deepEqual([r.products.made.sort(), r.products.expiresOn], [['ABT03', 'TBT03'], '15-Nov-2027'])
   const view = await managerOverview(strapi, NOW)
   assert.deepEqual(view.organisations[0].contracts.map(c => [c.productCode, c.seats, c.owner]).sort(),
     [['ABT03', 2, 'hr@acme.com'], ['TBT03', 3, 'hr@acme.com']])
