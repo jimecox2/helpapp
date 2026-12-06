@@ -46,11 +46,16 @@ Request:
 
 - `actions` is the app's action list (`scripts/aido/actions.js`, plain JSON Schema). The app is the only master
   of what can run; this route never lists an action itself. At most 60; names `reply` and `askUser` are reserved.
-- `bars`: compact list for name to ID matching, at most 3000 used. `text`: at most `AI_DO_MAX_CHARS` characters
-  (server env, default 2000); longer gives 400. The app's box shows the same limit (tbrunp `scripts/aido/aiDoConfig.js`,
-  runtime-config `aiDoMaxChars`): raise both together.
-- The model is `AI_MODEL_DO` (or `AI_MODEL`) in the server env, default `gemini-2.5-flash`; a `claude-…` id goes to
-  Anthropic (`lib/ai/provider.js`). `metadata.model` says which one answered.
+- `bars`: compact list for name to ID matching, at most 3000 used. `text`: at most `MAX_DO_CHARS` (2000,
+  `lib/ai/prompts/do.js`) characters; longer gives 400. The app's box shows the same limit (tbrunp
+  `scripts/aido/aiDoConfig.js`): raise both together.
+- `fields` (optional): the fields AI may set, from tbrunp `scripts/aido/fieldCatalogue.js`:
+  `[{ "f": "tbMDStatus", "l": "Status", "k": "picklist", "lv": "PJS", "o": ["Active", "On Hold"], "j": 1 }]`.
+  `k` is picklist | people | date | number | text | richtext; `lv` the levels it shows on (P Portfolio, J Project,
+  S Sub-Project, T Task, A Allocation; from tbCoreReport); `j` = set only when the user names it. At most 400 used.
+  `people` (optional): Human names for `k=people` fields, at most 400 used.
+- The model is `ROUTE_MODELS.do` in `lib/ai/provider.js` (code, not env; `gemini-2.5-flash`). `metadata.model` says
+  which one answered.
 
 Response:
 
@@ -68,6 +73,15 @@ Response:
 When the bar is unclear: `calls` is empty and `ask` is `{ "question": "...", "choices": [{ "tbID", "label" }] }`.
 The app resends the request with the user's choice added to `text`.
 Calls to names the app did not send are dropped and listed in `dropped`. The app still validates every call.
+
+## `rewrite`
+
+Called by AI Do's `rewriteField` action when the user presses Run, once per bar.
+
+Request: `{ "text": "<the field's text, markdown-lite>", "instruction": "make it shorter", "label": "Executive Summary", "product": "TB" }`.
+`instruction` empty = spelling, grammar and punctuation only. `text` at most 20000 characters.
+
+Response: `{ "success": true, "text": "<new text: paragraphs and - bullets>", "metadata": { "model": "gemini-2.5-flash" } }`.
 
 ## `generate`
 

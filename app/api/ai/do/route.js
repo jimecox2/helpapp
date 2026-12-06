@@ -9,7 +9,7 @@ import { planDo } from '@/lib/ai/doPlan'
 
 export const dynamic = 'force-dynamic'
 
-// The model is AI_MODEL_DO (or AI_MODEL) in the server environment; see lib/ai/provider.js.
+// The model is ROUTE_MODELS.do in lib/ai/provider.js.
 
 const json = (request, data, status = 200) => new Response(JSON.stringify(data), {
   status,

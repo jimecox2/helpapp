@@ -173,10 +173,42 @@ await t('do: 400 without text or actions', async () => {
   assert.equal((await post(s.base, '/api/ai/do', { ...doBody, text: '' }, auth)).status, 400)
   assert.equal((await post(s.base, '/api/ai/do', { ...doBody, actions: [] }, auth)).status, 400)
 })
-await t('do: 400 over the character limit (AI_DO_MAX_CHARS, default 2000)', async () => {
+await t('do: 400 over the character limit (MAX_DO_CHARS 2000)', async () => {
   const r = await post(s.base, '/api/ai/do', { ...doBody, text: 'x'.repeat(2001) }, auth)
   assert.equal(r.status, 400); assert.match((await r.json()).error, /2000 characters/)
   assert.equal((await post(s.base, '/api/ai/do', { ...doBody, text: 'add 5 blank tasks ' + 'x'.repeat(1900) }, auth)).status, 200)
+})
+await t('do: field catalogue and people reach the prompt; sprint rule outside Agilebars', async () => {
+  geminiCalls.length = 0
+  const fields = [{ f: 'tbMDSeniorLevelCommitment', l: 'Senior Level Commitment', k: 'picklist', lv: 'PJ', o: ['Full', 'Partial'] },
+    { f: 'tbMDStatus', l: 'Status', k: 'picklist', lv: 'PJS', o: ['Active'], j: 1 }]
+  const r = await post(s.base, '/api/ai/do', { ...doBody, fields, people: ['Jane Smith'] }, auth)
+  assert.equal(r.status, 200)
+  const sent = JSON.parse(geminiCalls[0].body)
+  const user = sent.contents[0].parts[0].text
+  assert.match(user, /tbMDSeniorLevelCommitment \| Senior Level Commitment \| picklist \| PJ \| Full \/ Partial \|/)
+  assert.match(user, /tbMDStatus \| Status \| picklist \| PJS \| Active \| j=1/)
+  assert.match(user, /PEOPLE \(values for k=people\): Jane Smith/)
+  assert.match(sent.systemInstruction.parts[0].text, /use the Burndown Chart/)
+  // No catalogue sent (older app): no FIELDS section.
+  geminiCalls.length = 0
+  await post(s.base, '/api/ai/do', doBody, auth)
+  assert.doesNotMatch(JSON.parse(geminiCalls[0].body).contents[0].parts[0].text, /FIELDS \(/)
+})
+await t('rewrite: 401 without login, 400 without text, 200 with text; default is spelling and grammar', async () => {
+  const body = { text: 'teh project is on trak', label: 'Executive Summary', product: 'TB' }
+  assert.equal((await post(s.base, '/api/ai/rewrite', body)).status, 401)
+  assert.equal((await post(s.base, '/api/ai/rewrite', { ...body, text: ' ' }, auth)).status, 400)
+  geminiCalls.length = 0
+  const r = await post(s.base, '/api/ai/rewrite', body, auth)
+  assert.equal(r.status, 200)
+  const j = await r.json()
+  assert.equal(j.success, true); assert.equal(j.text, '{"ok":true}'); assert.equal(j.metadata.model, 'gemini-2.5-flash')
+  const prompt = JSON.parse(geminiCalls[0].body).contents[0].parts[0].text
+  assert.match(prompt, /Correct spelling, grammar and punctuation only/); assert.match(prompt, /teh project is on trak/)
+  geminiCalls.length = 0
+  await post(s.base, '/api/ai/rewrite', { ...body, instruction: 'make it shorter' }, auth)
+  assert.match(JSON.parse(geminiCalls[0].body).contents[0].parts[0].text, /Instruction: make it shorter/)
 })
 await t('no CORS headers by default', async () => {
   const r = await post(s.base, '/api/ai/help', { userQuestion: 'x', docsContext: 'x' }, { ...auth, Origin: 'https://evil.example' })

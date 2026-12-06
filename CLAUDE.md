@@ -574,7 +574,7 @@ grep -r "useLocalAI" --include="*.jsx" --include="*.js"
 ## AI routes (`/api/ai/*`)
 
 Route handlers called by the app (tbrunp, `scripts/ai/`, `scripts/aido/`): `do` (AI Do planner, Gemini tool
-calling), `create-project`, `create-wbs`, `staff-tasks`, `resource-plan`, `bcase`, `help`, `generate` (AI Create
+calling), `rewrite` (AI Do rewriteField), `create-project`, `create-wbs`, `staff-tasks`, `resource-plan`, `bcase`, `help`, `generate` (AI Create
 "Project from a document"), `samples` (GET, files in `public/projectArtifacts`), `publish-alert`. Request and
 response JSON are shared with the app: do not change them on one side only. Every route's JSON: `lib/ai/contract.md`.
 
@@ -584,11 +584,11 @@ response JSON are shared with the app: do not change them on one side only. Ever
   "Project from a document"). AI Ask by Guide (`HelpChatPanel`, `/api/chat`, Ollama models in `config/ai.js`) is
   commented out, `/api/chat` answers 410. On-prem / air-gapped AI is a parked todo: do not work on it unasked.
 
-- **Model switch** (6 Dec 2026): `lib/ai/provider.js` picks the model per route from `AI_MODEL_<ROUTE>` / `AI_MODEL`
-  (default `gemini-2.5-flash`); `claude-…` ids go to `lib/ai/claude.js` (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`), same
-  result shape as `gemini.generate()`. Only `do` uses it so far (`lib/ai/doPlan.js`, shared by the route and the test).
-  AI Do model test: 25 requests in `tests/aido-eval/`, `npm run eval:aido` (real keys, real cost; report in
-  `tools/out/`), `npm run test:aido-eval` (stubbed, free). `AI_DO_MAX_CHARS` (default 2000) caps the request text.
+- **Model switch** (6 Dec 2026): `lib/ai/provider.js` `ROUTE_MODELS` picks the model per route **in code** (Jim: no new
+  .env variables; `gemini-2.5-flash` for now). `claude-…` ids go to `lib/ai/claude.js` (`@anthropic-ai/sdk`), same result
+  shape as `gemini.generate()`. Used by `do` (`lib/ai/doPlan.js`) and `rewrite` (AI Do `rewriteField`).
+  AI Do model test (parked todo, Jim 6 Dec 2026): 25 requests in `tests/aido-eval/`, `npm run eval:aido` (real keys,
+  real cost), `npm run test:aido-eval` (stubbed, free). `MAX_DO_CHARS` (2000, `lib/ai/prompts/do.js`) caps the request.
 - Model `gemini-2.5-flash`. `GEMINI_API_KEY` is read from `process.env` on the server only
   (the tbown package's `secrets.env` → `.secrets.env`, `chmod 600`, never committed, never a `NEXT_PUBLIC_` name).
 - `lib/ai/guard.js` runs first on every route: body size cap, per-IP rate limit, Strapi login check
