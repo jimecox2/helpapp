@@ -1,0 +1,36 @@
+{
+  "about": "AI Do model test: 25 requests against the Timebars demo data in request-tb.json (subject A012 Technology Upgrades, report date 04-Jan-2027). Each case lists the calls a correct plan makes. A case passes when every expected call is there with matching values, in order, and nothing else is called. 'ask' cases pass when the model asks back; 'replyOnly' cases pass when it calls no action. Value rules: text matches ignoring case, {\"re\": ...} is a regular expression, arrays match in any order. 'anyOf' lists alternative correct plans. 'subject': null means no bar was right-clicked.",
+  "cases": [
+    { "id": 1, "text": "move it down 200px", "expect": [{ "action": "moveBar", "params": { "tbID": "A012", "downPx": 200 } }] },
+    { "id": 2, "text": "push this project 10 work days later", "expect": [{ "action": "moveBar", "params": { "tbID": "A012", "laterDays": 10 } }] },
+    { "id": 3, "text": "add 4 tasks under Private Cloud Phase 1", "subject": null, "expect": [{ "action": "addTasks", "params": { "parentID": "A029", "count": 4 } }] },
+    { "id": 4, "text": "add three tasks to the chat platform upgrade called Plan, Build and Test", "expect": [{ "action": "addTasks", "params": { "parentID": "B031", "names": ["Plan", "Build", "Test"] } }] },
+    { "id": 5, "text": "add a milestone Go Live on 15-Mar-2027 to this project", "expect": [{ "action": "addMilestone", "params": { "parentID": "A012", "name": { "re": "^go live$" }, "date": "15-Mar-2027" } }] },
+    { "id": 6, "text": "rename task 3773 to AWS Architecture Proposal v2", "subject": null, "expect": [{ "action": "renameBar", "params": { "tbID": "3773", "newName": "AWS Architecture Proposal v2" } }] },
+    { "id": 7, "text": "set health to red on this project", "expect": [{ "action": "setField", "params": { "tbIDs": ["A012"], "field": { "re": "health" }, "value": { "re": "^red$" } } }] },
+    { "id": 8, "text": "put the database upgrade work package and the chat platform upgrade on hold", "expect": [{ "action": "setField", "params": { "tbIDs": ["A019", "B031"], "field": { "re": "status" }, "value": { "re": "hold" } } }] },
+    { "id": 9, "text": "make Security and viability assessment depend on AWS Architecture Proposal", "subject": null, "expect": [{ "action": "linkPredecessor", "params": { "successorID": "16055", "predecessorID": "3773" } }] },
+    { "id": 10, "text": "remove the predecessor from 16055", "subject": null, "expect": [{ "action": "linkPredecessor", "params": { "successorID": "16055", "remove": true } }] },
+    { "id": 11, "text": "assign Jane Smith to the AWS Architecture Proposal at 50%", "expect": [{ "action": "assignPerson", "params": { "taskIDs": ["3773"], "person": { "re": "jane smith" }, "percent": 50 } }] },
+    { "id": 12, "text": "delete all the tasks under Private Cloud Phase 1", "anyOf": [
+      [{ "action": "deleteBars", "params": { "parentID": "A029", "childType": "Task" } }],
+      [{ "action": "deleteBars", "params": { "tbIDs": ["3773", "16054", "16055", "16056", "27500"] } }]
+    ] },
+    { "id": 13, "text": "delete My New Task", "ask": true },
+    { "id": 14, "text": "set the report date to 11-Jan-2027", "subject": null, "expect": [{ "action": "setReportDate", "params": { "date": "11-Jan-2027" } }] },
+    { "id": 15, "text": "move the report date forward one week", "expect": [{ "action": "setReportDate", "params": { "date": "11-Jan-2027" } }] },
+    { "id": 16, "text": "show me the critical path", "subject": null, "expect": [{ "action": "openReport", "params": { "report": "ReportPageCriticalPath" } }] },
+    { "id": 17, "text": "open the weekly status report for this project", "expect": [{ "action": "openReport", "params": { "report": "ReportPageWeeklyStatus" } }] },
+    { "id": 18, "text": "what does total float mean?", "replyOnly": true },
+    { "id": 19, "text": "email the sponsor that we are late", "replyOnly": true },
+    { "id": 20, "text": "rename this to Technology Upgrades 2027 and move it down 100px", "expect": [
+      { "action": "renameBar", "params": { "tbID": "A012", "newName": "Technology Upgrades 2027" } },
+      { "action": "moveBar", "params": { "tbID": "A012", "downPx": 100 } }
+    ] },
+    { "id": 21, "text": "senior management is fully committed to this project", "expect": [{ "action": "setField", "params": { "tbIDs": ["A012"], "field": { "re": "senior|commit" }, "value": { "re": "^full" } } }] },
+    { "id": 22, "text": "set the budget cost of this project to 50000 dollars", "expect": [{ "action": "setField", "params": { "tbIDs": ["A012"], "field": { "re": "budget" }, "value": { "re": "^\\$?50,?000(\\.0+)?$" } } }] },
+    { "id": 23, "text": "the Platform Ready milestone can only happen after Establish Build Process", "subject": null, "expect": [{ "action": "linkPredecessor", "params": { "successorID": "3963", "predecessorID": "3775" } }] },
+    { "id": 24, "text": "delete task 27500", "subject": null, "expect": [{ "action": "deleteBars", "params": { "tbIDs": ["27500"] } }] },
+    { "id": 25, "text": "move the Linux Mint project 5 days earlier", "subject": null, "expect": [{ "action": "moveBar", "params": { "tbID": "B013", "laterDays": -5 } }] }
+  ]
+}

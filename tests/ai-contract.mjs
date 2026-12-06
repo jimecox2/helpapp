@@ -86,7 +86,7 @@ let failed = 0
 const t = async (name, fn) => { try { await fn(); console.log('ok  ', name) } catch (e) { failed++; console.log('FAIL', name, '-', e.message) } }
 
 // 1. Normal server: login required (default)
-let s = await startServer({})
+let s = await startServer({ AI_RATE_LIMIT_PER_MIN: '100' }) // more requests than the default 30 a minute
 for (const [route, body] of Object.entries(bodies)) {
   await t(`${route}: 401 without login`, async () => assert.equal((await post(s.base, `/api/ai/${route}`, body)).status, 401))
   await t(`${route}: 401 with bad token`, async () => assert.equal((await post(s.base, `/api/ai/${route}`, body, { Authorization: 'Bearer nope' })).status, 401))
@@ -172,6 +172,11 @@ await t('do: askUser comes back as ask with choices, no calls', async () => {
 await t('do: 400 without text or actions', async () => {
   assert.equal((await post(s.base, '/api/ai/do', { ...doBody, text: '' }, auth)).status, 400)
   assert.equal((await post(s.base, '/api/ai/do', { ...doBody, actions: [] }, auth)).status, 400)
+})
+await t('do: 400 over the character limit (AI_DO_MAX_CHARS, default 2000)', async () => {
+  const r = await post(s.base, '/api/ai/do', { ...doBody, text: 'x'.repeat(2001) }, auth)
+  assert.equal(r.status, 400); assert.match((await r.json()).error, /2000 characters/)
+  assert.equal((await post(s.base, '/api/ai/do', { ...doBody, text: 'add 5 blank tasks ' + 'x'.repeat(1900) }, auth)).status, 200)
 })
 await t('no CORS headers by default', async () => {
   const r = await post(s.base, '/api/ai/help', { userQuestion: 'x', docsContext: 'x' }, { ...auth, Origin: 'https://evil.example' })

@@ -1,0 +1,438 @@
+{
+ "v": 1,
+ "text": "",
+ "product": "TB",
+ "statusDate": "04-Jan-2027",
+ "view": "Canvas",
+ "subject": {
+  "tbID": "A012",
+  "tbType": "Project",
+  "tbName": "Technology Upgrades"
+ },
+ "bars": [
+  {
+   "tbID": "A012",
+   "tbType": "Project",
+   "tbName": "Technology Upgrades",
+   "parent": "A004"
+  },
+  {
+   "tbID": "A029",
+   "tbType": "Sub-Project",
+   "tbName": "Private Cloud Phase 1",
+   "parent": "A012"
+  },
+  {
+   "tbID": "B031",
+   "tbType": "Sub-Project",
+   "tbName": "Chat Platform Upgrade",
+   "parent": "A012"
+  },
+  {
+   "tbID": "A019",
+   "tbType": "Sub-Project",
+   "tbName": "Database Upgrade Market Datamart",
+   "parent": "A012"
+  },
+  {
+   "tbID": "3964",
+   "tbType": "Milestone",
+   "tbName": "Upgrades Finished",
+   "parent": "A012"
+  },
+  {
+   "tbID": "2752066",
+   "tbType": "Task",
+   "tbName": "CR-01 Added Scope per RFC-001",
+   "parent": "A012"
+  },
+  {
+   "tbID": "A004",
+   "tbType": "Portfolio",
+   "tbName": "Digital Workplace - Transformation",
+   "parent": ""
+  },
+  {
+   "tbID": "3773",
+   "tbType": "Task",
+   "tbName": "AWS Architecture Proposal",
+   "parent": "A029"
+  },
+  {
+   "tbID": "3954",
+   "tbType": "Task",
+   "tbName": "My New Issue",
+   "parent": "B031"
+  },
+  {
+   "tbID": "3955",
+   "tbType": "Task",
+   "tbName": "My New Task",
+   "parent": "A019"
+  },
+  {
+   "tbID": "B013",
+   "tbType": "Project",
+   "tbName": "Replace Windows with Linux Mint",
+   "parent": "A004"
+  },
+  {
+   "tbID": "B036",
+   "tbType": "Sub-Project",
+   "tbName": "Prepare and Test Linux Build",
+   "parent": "B013"
+  },
+  {
+   "tbID": "3775",
+   "tbType": "Task",
+   "tbName": "Establish Build Process",
+   "parent": "B036"
+  },
+  {
+   "tbID": "B021",
+   "tbType": "Sub-Project",
+   "tbName": "Linux Mint Training guide and rollout plan",
+   "parent": "B013"
+  },
+  {
+   "tbID": "3777",
+   "tbType": "Task",
+   "tbName": "Build Training Guide",
+   "parent": "B021"
+  },
+  {
+   "tbID": "B007",
+   "tbType": "Project",
+   "tbName": "Cloud Document Storage",
+   "parent": "A004"
+  },
+  {
+   "tbID": "B029",
+   "tbType": "Sub-Project",
+   "tbName": "Determine DM vendor solution",
+   "parent": "B007"
+  },
+  {
+   "tbID": "3956",
+   "tbType": "Task",
+   "tbName": "Determine the design and approach.",
+   "parent": "B029"
+  },
+  {
+   "tbID": "B023",
+   "tbType": "Sub-Project",
+   "tbName": "Document Management Trial small team",
+   "parent": "B007"
+  },
+  {
+   "tbID": "3957",
+   "tbType": "Task",
+   "tbName": "My New Task",
+   "parent": "B023"
+  },
+  {
+   "tbID": "3962",
+   "tbType": "Milestone",
+   "tbName": "Project Complete",
+   "parent": "A019"
+  },
+  {
+   "tbID": "3963",
+   "tbType": "Milestone",
+   "tbName": "Platform Ready",
+   "parent": "B013"
+  },
+  {
+   "tbID": "16054",
+   "tbType": "Task",
+   "tbName": "Implement Pilot Architecture in AWS",
+   "parent": "A029"
+  },
+  {
+   "tbID": "16055",
+   "tbType": "Task",
+   "tbName": "Security and viability assessment",
+   "parent": "A029"
+  },
+  {
+   "tbID": "16056",
+   "tbType": "Task",
+   "tbName": "Risk - Security assessment could take months",
+   "parent": "A029"
+  },
+  {
+   "tbID": "16057",
+   "tbType": "Task",
+   "tbName": "Hand over build process for independent testing",
+   "parent": "B036"
+  },
+  {
+   "tbID": "27500",
+   "tbType": "Task",
+   "tbName": "Issue - Architect awaiting cloud account from procurement.",
+   "parent": "A029"
+  }
+ ],
+ "actions": [
+  {
+   "name": "moveBar",
+   "description": "Move one bar on the timescale. downPx moves it down the canvas (negative = up): placement only, dates do not change. laterDays moves it later in work days (negative = earlier): dates change and the scheduling engine reschedules its children, linked tasks and progress, exactly like a drag.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tbID": {
+      "type": "string"
+     },
+     "downPx": {
+      "type": "integer",
+      "description": "Pixels down (negative = up). 0 if not asked."
+     },
+     "laterDays": {
+      "type": "integer",
+      "description": "Work days later (negative = earlier). 0 if not asked."
+     }
+    },
+    "required": [
+     "tbID"
+    ]
+   }
+  },
+  {
+   "name": "addTasks",
+   "description": "Add new blank Tasks under a Project or Sub-Project (Agilebars: under a Project). Names are optional; without them they are \"New Task 1\", \"New Task 2\" ...",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "parentID": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "description": "1 to 50"
+     },
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional names, in order"
+     },
+     "durationDays": {
+      "type": "integer",
+      "description": "Work days each, default 5"
+     },
+     "startDate": {
+      "type": "string",
+      "description": "DD-MMM-YYYY, default the parent start"
+     }
+    },
+    "required": [
+     "parentID",
+     "count"
+    ]
+   }
+  },
+  {
+   "name": "addMilestone",
+   "description": "Add a Milestone (zero-duration bar) under a Project or Sub-Project on a date.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "parentID": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "description": "DD-MMM-YYYY"
+     }
+    },
+    "required": [
+     "parentID",
+     "name",
+     "date"
+    ]
+   }
+  },
+  {
+   "name": "renameBar",
+   "description": "Rename one bar.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tbID": {
+      "type": "string"
+     },
+     "newName": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tbID",
+     "newName"
+    ]
+   }
+  },
+  {
+   "name": "setField",
+   "description": "Set one metadata field (status, health, priority, phase, sponsor, project manager, description, notes and the other charter fields) on one or more bars. Use the field label or name the user said.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tbIDs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "field": {
+      "type": "string",
+      "description": "Field label as the user says it, e.g. \"Health\", or the internal name e.g. tbMDHealth"
+     },
+     "value": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tbIDs",
+     "field",
+     "value"
+    ]
+   }
+  },
+  {
+   "name": "linkPredecessor",
+   "description": "Make one Task or Project the predecessor of another (finish-to-start). Use remove=true to clear the successor's predecessor.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "successorID": {
+      "type": "string"
+     },
+     "predecessorID": {
+      "type": "string"
+     },
+     "remove": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "successorID"
+    ]
+   }
+  },
+  {
+   "name": "assignPerson",
+   "description": "Put a person (or a Generic role) from the resource pool on one or more Tasks, as an Allocation (L5).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "taskIDs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "person": {
+      "type": "string",
+      "description": "Resource name as in the pool, or a Generic role"
+     },
+     "percent": {
+      "type": "integer",
+      "description": "Percent of their time, default their general availability"
+     }
+    },
+    "required": [
+     "taskIDs",
+     "person"
+    ]
+   }
+  },
+  {
+   "name": "deleteBars",
+   "description": "Delete bars. Either list tbIDs, or give parentID with childType (e.g. all Tasks under a Project). Children of every deleted bar are deleted too.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tbIDs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "parentID": {
+      "type": "string"
+     },
+     "childType": {
+      "type": "string",
+      "enum": [
+       "Sub-Project",
+       "Task",
+       "Milestone",
+       "Allocation",
+       "Any"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "setReportDate",
+   "description": "Change the report (status) date. Progress, actual dates and percent complete of every bar are recalculated against it.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string",
+      "description": "DD-MMM-YYYY"
+     }
+    },
+    "required": [
+     "date"
+    ]
+   }
+  },
+  {
+   "name": "openReport",
+   "description": "Open a report. Report names and what they show: ReportPageProjectCore = project core report (default report); ReportPageGanttReport = gantt chart; ReportPageAllDrilldown = portfolio hierarchy drilldown; ReportPagePortfolioDetail = portfolio detail / comprehensive status report; ReportPageProjectStopLight = project stoplight cards; ReportPageCostHoursCards = cost and hours cards; ReportPagePPMStopLight = PPM stoplight; ReportPagePpmReport = PPM report; ReportPageBaselineTabular = baseline variance table; ReportPageTaskView = task view; ReportPageWeeklyStatus = weekly status report for a project (drafts executive summary and status summary); ReportPageCriticalPath = critical path analysis (longest path, float, schedule problems, stale data); ReportPageVerticalTimeline = vertical timeline; ReportPageHorizontalTimeline = horizontal timeline; ReportPagePrintWBS = printable WBS; ReportPageResourceListing = resource pool listing; ReportPageUsageReportsOnReportMenu = resource usage; ReportPageResChartsByName = resource charts by name; ReportPageResChartsByRole = resource charts by role; ReportPageResChartsBySkill = resource charts by skill; ReportPageResChartsByProject = resource charts by project; ReportPageTagsListing = picklist values (tags); ReportPageSchemaValues = schema values (field definitions)",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "report": {
+      "type": "string",
+      "enum": [
+       "ReportPageProjectCore",
+       "ReportPageGanttReport",
+       "ReportPageAllDrilldown",
+       "ReportPagePortfolioDetail",
+       "ReportPageProjectStopLight",
+       "ReportPageCostHoursCards",
+       "ReportPagePPMStopLight",
+       "ReportPagePpmReport",
+       "ReportPageBaselineTabular",
+       "ReportPageTaskView",
+       "ReportPageWeeklyStatus",
+       "ReportPageCriticalPath",
+       "ReportPageVerticalTimeline",
+       "ReportPageHorizontalTimeline",
+       "ReportPagePrintWBS",
+       "ReportPageResourceListing",
+       "ReportPageUsageReportsOnReportMenu",
+       "ReportPageResChartsByName",
+       "ReportPageResChartsByRole",
+       "ReportPageResChartsBySkill",
+       "ReportPageResChartsByProject",
+       "ReportPageTagsListing",
+       "ReportPageSchemaValues"
+      ]
+     }
+    },
+    "required": [
+     "report"
+    ]
+   }
+  }
+ ]
+}

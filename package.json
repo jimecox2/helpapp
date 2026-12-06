@@ -20,9 +20,12 @@
     "test:licences": "node --no-warnings tests/licence-self-managed.mjs",
     "test:notifications": "node --no-warnings --import ./tests/aliasLoader.mjs tests/notifications.mjs",
     "test:notifications:app": "node --no-warnings tests/notifications-app.mjs",
-    "test:activity:app": "node --no-warnings tests/activity-app.mjs"
+    "test:activity:app": "node --no-warnings tests/activity-app.mjs",
+    "test:aido-eval": "node --no-warnings tests/aido-eval-offline.mjs",
+    "eval:aido": "node --no-warnings tools/aiDoEval.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0",
     "@radix-ui/react-checkbox": "^1.3.12",
     "@radix-ui/react-collapsible": "^1.1.21",
     "@radix-ui/react-dialog": "^1.2.0",

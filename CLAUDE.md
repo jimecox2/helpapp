@@ -584,6 +584,11 @@ response JSON are shared with the app: do not change them on one side only. Ever
   "Project from a document"). AI Ask by Guide (`HelpChatPanel`, `/api/chat`, Ollama models in `config/ai.js`) is
   commented out, `/api/chat` answers 410. On-prem / air-gapped AI is a parked todo: do not work on it unasked.
 
+- **Model switch** (6 Dec 2026): `lib/ai/provider.js` picks the model per route from `AI_MODEL_<ROUTE>` / `AI_MODEL`
+  (default `gemini-2.5-flash`); `claude-…` ids go to `lib/ai/claude.js` (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`), same
+  result shape as `gemini.generate()`. Only `do` uses it so far (`lib/ai/doPlan.js`, shared by the route and the test).
+  AI Do model test: 25 requests in `tests/aido-eval/`, `npm run eval:aido` (real keys, real cost; report in
+  `tools/out/`), `npm run test:aido-eval` (stubbed, free). `AI_DO_MAX_CHARS` (default 2000) caps the request text.
 - Model `gemini-2.5-flash`. `GEMINI_API_KEY` is read from `process.env` on the server only
   (the tbown package's `secrets.env` → `.secrets.env`, `chmod 600`, never committed, never a `NEXT_PUBLIC_` name).
 - `lib/ai/guard.js` runs first on every route: body size cap, per-IP rate limit, Strapi login check

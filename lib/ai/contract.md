@@ -46,7 +46,11 @@ Request:
 
 - `actions` is the app's action list (`scripts/aido/actions.js`, plain JSON Schema). The app is the only master
   of what can run; this route never lists an action itself. At most 60; names `reply` and `askUser` are reserved.
-- `bars`: compact list for name to ID matching, at most 3000 used. `text`: at most 2000 characters used.
+- `bars`: compact list for name to ID matching, at most 3000 used. `text`: at most `AI_DO_MAX_CHARS` characters
+  (server env, default 2000); longer gives 400. The app's box shows the same limit (tbrunp `scripts/aido/aiDoConfig.js`,
+  runtime-config `aiDoMaxChars`): raise both together.
+- The model is `AI_MODEL_DO` (or `AI_MODEL`) in the server env, default `gemini-2.5-flash`; a `claude-…` id goes to
+  Anthropic (`lib/ai/provider.js`). `metadata.model` says which one answered.
 
 Response:
 
