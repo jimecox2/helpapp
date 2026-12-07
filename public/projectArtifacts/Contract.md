@@ -1,6 +1,6 @@
-# Supply & Install Agreement — Town A Wireless Broadband Network
+# Supply & Install Agreement — Community A, Last Mile Wireless System
 
-**Project Name:** Town A Wireless Broadband Network
+**Project Name:** Community A, Last Mile Wireless System
 **Document Type:** Contract
 **Between:** Company A ("the Customer")
 **and:** Company B ("the Supplier")

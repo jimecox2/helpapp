@@ -1,6 +1,6 @@
-# Equipment Description — Community A, B & C Last Mile Wireless System
+# Equipment Description —Community A, Last Mile Wireless System
 
-**Project Name:** Community A, B & C Last Mile Wireless System
+**Project Name:**Community A, Last Mile Wireless System
 **Document Type:** Equipment Description (technical requirements)
 **Written By:** Company B (supplier) — Engineering
 **Related documents:** `Project_Charter.md`, `Scope_Of_Supply_Summary.md`

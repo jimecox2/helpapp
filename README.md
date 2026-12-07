@@ -6,10 +6,10 @@ ssh jcox@gmk1
 cd /home/jcox/docker/tbhelp
 ./deploy.sh
 
-2026.11.06
-2026.11.15
-2026.11.28
-
+2026.12.01v1
+2026.12.01v2
+2026.12.03v1
+2026.12.06
 
 # use this for force pull on reused tag
 docker compose pull && docker compose up -d --force-recreate
@@ -17,6 +17,11 @@ docker compose pull && docker compose up -d --force-recreate
 
 # Get started with Twilio
 jimecox@live.ca pd4g$
+
+# BREVO SMS and EMAIL
+Create an API key under SMTP & API → API keys. This becomes BREVO_API_KEY.
+Register the toll-free number
+go to the Transactional SMS real-time page
 
 # Use this when pushing same tag in one day
 cd /docker/compose/tbApps/tbwww && TB_PULL=1 ./deploy.sh

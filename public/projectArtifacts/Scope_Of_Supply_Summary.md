@@ -1,6 +1,6 @@
-# Scope of Supply Summary — Community A, B & C Last Mile Wireless System
+# Scope of Supply Summary — Community A, Last Mile Wireless System
 
-**Project Name:** Community A, B & C Last Mile Wireless System
+**Project Name:** Community A, Last Mile Wireless System
 **Document Type:** Scope of Supply Summary
 **Written By:** Company B (supplier)
 **Version:** July 1, 2026

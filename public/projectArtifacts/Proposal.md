@@ -1,4 +1,4 @@
-# Proposal — Town A Wireless Broadband Solution
+# Proposal — Community A, Last Mile Wireless System
 
 **Project Name:** Town A Wireless Broadband Network
 **Document Type:** Proposal

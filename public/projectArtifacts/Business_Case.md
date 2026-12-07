@@ -1,10 +1,10 @@
-# Business Case — Town A Wireless Broadband Network
+# Business Case — Community A, Last Mile Wireless System
 
-**Project Name:** Town A Wireless Broadband Network
+**Project Name:** Community A, Last Mile Wireless System
 **Document Type:** Business Case
-**Sponsoring Department:** Company A (customer), with Company C (regional development partner)
-**Written By:** Company B (supplier)
-**Business Owner:** Company A
+**Sponsoring Department:** Sales and Marketing
+**Written By:** Julia Finance
+**Business Owner:** Finance
 **Version:** Rev 0 — June 19, 2026
 **Reference:** B-BC-001
 
@@ -12,14 +12,14 @@
 
 ## Background Info
 
-This business case supports Company A's decision to build a fixed-wireless broadband
-network serving Town A and the surrounding area. It summarizes the recommended
+This business case supports our decision to build a fixed-wireless broadband
+network serving Community A and the surrounding area. It summarizes the recommended
 solution, the capital cost to build it, and the operating model that sustains it, so
 that Company A can proceed to a supply-and-install contract with Company B.
 
 ## Problem Opportunity
 
-Town A and the neighbouring communities have limited affordable broadband. A
+Community A and the neighbouring communities have limited affordable broadband. A
 fixed-wireless network lets Company A deliver high-speed internet to schools,
 businesses and residents at a fraction of the cost of wired build-out, with fast
 deployment and the ability to grow capacity as demand grows.
@@ -31,10 +31,10 @@ A complete turnkey network supplied, installed and commissioned by Company B:
 - **Backbone:** 5.8 GHz point-to-point / point-to-multipoint links from a central tower.
 - **Last mile:** 802.11-based customer premise equipment (CPE) at each subscriber.
 - **Capacity:** designed for **60 Mbps**, against an estimated 5-year area demand of
-  **50 Mbps** — headroom to extend service to nearby towns.
+  **50 Mbps** — headroom to extend service to nearby Communitys.
 - **Coverage:** up to **8 break-out locations** feeding local last-mile cells.
 - **Core services:** bandwidth-control, primary/secondary servers and T1 hand-off,
-  ready to integrate with Company A's existing ISP (RADIUS, email, web).
+  ready to integrate with our existing ISP (RADIUS, email, web).
 
 Company A owns and operates all equipment on completion. Company B trains Company A
 staff to run and maintain the network.
@@ -104,10 +104,12 @@ adjacent communities without re-engineering the core.
 - **Capital:** Company A, coordinated financially through Company C, with government
   rural-broadband programs as available.
 - **Operating:** self-funding from subscriber revenue from launch.
-- **Tower rental** and **bandwidth resale** remain Company A's responsibility; Company B
+- **Tower rental** and **bandwidth resale** remain our responsibility; Company B
   supplies, installs, tests and hands over the network.
 
 ## Risk Register
+*Prepared by Company B — turnkey wireless internet solutions.
+Figures are illustrative for planning purposes.*
 
 | Risk | Mitigation Plan |
 |---|---|
@@ -129,5 +131,3 @@ recommends Company A proceed.**
 
 ---
 
-*Prepared by Company B — turnkey wireless internet solutions.
-Figures are illustrative for planning purposes.*
