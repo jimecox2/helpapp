@@ -189,7 +189,7 @@ await t('do: field catalogue and people reach the prompt; sprint rule outside Ag
   assert.match(user, /tbMDSeniorLevelCommitment \| Senior Level Commitment \| picklist \| PJ \| Full \/ Partial \|/)
   assert.match(user, /tbMDStatus \| Status \| picklist \| PJS \| Active \| j=1/)
   assert.match(user, /PEOPLE \(values for k=people\): Jane Smith/)
-  assert.match(sent.systemInstruction.parts[0].text, /use the Burndown Chart/)
+  assert.match(sent.systemInstruction.parts[0].text, /Burndown Chart is on its right-click menu/)
   // No catalogue sent (older app): no FIELDS section.
   geminiCalls.length = 0
   await post(s.base, '/api/ai/do', doBody, auth)
@@ -209,6 +209,17 @@ await t('do: bars of the right-clicked project carry dates, %, predecessor and o
   assert.match(sent.systemInstruction.parts[0].text, /PROGRESS/)
   assert.match(sent.systemInstruction.parts[0].text, /blocked true with the reason/)
   assert.equal(sent.generationConfig.maxOutputTokens, 8192)
+})
+await t('do: prompt rules for people, risks, sprints and portfolio follow the product', async () => {
+  const { buildDoSystem } = await import('../lib/ai/prompts/do.js')
+  const ab = buildDoSystem({ product: 'AB', statusDate: '01-Dec-2026' })
+  const tb = buildDoSystem({ product: 'TB', statusDate: '01-Dec-2026' })
+  const cb = buildDoSystem({ product: 'CB', statusDate: '01-Dec-2026' })
+  for (const txt of [ab, tb, cb]) { assert.match(txt, /logRisksIssues/); assert.match(txt, /sprintReadout/); assert.match(txt, /whoIsFree/) }
+  assert.match(ab, /updateProgress per card with lane/)
+  assert.match(tb, /Sprint planning, closing a sprint and grooming a backlog are not done here/)
+  assert.match(cb, /scoreNewRequests/)
+  assert.match(tb, /Scoring new project requests is a Costbars feature/)
 })
 await t('rewrite: 401 without login, 400 without text, 200 with text; default is spelling and grammar', async () => {
   const body = { text: 'teh project is on trak', label: 'Executive Summary', product: 'TB' }
