@@ -3,8 +3,8 @@ import assert from 'assert'
 import { licenseAtSignIn, companyLicenseState, productNameOf } from '../lib/license/signInRules.js'
 
 const now = new Date(2026, 10, 5, 12) // 05-Nov-2026
-const o = (id, code, { active = true, status = 'paid', expires = '31-Dec-2027' } = {}) =>
-  ({ id, attributes: { status, active_status: active, expires_on: expires, product: { data: { attributes: { product_code: code } } } } })
+const o = (id, code, { active = true, tb_status = 'paid', expires = '31-Dec-2027' } = {}) =>
+  ({ id, attributes: { tb_status, active_status: active, expires_on: expires, product: { data: { attributes: { product_code: code } } } } })
 const run = orders => licenseAtSignIn(orders, now)
 
 assert.strictEqual(productNameOf('cbt03'), 'Costbars')
