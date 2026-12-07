@@ -92,7 +92,7 @@ await t('manager: set up a company with a new Administrator account, then a cont
   assert.deepEqual([c.made, c.changed, c.ended, c.expiresOn], [['CBT03', 'TBT03'], [], [], '15 November 2027'])
   const tb = c.contracts.find(x => x.productCode === 'TBT03')
   const o = db.orders.get(tb.id)
-  assert.deepEqual([o.order_type, o.seats, o.total, o.status, o.active_status, o.owner, o.expires_on, o.checkout_session],
+  assert.deepEqual([o.order_type, o.seats, o.total, o.tb_status, o.active_status, o.owner, o.expires_on, o.checkout_session],
     ['contract', 5, 0, 'paid', true, 'boss@acme.com', '15 November 2027', 'self-managed'])
   assert.equal(db.orders.get(c.contracts.find(x => x.productCode === 'CBT03').id).seats, 1)
   const view = await managerOverview(strapi, NOW)
