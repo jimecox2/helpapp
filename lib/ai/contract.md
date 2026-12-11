@@ -15,7 +15,7 @@ Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by
 | `create-project` | `scripts/ai/aiCreateProject.js`, `aiCreateUpdateFields.js` | Projects under a Portfolio; Project charter fields |
 | `create-wbs` | `scripts/ai/aiCreateWbs.js` | Work Packages, Tasks, Milestones, Risks |
 | `staff-tasks` | `scripts/ai/aiCreateStaffing.js` | People on Tasks |
-| `resource-plan` | `scripts/ai/aiCreateResourcePlan.js` | Generic-role resource plan |
+| `resource-plan` | `scripts/ai/aiCreateResourcePlan.js` | Generic-role resource plan under a Project (L2) or Work Package (L3). Request: `projectData`, `resourcePool`, `level` (`Project` or `Sub-Project`), `userAsk` (what the plan should lean on; the app waits for it), `keyText` (the row's text fields, plain, each capped) |
 | `bcase` | `scripts/ai/timebars-gemini-bcase.js` | Business case fill |
 | `generate` | `scripts/ai/aiCreateFromDocument.js` | AI Create, L1 "Project from a document" (below) |
 | `samples` (GET) | `scripts/ai/aiCreateInput.js` | "Insert sample": files in `public/projectArtifacts` (below) |

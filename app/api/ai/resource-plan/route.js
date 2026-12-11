@@ -17,14 +17,20 @@ export async function POST(request) {
   try {
     let projectData = {};
     let resourcePool = [];
+    let userAsk = '';
+    let keyText = {};
+    let level = 'Project';
 
     if (request.method === 'POST') {
       const body = await request.json();
       projectData = body.projectData || {};
       resourcePool = body.resourcePool || [];
+      userAsk = String(body.userAsk || '').slice(0, 4000);
+      keyText = body.keyText && typeof body.keyText === 'object' ? body.keyText : {};
+      level = body.level === 'Sub-Project' ? 'Sub-Project' : 'Project';
     }
 
-    const dynamicPrompt = constructResourcePlanPrompt(projectData, resourcePool);
+    const dynamicPrompt = constructResourcePlanPrompt(projectData, resourcePool, { userAsk, keyText, level });
 
     // Headroom so a full Resource Plan (up to ~20 allocations) plus
     // gemini-2.5-flash thinking tokens cannot truncate the JSON.
@@ -46,25 +52,36 @@ export async function POST(request) {
 }
 
 // --- Construct the resource plan prompt ---
-function constructResourcePlanPrompt(projectData, resourcePool) {
+function constructResourcePlanPrompt(projectData, resourcePool, { userAsk = '', keyText = {}, level = 'Project' } = {}) {
   const projectSummary = formatProjectData(projectData);
   const resourcePoolSummary = formatResourcePool(resourcePool);
+  const what = level === 'Sub-Project' ? 'work package' : 'project';
+  const parent = level === 'Sub-Project' ? 'Work Package' : 'Project';
 
   return `You are an expert Project Manager and Resource Scheduler.
-Create a Resource Plan for the project below: ONE Task named "Resource Plan"
-(child of the Project), and Allocations (children of that Task) for the
-Generic roles this project needs, selected from the Resource Pool.
+Create a Resource Plan for the ${what} below: ONE Task named "Resource Plan"
+(child of the ${parent}), and Allocations (children of that Task) for the
+Generic roles this ${what} needs, selected from the Resource Pool.
 
 PROJECT DATA:
 ${projectSummary}
 
+${formatKeyText(keyText)}
+${userAsk.trim() ? `THE USER'S GUIDANCE - HIGHEST PRIORITY. It says what to base the plan on
+(for example which fields to lean on or which roles matter). Follow it; it
+outranks your own judgment about what to read first:
+"""
+${userAsk.trim()}
+"""
+` : ''}
 AVAILABLE RESOURCE POOL (Generic roles only):
 ${resourcePoolSummary}
 
 ROLE SELECTION INSTRUCTIONS:
 1. Use your judgment as an experienced PM to decide which roles the project
-   needs, based on the Description, Executive Summary, Objectives and Scope,
-   Resource Commentary, assessment data, budget and duration.
+   needs, based on the Description, Executive Summary, Background, Objectives and
+   Scope, Capabilities Needed, Resource Commentary, assessment data, budget and
+   duration, and on the user's guidance above.
 2. Match roles using the Primary Role field (tbResPrimaryRole) ONLY.
 3. One Allocation per selected role, maximum.
 4. IF IN DOUBT about which roles are needed, INCLUDE the Project Manager (PM)
@@ -78,12 +95,12 @@ REQUIRED OUTPUT FORMAT - return ONLY valid JSON:
   "rows": [
     {
       "tbID": "temporary key for this response only, e.g. 'plan' or 'alloc1' - the app assigns the real ID on save",
-      "tbSelfKey2": "For the Task: the Project ID. For Allocations: the new Task's tbID.",
+      "tbSelfKey2": "For the Task: the ${parent} ID. For Allocations: the new Task's tbID.",
       "tbName": "For the Task: 'Resource Plan'. For Allocations: '[Role] - [project context]', e.g. 'Developer - CRM Build'",
       "tbType": "'Task' or 'Allocation'",
-      "tbStart": "Project Start Date (dd-MMM-yyyy)",
-      "tbFinish": "Project Finish Date (dd-MMM-yyyy)",
-      "tbDuration": "Project Duration (work days, number)",
+      "tbStart": "${parent} Start Date (dd-MMM-yyyy)",
+      "tbFinish": "${parent} Finish Date (dd-MMM-yyyy)",
+      "tbDuration": "${parent} Duration (work days, number)",
       "tbResID": "Allocations only: the EXACT tbResID from the Resource Pool",
       "tbOwner": "Allocations only: the EXACT tbResName from the Resource Pool",
       "tbPayRate": "Allocations only: the EXACT tbResPayRate from the Resource Pool (number)",
@@ -104,6 +121,14 @@ IMPORTANT:
   Task's key in every Allocation's tbSelfKey2.
 - Every Allocation tbResID MUST exist in the provided Resource Pool.
 - All dates dd-MMM-yyyy. All numeric fields plain numbers.`;
+}
+
+// --- Helper: the project's own text fields the user may ask the plan to lean on ---
+function formatKeyText(keyText) {
+  const entries = Object.entries(keyText || {}).filter(([, v]) => String(v || '').trim());
+  if (!entries.length) return '';
+  const lines = entries.map(([field, value]) => `- ${field}:\n${String(value).slice(0, 3000)}`);
+  return `PROJECT TEXT FIELDS (field name, then its content):\n${lines.join('\n\n')}\n`;
 }
 
 // --- Helper: format Resource Pool (pattern from timebars-gemini-task-allocs) ---
