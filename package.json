@@ -22,6 +22,7 @@
     "test:notifications:app": "node --no-warnings tests/notifications-app.mjs",
     "test:activity:app": "node --no-warnings tests/activity-app.mjs",
     "test:aido-eval": "node --no-warnings tests/aido-eval-offline.mjs",
+    "test:aido-charter": "node --no-warnings tests/aido-charter-prompt.mjs",
     "eval:aido": "node --no-warnings tools/aiDoEval.mjs"
   },
   "dependencies": {
