@@ -750,7 +750,7 @@ The row's ID is the slot plus the bar's ID: `BL01:A007` is the active baseline o
 ### The Baseline popup
 
 Right-click a Project, Sub-Project, Task or Allocation bar (or the row icon in a table) and pick
-**Baseline…**. The **Manage** link under **Set Baseline!** on the CS form opens the same popup.
+**Baseline…**. The **Set Baseline!** button on the CS form opens the same popup.
 Everything in it covers the bar and every bar below it. The top line says which baseline is in use,
 when it was taken and how many earlier ones are kept.
 
@@ -764,7 +764,6 @@ when it was taken and how many earlier ones are kept.
 
 Set Baseline always asks before it writes. The question says how many bars it covers, which slot the
 current `BL01` moves to, and names any earlier baseline that will be deleted. Cancel changes nothing.
-The **Set Baseline!** button and its box and Note on the CS form work the same way.
 
 Slot numbers only go up, so a higher number is a more recent earlier baseline; **Taken on** gives the date.
 
