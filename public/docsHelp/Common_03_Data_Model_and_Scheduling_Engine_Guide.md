@@ -17,6 +17,7 @@
 9. [What Recalculate All Does](#9-what-recalculate-all-does)
 10. [Values the Code Depends On](#10-values-the-code-depends-on)
 11. [Status and Health Automation](#11-status-and-health-automation)
+12. [Baselines](#12-baselines)
 
 
 ---
@@ -460,7 +461,7 @@ from the product the day it was written; the report cannot.
 |---|---|
 | `tbTimebars` | every bar — the scheduling backbone |
 | `tbMetaData` | the extended fields for each bar, joined on `tbMDID` = `tbID` |
-| `tbBaseline` | a point-in-time snapshot that mirrors the `tbTimebars` structure **exactly** — the same fields populate it |
+| `tbBaseline` | point-in-time snapshots: each row is a copy of a `tbTimebars` row plus chosen `tbMetaData` fields and four `bl` fields (section 12) |
 | `tbResources` | the resource pool, one row per person or generic role. L5 Allocations link to it through `tbResID` |
 | `tbTags` | every picklist value, grouped by `tbTagGroup`, each group pointed at a field by `tbTagTbInternalName` |
 
@@ -723,6 +724,74 @@ the user afterwards.
 > `In Progress` or `On Schedule`.
 
 ---
+
+## 12. Baselines
+
+A baseline is a snapshot of the plan that progress is measured against. Every report,
+baseline bar and health rule in the product reads **one** baseline per bar: `BL01`.
+Up to three earlier baselines are kept beside it as `BL02`, `BL03` and so on.
+
+### What a baseline row holds
+
+Each row in `tbBaseline` is a copy of the bar's `tbTimebars` row (dates, duration, work,
+cost, percent complete and the rest), plus:
+
+- the bar's metadata at that moment — health indicators, status, stage, phase, priority,
+  risk and assessment scores and other short fields — under the same names as in
+  `tbMetaData` (`tbMDStatus`, `tbMDHealthOverall` …). Long rich-text fields are not copied;
+- `blTakenOn` — date and time the baseline was taken;
+- `blTakenBy` — who took it;
+- `blSource` — `manual` (popup or CS form) or `aido` (AI Do);
+- `blNote` — the reason, if one was typed (for example `CR-12 approved`).
+
+The row's ID is the slot plus the bar's ID: `BL01:A007` is the active baseline of bar
+`A007`, `BL02:A007` the one before it.
+
+### The Baseline popup
+
+Right-click a Project, Sub-Project, Task or Allocation bar (or the row icon in a table) and pick
+**Baseline…**. The **Set Baseline!** button on the CS form opens the same popup.
+Everything in it covers the bar and every bar below it. The top line says which baseline is in use,
+when it was taken and how many earlier ones are kept.
+
+**Set a new baseline.** Type an optional reason in **Note** (for example `CR-12 approved`) and click
+**Set Baseline**. The **Replace the current baseline** box decides what happens:
+
+| Replace box | What happens |
+|---|---|
+| ticked (default) | a new `BL01` is taken for every bar. The previous `BL01` is kept as the next earlier slot (`BL02`, `BL03` …). Only three earlier slots are kept, so the oldest is deleted when a fourth is made |
+| not ticked | only bars that have no baseline yet get one, such as tasks added since; nothing else changes |
+
+Set Baseline always asks before it writes. The question says how many bars it covers, which slot the
+current `BL01` moves to, and names any earlier baseline that will be deleted. Cancel changes nothing.
+
+Slot numbers only go up, so a higher number is a more recent earlier baseline; **Taken on** gives the date.
+
+**Baselines table.** One line per slot: when, who, note, number of bars, and the bar's finish and cost
+in that baseline. `BL01` is marked *in use*.
+
+| Action | Result |
+|---|---|
+| **Make active** (on `BL02`, `BL03` …) | that baseline becomes `BL01`; the current `BL01` takes its slot, so you can switch back |
+| **Delete** | deletes that slot for these bars |
+| **Clear BL01** | deletes `BL01`; earlier baselines are kept and the bars show no baseline |
+| **Clear BL01 and use the newest earlier one** | deletes `BL01` and moves the newest earlier slot into `BL01` |
+| **Clear all** | deletes every slot for these bars |
+
+Every action asks first. Deletes cannot be undone from the popup. Bars added after a baseline was taken
+have no row in it; after **Make active** they show no baseline, which is what that date looked like.
+
+### AI Do
+
+AI Do can do the same from plain words on a right-clicked bar: *"baseline this project, CR-12
+approved"*, *"which baselines does this project have"*, *"make BL02 the active baseline"*,
+*"clear the baseline"*. If a new baseline would delete an earlier one, AI Do asks first. Its Undo covers baselines.
+
+### Reports
+
+The **Baseline Variance** report (Report Menu) shows the variance columns plus Overall Health and Status
+as they were at baseline time (`BL Overall Health`, `BL Status`, `BL Sch. Status`) next to
+their values now, and `BL Taken On` and `BL Note`.
 
 ---
 
