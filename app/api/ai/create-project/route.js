@@ -89,20 +89,25 @@ ${userAsk}
 HOW TO MAP (by meaning; leave a field "" when the source says nothing about it -
 do NOT invent facts, names, dates or numbers that the source does not support):
 
-PMI Charter section -> field(s)
-- Purpose / justification         -> tbMDProblemOpportunity, tbMDExecutiveSummary, tbMDBackgroundInfo
-- Objectives & success criteria   -> tbMDObjectivesAndScope, tbMDSuccessCriteria, tbMDKeyProjectMetrics
-- High-level requirements         -> tbMDCapabilitiesNeeded
-- Description & boundaries (scope) -> tbMDScopeCommentary (plus tbMDObjectivesAndScope)
-- High-level risks                -> tbMDConsequence  (individual risks become child rows later, not here)
-- Summary milestone schedule      -> tbStart, tbFinish, tbDuration, tbMDScheduleCommentary
-- Summary budget                  -> tbBudgetCost, tbMDBudgetCommentary, tbMDCostBenefitAnalysis, tbMDFinancialCommentary
-- Expected benefits / value       -> tbMDExpectedBenefits, tbMDValueProposition
-- Constraints & assumptions       -> tbMDConstraintsAssumptions
-- Key stakeholders                -> tbMDStakeholderDescription
-- Sponsor & authority             -> tbMDSponsor, tbMDExSponsor, tbMDSponsoringDepartment, tbMDSeniorLevelCommitment
-- Approval requirements           -> tbMDDecisionsRequired
+Project Charter section -> field(s)   (the section order of the Project Charter in the app)
+- Purpose & Justification         -> tbMDProblemOpportunity, tbMDExecutiveSummary, tbMDBackgroundInfo, tbMDConsequence
+- Capabilities Needed             -> tbMDCapabilitiesNeeded
+- Project Scope                   -> tbMDObjectivesAndScope, tbMDScopeCommentary (exclusions, links, anything about scope that does not fit)
+- Cost and Labour Budget          -> tbBudgetCost, tbBudgetHours, tbMDBudgetCommentary
+- Summary Project Schedule        -> tbStart, tbFinish, tbDuration, tbMDScheduleCommentary (phases and dates as text)
+- High-Level Risks                -> tbMDRiskResponseStrategy (risk text; individual risks become child rows later, not here)
+- Expected Benefits & Value       -> tbMDExpectedBenefits, tbMDBenefitRealizationDate, tbMDValueProposition
+- Constraints & Assumptions       -> tbMDConstraintsAssumptions
+- Key Stakeholders                -> tbMDStakeholderDescription, tbMDResourceCommentary
+- Measurable Objectives & Success Criteria -> tbMDSuccessCriteria, tbMDKeyProjectMetrics
+- Financial Analysis              -> tbMDNetPresentValue, tbMDInternalRateOfReturn, tbMDPaybackPeriod, tbMDBenefitCostRatio, tbMDEconomicValueAdded, tbMDBusinessOwner, tbMDBusinessAdvisor, tbMDPrimaryLineOfBusiness, tbMDCostBenefitAnalysis, tbMDFinancialCommentary
+- Strategic Analysis and Decisions -> tbMDInvestmentCategory, tbMDInvestmentInitiative, tbMDInvestmentObjective, tbMDInvestmentStrategy, tbMDDecisionsRequired
+- Sponsor & Authority            -> tbMDExSponsor, tbMDSponsoringDepartment, tbMDSeniorLevelCommitment
+- Charter Authorization & Sign-off -> tbMDPrimaryContact, tbMDContactNumber, tbMDCharterApprovedBy, tbMDCharterDateApproved, tbMDVersion, tbMDWrittenBy (Writers/Contributors)
+- Project Type, Description        -> tbMDProjectType, tbMDDescription
 - Assigned Project Manager        -> tbMDPM
+When in doubt, put scope, cost and labour, and schedule text in the matching commentary field
+(Scope, Budget, Schedule) so nothing is lost and later steps can read it.
 Supporting fields (fill ONLY when the source provides the content):
   tbMDDescription, tbMDOptionsAnalysis, tbMDKeyDependencies, tbMDMarketAnalysis,
   tbMDImplementationApproach, tbMDPrerequisitesChecklist, tbMDPortfolioImpactAnalysis,
@@ -184,6 +189,8 @@ REQUIRED OUTPUT FORMAT - return ONLY valid JSON, no code fences:
       "tbMDCapabilitiesNeeded": "",
       "tbMDScopeCommentary": "",
       "tbMDConsequence": "",
+      "tbMDRiskResponseStrategy": "",
+      "tbMDBenefitRealizationDate": "",
       "tbMDScheduleCommentary": "",
       "tbMDBudgetCommentary": "",
       "tbMDCostBenefitAnalysis": "",
@@ -204,11 +211,13 @@ REQUIRED OUTPUT FORMAT - return ONLY valid JSON, no code fences:
       "tbMDNextSteps": "",
       "tbMDWrittenBy": "",
       "tbMDPM": "",
-      "tbMDSponsor": "",
       "tbMDExSponsor": "",
       "tbMDSponsoringDepartment": "",
       "tbMDSeniorLevelCommitment": "",
       "tbMDBusinessOwner": "",
+      "tbMDBusinessAdvisor": "",
+      "tbMDPrimaryLineOfBusiness": "",
+      "tbMDEconomicValueAdded": "",
       "tbMDPrimaryContact": "",
       "tbMDContactNumber": "",
       "tbMDInvestmentCategory": "",
