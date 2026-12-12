@@ -732,3 +732,19 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   Pages are grouped by Customer ID. **Clear logs** (`/api/activity/clear`): GLOBAL_ADMIN only, one Customer ID or all;
   the account list stays. Events are kept for this month and the two before (tbactivity `ACTIVITY_RETENTION_MONTHS=3`).
 - Test: `npm run build && npm run test:activity:app` (Strapi and tbactivity stubbed).
+
+## Before any git work: check the other branches first (Jim, 12 Dec 2026)
+
+Work was lost between sessions because a branch was started from an old main while earlier `claude/*` branches
+still held work that was never merged. Before creating a branch, committing or pushing, in **every** repo the task
+touches:
+
+1. `git fetch origin --prune`, then start from the latest `origin/main`, never from an old clone or an old branch.
+2. List the remote branches (`git branch -r`). For each branch other than `main`, check what it holds that main
+   does not: `git log --oneline origin/main..origin/<branch>`.
+3. If any branch has commits that are not on main, **stop and tell Jim before creating anything**: name the branch,
+   its commits, any open PR, and whether it merges cleanly into main (`git merge-tree --write-tree origin/main origin/<branch>`).
+   Never delete it, build on top of it, or ignore it.
+4. Start new work only when main holds every earlier branch's work, or Jim says to go ahead.
+5. When the work is done, give Jim one command that merges the branch into main, pushes main, deletes the branch on
+   GitHub and locally, and prunes (`git fetch --prune`).
