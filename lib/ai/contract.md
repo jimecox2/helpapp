@@ -47,7 +47,9 @@ Request:
 - `actions` is the app's action list (`scripts/aido/actions.js`, plain JSON Schema). The app is the only master
   of what can run; this route never lists an action itself. At most 60; names `reply` and `askUser` are reserved.
 - `bars`: compact list for name to ID matching, at most 3000 used. Bars of the right-clicked project (at most 600)
-  also carry `start`, `finish`, `pct`, `pred`, `owner`, `sub` (progress notes, predecessor suggestions). `text`: at most `MAX_DO_CHARS` (2000,
+  also carry `start`, `finish`, `pct`, `pred`, `owner`, `sub` (progress notes, predecessor suggestions) and `m`, the scheduling rule
+  the bar follows (tbrunp `scripts/aido/scheduleMode.js`: A allocation, E hours from allocations, M hours by hand, R from the
+  bars under it, K milestone; Jim, 13 Dec 2026). `text`: at most `MAX_DO_CHARS` (2000,
   `lib/ai/prompts/do.js`) characters; longer gives 400. The app's box shows the same limit (tbrunp
   `scripts/aido/aiDoConfig.js`): raise both together.
 - `fields` (optional): the fields AI may set, from tbrunp `scripts/aido/fieldCatalogue.js`:
