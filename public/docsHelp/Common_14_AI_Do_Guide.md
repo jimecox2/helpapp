@@ -40,7 +40,7 @@ You need to be signed in: AI Do asks the Timebars AI service, which checks your 
 | Hours and cost | *"increase T-104 to 120 hours"*, *"make Anna's allocation on Design 200 hours"* |
 | Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"* |
 | Schedule checks | *"what is the critical path?"*, *"fix the schedule problems"*, *"which milestones are due in the next 4 weeks?"* |
-| People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"* |
+| People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"*, *"do we have enough people for the next 6 months?"* (spare or short hours by role and month, with a button to the Resource Usage grids) |
 | Risks and reports | *"log a risk: the supplier may be late"*, *"open the weekly status report"* |
 | Risks, issues, CRs | *"close risk 16056"*, *"approve CR 16070"*, *"escalate 16056 to the directors"*, *"which CRs are waiting for approval?"* |
 | Sprints | *"move the first 10 backlog items to Will Do"*, *"close this sprint"*, *"size these items"* |
@@ -207,6 +207,11 @@ the portfolio and scrolls to the first section you asked about. *"Give me an ana
 sections to tick; **Write analysis** reads them, writes a short analysis into the portfolio's Executive
 Summary and the matching commentary fields (Financial, Resource, Decisions Required, Key Recommendations),
 replacing what was there, and shows it with a Copy button.
+
+### Sprint Name
+
+A Timebars or Costbars Project or Sub-Project run as a sprint under another name can carry it in **Sprint Name**.
+When it is filled in, the Burndown Chart and the AI Do sprint read-out and close show *"Sprint Name (bar name)"*.
 
 ### Last Modified
 
