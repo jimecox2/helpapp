@@ -86,6 +86,27 @@ Request: `{ "text": "<the field's text, markdown-lite>", "instruction": "make it
 
 Response: `{ "success": true, "text": "<new text: paragraphs and - bullets>", "metadata": { "model": "gemini-2.5-flash" } }`.
 
+## `portfolio-review`
+
+Called by AI Do's `portfolioAnalysis` action (Costbars) when the user presses Run.
+
+Request: `{ "portfolio": "A004 Digital Workplace", "focus": "budget and risks", "sections": [{ "n": 1, "title": "Executive Summary", "text": "..." }], "product": "CB" }`.
+`n` is the report section (1 to 10). Each section's text is cut to 6000 characters, 40 000 in all.
+
+Response: `{ "success": true, "analysis": { "summary", "executiveSummary", "financialCommentary"?, "resourceCommentary"?, "decisionsRequired"?, "keyRecommendations"? }, "metadata": { "model" } }`.
+A field comes back only when its section was sent (2, 6, 9, 10; the executive summary always). The app writes
+them into the Portfolio's text fields.
+
+## `size-cards`
+
+Called by AI Do's `sizeCards` action (Agilebars) before Run, to show the sizes it would write.
+
+Request: `{ "cards": [{ "id", "name", "description"?, "hours"?, "size"? }], "history": [{ "name", "hours", "size"? }], "notes": "<pasted text>", "sizes": ["Small", "Medium", "Large", "Huge"], "bands": { "Small": 4 }, "want": "size" | "hours", "product": "AB" }`.
+At most 60 cards.
+
+Response: `{ "success": true, "cards": [{ "id", "hours"?, "size", "reason" }], "metadata": { "model" } }`.
+`hours` only when `want` is `hours`; `size` is one of `sizes` or empty. Unknown ids are dropped.
+
 ## `generate`
 
 Request: `{ "text": "<pasted or dropped documents>", "contextData": { "parentData": { "tbID", "tbName", "tbType" }, "statusDate" } }`

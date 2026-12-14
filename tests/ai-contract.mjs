@@ -217,7 +217,8 @@ await t('do: prompt rules for people, risks, sprints and portfolio follow the pr
   const cb = buildDoSystem({ product: 'CB', statusDate: '01-Dec-2026' })
   for (const txt of [ab, tb, cb]) { assert.match(txt, /logRisksIssues/); assert.match(txt, /sprintReadout/); assert.match(txt, /whoIsFree/) }
   assert.match(ab, /updateProgress per card with lane/)
-  assert.match(tb, /Sprint planning, closing a sprint and grooming a backlog are not done here/)
+  assert.match(tb, /closeSprint/); assert.match(tb, /card sizing are Agilebars features/)
+  assert.match(ab, /moveLane/); assert.match(ab, /sizeCards/); assert.match(cb, /portfolioAnalysis/)
   assert.match(cb, /scoreNewRequests/)
   assert.match(tb, /Scoring new project requests is a Costbars feature/)
 })
@@ -235,6 +236,28 @@ await t('rewrite: 401 without login, 400 without text, 200 with text; default is
   geminiCalls.length = 0
   await post(s.base, '/api/ai/rewrite', { ...body, instruction: 'make it shorter' }, auth)
   assert.match(JSON.parse(geminiCalls[0].body).contents[0].parts[0].text, /Instruction: make it shorter/)
+})
+await t('portfolio-review: 401 without login, 400 without sections, 200 with analysis', async () => {
+  const body = { portfolio: 'A004 Digital Workplace', focus: 'budget', sections: [{ n: 1, title: 'Executive Summary', text: 'On track' }, { n: 2, title: 'Portfolio Performance', text: 'Budget 1.2M, forecast 1.3M' }], product: 'CB' }
+  assert.equal((await post(s.base, '/api/ai/portfolio-review', body)).status, 401)
+  assert.equal((await post(s.base, '/api/ai/portfolio-review', { ...body, sections: [] }, auth)).status, 400)
+  geminiCalls.length = 0
+  const r = await post(s.base, '/api/ai/portfolio-review', body, auth)
+  const j = await r.json()
+  // The stub answers {"ok":true}: no analysis, so the route says so.
+  assert.equal(r.status, 502); assert.equal(j.success, false)
+  const prompt = JSON.parse(geminiCalls[0].body).contents[0].parts[0].text
+  assert.match(prompt, /Budget 1.2M, forecast 1.3M/); assert.match(prompt, /"financialCommentary": "<text>"/); assert.doesNotMatch(prompt, /"resourceCommentary": "<text>"/)
+})
+await t('size-cards: 401 without login, 400 without cards, prompt carries history and notes', async () => {
+  const body = { cards: [{ id: 'T-1', name: 'Login page' }], history: [{ name: 'Signup page', hours: 12, size: 'Medium' }], notes: 'small 4 h', sizes: ['Small', 'Medium'], want: 'hours', product: 'AB' }
+  assert.equal((await post(s.base, '/api/ai/size-cards', body)).status, 401)
+  assert.equal((await post(s.base, '/api/ai/size-cards', { ...body, cards: [] }, auth)).status, 400)
+  geminiCalls.length = 0
+  const r = await post(s.base, '/api/ai/size-cards', body, auth)
+  assert.equal(r.status, 502)
+  const prompt = JSON.parse(geminiCalls[0].body).contents[0].parts[0].text
+  assert.match(prompt, /Signup page \| 12 h \| Medium/); assert.match(prompt, /small 4 h/); assert.match(prompt, /T-1: Login page/)
 })
 await t('no CORS headers by default', async () => {
   const r = await post(s.base, '/api/ai/help', { userQuestion: 'x', docsContext: 'x' }, { ...auth, Origin: 'https://evil.example' })
