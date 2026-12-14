@@ -26,19 +26,21 @@ lost on the next run.
 5. [Forms, Reports and Graphs](#part-5--forms-reports-and-graphs)
 6. [Risks, Issues and Change Requests](#part-6--risks-issues-and-change-requests)
 7. [How to Use Ask AI](#part-7--how-to-use-ask-ai)
-8. [Supply and Demand Grids](#part-8--supply-and-demand-grids)
-9. [Text Notifications](#part-9--text-notifications)
-10. [Cloud Publishing](#part-10--cloud-publishing)
-11. [The Personal Dashboard](#part-11--the-personal-dashboard)
-12. [The Enterprise Dashboard](#part-12--the-enterprise-dashboard)
+8. [AI Do](#part-8--ai-do)
+9. [Supply and Demand Grids](#part-9--supply-and-demand-grids)
+10. [Text Notifications](#part-10--text-notifications)
+11. [Cloud Publishing](#part-11--cloud-publishing)
+12. [The Personal Dashboard](#part-12--the-personal-dashboard)
+13. [The Enterprise Dashboard](#part-13--the-enterprise-dashboard)
 
 ---
 
-## What changed in version 1.4 (2026-10-21)
+## What changed in version 1.5 (2026-12-14)
 
-- The help guides moved to the Timebars Help Library. Every link to another guide, and every image, now points at `help.timebars.com` instead of the old help articles on www.timebars.com, and images that did not show in 1.3 (the Supply and Demand grids) are fixed.
+- New part **AI Do**: updating the schedule in plain words, how AI Do follows the scheduling engine bar by bar, more hours on an allocation, pasting rows from a spreadsheet, and the critical path check after every Run.
+- Data Model and Scheduling Engine: one engine core for drag, resize, the allocation form, the report-date sweep and AI Do; a finish on the report date is in progress; holidays in all three scenarios; the allocation form; in-progress rows with no children keep hours, % and finish in step; new section 13, AI Do.
 
-Earlier versions: 1.3 (2026-09-26), 1.2 (2026-09-10), 1.1 (2026-09-10), 1.0 (2026-09-04).
+Earlier versions: 1.4 (2026-10-21), 1.3 (2026-09-26), 1.2 (2026-09-10), 1.1 (2026-09-10), 1.0 (2026-09-04).
 
 ---
 
@@ -1802,6 +1804,8 @@ Publishing PubSets allows updating the cloud dashboard, rendering charts and rep
 9. [What Recalculate All Does](#9-what-recalculate-all-does)
 10. [Values the Code Depends On](#10-values-the-code-depends-on)
 11. [Status and Health Automation](#11-status-and-health-automation)
+12. [Baselines](#12-baselines)
+13. [AI Do and the Scheduling Engine](#13-ai-do-and-the-scheduling-engine)
 
 
 ---
@@ -2071,7 +2075,9 @@ The scheduling engine (`tbschedulingengine2.js`) is triggered when a user drags 
 ---
 
 > **Important — Manual Cost & Work at L1–L4:**
-> The scheduling engine only recalculates cost and work fields for **Allocation (L5)** rows. If cost and work have been entered manually on a Task, Sub-Project, Project, or Portfolio row (i.e. the row has no children and is acting as a leaf node), those values will **not** be recalculated when the bar is dragged or resized on the timescale. The engine will still update the bar's dates and duration, but `tbWork`, `tbCost`, and all related actual and remaining fields will remain unchanged. To have cost and work recalculate automatically on drag, the values must be held at the Allocation level.
+> The scheduling engine only recalculates cost and work fields for **Allocation (L5)** rows. If cost and work have been entered manually on a Task, Sub-Project, Project, or Portfolio row (i.e. the row has no children and is acting as a leaf node), those values are **not** recalculated from a pay rate when the bar is dragged or resized on the timescale. The engine updates the bar's dates and duration. A bar that is not started or complete keeps its work and cost exactly as they were. To have cost and work recalculate automatically on drag, the values must be held at the Allocation level.
+>
+> **In-progress rows keep hours, % and finish in step (13 Dec 2026).** When the duration of a row that spans the report date changes (drag, resize, or AI Do), its actual work, actual cost and actual start stay as they are: that is what was really spent. The work still to go is the row's own rate of work × the new remaining duration, where the rate is the remaining work ÷ the remaining duration before the change (so a re-forecast you typed is kept), or work ÷ duration when there was no remaining. Total = actual + remaining. Cost follows the same rule. % complete and the remaining fields are then put in step by the manual rules below.
 >
 > The one progress field the engine does write on these rows is `tbPercentComplete`, and only on completion: when the drag, resize, or report-date change puts the bar entirely behind the report date, the engine stamps the actual finish date and sets percent complete to 100. Work and cost are still left alone.
 >
@@ -2096,9 +2102,14 @@ The engine reads the allocation's `tbStart` and `tbFinish` dates, converts them 
 
 | Condition | Scenario |
 |-----------|----------|
-| `dStart < statusDate` AND `dFinish > statusDate` | **In Progress** |
+| `dStart < statusDate` AND `dFinish >= statusDate` | **In Progress** |
 | `dStart < statusDate` AND `dFinish < statusDate` | **Completed** |
 | `dStart >= statusDate` | **Not Started** |
+
+A bar that finishes exactly on the report date is in progress. Work days leave out weekends and the
+Standard Holidays in all three scenarios. The drag, the resize, the allocation form, the report-date
+sweep and AI Do all use the same engine core (`tbschedulingengineCore.js`), so they always give the same
+numbers. Cost is always priced from the work just worked out, never from the value stored before.
 
 #### Scenario 1 — In Progress
 
@@ -2175,6 +2186,23 @@ tbPercentComplete  = 0
 | `tbPayRate` | Hourly cost rate — used to derive all cost fields from work hours |
 | `tbSchEngOverride` | `"Overridden"` locks `tbWorkRemaining` against recalculation |
 
+#### The allocation form
+
+The small icon on an allocation bar (`drawCsEditPupForm`) opens the allocation form. It is the only place
+that changes how an allocation's hours are worked out. It has three inputs:
+
+| Input | Field | Effect |
+|---|---|---|
+| Workday | `tbCalendar` | Hours a day this person works (usually 8) |
+| % allocated | `tbPercentTimeOn` | Share of the workday on this task. 10 h × 50 % = 5 h a day |
+| Hours to go | `tbWorkRemaining` + `tbSchEngOverride = "Overridden"` | Locks the hours still to go; total = actual + hours to go |
+
+Total hours = hours a day × the **whole** duration in work days; actual hours = hours a day × the work
+days from the start to the report date; cost = hours × pay rate. Each change is saved at once and the
+bar's work, cost and % are recalculated and rolled up. Changing the workday or % allocated on an
+in-progress allocation also changes the hours already worked, because the rate applies to the whole bar.
+Hours to go is the input that keeps them.
+
 After the scenario calculation completes, results are written back to IndexedDB via `UpdateProgressHoursCalculator()` (called from the drag/resize path in `tbschedulingengine.js`; the allocation popup form path fills the form via `initSchEngForm()`), and the rollup engine then propagates the updated totals up the hierarchy chain.
 
 ---
@@ -2245,7 +2273,7 @@ from the product the day it was written; the report cannot.
 |---|---|
 | `tbTimebars` | every bar — the scheduling backbone |
 | `tbMetaData` | the extended fields for each bar, joined on `tbMDID` = `tbID` |
-| `tbBaseline` | a point-in-time snapshot that mirrors the `tbTimebars` structure **exactly** — the same fields populate it |
+| `tbBaseline` | point-in-time snapshots: each row is a copy of a `tbTimebars` row plus chosen `tbMetaData` fields and four `bl` fields (section 12) |
 | `tbResources` | the resource pool, one row per person or generic role. L5 Allocations link to it through `tbResID` |
 | `tbTags` | every picklist value, grouped by `tbTagGroup`, each group pointed at a field by `tbTagTbInternalName` |
 
@@ -2509,9 +2537,107 @@ the user afterwards.
 
 ---
 
+### 12. Baselines
+
+A baseline is a snapshot of the plan that progress is measured against. Every report,
+baseline bar and health rule in the product reads **one** baseline per bar: `BL01`.
+Up to three earlier baselines are kept beside it as `BL02`, `BL03` and so on.
+
+#### What a baseline row holds
+
+Each row in `tbBaseline` is a copy of the bar's `tbTimebars` row (dates, duration, work,
+cost, percent complete and the rest), plus:
+
+- the bar's metadata at that moment — health indicators, status, stage, phase, priority,
+  risk and assessment scores and other short fields — under the same names as in
+  `tbMetaData` (`tbMDStatus`, `tbMDHealthOverall` …). Long rich-text fields are not copied;
+- `blTakenOn` — date and time the baseline was taken;
+- `blTakenBy` — who took it;
+- `blSource` — `manual` (popup or CS form) or `aido` (AI Do);
+- `blNote` — the reason, if one was typed (for example `CR-12 approved`).
+
+The row's ID is the slot plus the bar's ID: `BL01:A007` is the active baseline of bar
+`A007`, `BL02:A007` the one before it.
+
+#### The Baseline popup
+
+Right-click a Project, Sub-Project, Task or Allocation bar (or the row icon in a table) and pick
+**Baseline…**. The **Set Baseline!** button on the CS form opens the same popup.
+Everything in it covers the bar and every bar below it. The top line says which baseline is in use,
+when it was taken and how many earlier ones are kept.
+
+**Set a new baseline.** Type an optional reason in **Note** (for example `CR-12 approved`) and click
+**Set Baseline**. The **Replace the current baseline** box decides what happens:
+
+| Replace box | What happens |
+|---|---|
+| ticked (default) | a new `BL01` is taken for every bar. The previous `BL01` is kept as the next earlier slot (`BL02`, `BL03` …). Only three earlier slots are kept, so the oldest is deleted when a fourth is made |
+| not ticked | only bars that have no baseline yet get one, such as tasks added since; nothing else changes |
+
+Set Baseline always asks before it writes. The question says how many bars it covers, which slot the
+current `BL01` moves to, and names any earlier baseline that will be deleted. Cancel changes nothing.
+
+Slot numbers only go up, so a higher number is a more recent earlier baseline; **Taken on** gives the date.
+
+**Baselines table.** One line per slot: when, who, note, number of bars, and the bar's finish and cost
+in that baseline. `BL01` is marked *in use*.
+
+| Action | Result |
+|---|---|
+| **Make active** (on `BL02`, `BL03` …) | that baseline becomes `BL01`; the current `BL01` takes its slot, so you can switch back |
+| **Delete** | deletes that slot for these bars |
+| **Clear BL01** | deletes `BL01`; earlier baselines are kept and the bars show no baseline |
+| **Clear BL01 and use the newest earlier one** | deletes `BL01` and moves the newest earlier slot into `BL01` |
+| **Clear all** | deletes every slot for these bars |
+
+Every action asks first. Deletes cannot be undone from the popup. Bars added after a baseline was taken
+have no row in it; after **Make active** they show no baseline, which is what that date looked like.
+
+#### AI Do
+
+AI Do can do the same from plain words on a right-clicked bar: *"baseline this project, CR-12
+approved"*, *"which baselines does this project have"*, *"make BL02 the active baseline"*,
+*"clear the baseline"*. If a new baseline would delete an earlier one, AI Do asks first. Its Undo covers baselines.
+
+#### Reports
+
+The **Baseline Variance** report (Report Menu) shows the variance columns plus Overall Health and Status
+as they were at baseline time (`BL Overall Health`, `BL Status`, `BL Sch. Status`) next to
+their values now, and `BL Taken On` and `BL Note`.
+
 ---
 
 *End of guide.*
+
+---
+
+### 13. AI Do and the Scheduling Engine
+
+AI Do (right-click a bar → AI Do) changes the schedule only the way the app itself would. Each bar
+follows one rule, decided by what sits beneath it:
+
+| Mode | Bars | Hours and cost come from | AI Do may set |
+|---|---|---|---|
+| **A** Allocation | L5 Allocation | The engine (section 6) | Dates, % allocated, workday, hours to go, person |
+| **E** Engine-driven | A Task (or L3 / L2) whose children are only Allocations | The rollup of its allocations | Dates only; a % complete moves the finish and AI Do says what % that gives |
+| **M** Manual | A Task, Sub-Project, Project or Portfolio with no children | Typed by hand (section 5) | Dates and work, cost, actuals, remaining, % |
+| **R** Rollup | Any row with child Tasks or Sub-Projects | The rollup of its children | Dates only |
+| **K** Milestone | Milestone, Gate | None | Its date, and done |
+
+- AI Do moves bars with the same cascade as a drag: a moved bar takes its children with it, a moved Task
+  moves its linked successors (Pinned successors keep their dates), and a resized Task trims or stretches
+  the allocations that ended with it.
+- On a mode M row, more hours never raises cost (there is no pay rate below an allocation); AI Do warns
+  that cost did not change. A % alone does not move the dates.
+- Asking for more hours on an allocation keeps the dates and workday and raises % allocated. If that needs
+  more than 100 %, AI Do offers buttons: finish later, a longer workday, or hours to go.
+- A child that ends past its parent is listed, not stretched. An allocation past its Task stretches the Task.
+- Rows pasted from a spreadsheet follow the same rules, row by row.
+- After every Run the critical path of the touched projects is measured again: broken links, new negative
+  float, a longer longest path and work past the project finish are listed, and `tbFloat` / `tbFreeFloat`
+  are saved.
+
+Details, examples and the paste columns: [AI Do Guide](https://help.timebars.com/common-14-ai-do-guide).
 
 ---
 
@@ -6604,7 +6730,180 @@ It only appears on an **empty** Timebars or Costbars canvas (when there are no P
 
 ---
 
-# Part 8 — Supply and Demand Grids
+# Part 8 — AI Do
+
+## AI Do: Update Your Schedule in Plain Words
+
+AI Do is a command bar that changes your plan for you. You type or say what happened, for example
+*"Design is 60% done and will finish on 22 Jan"*. AI Do tells you in one short paragraph what it will
+do, you press **Run**, and the change is made. The **Undo** button on the toast puts everything back.
+
+AI Do follows the same scheduling engine and rollup rules as the app itself. A bar AI Do changed looks
+exactly like a bar you dragged or typed into: the same dates, actuals, hours, cost and % complete.
+
+### Table of Contents
+
+1. [Opening AI Do](#1-opening-ai-do)
+2. [What you can ask](#2-what-you-can-ask)
+3. [How AI Do follows the scheduling engine](#3-how-ai-do-follows-the-scheduling-engine)
+4. [More hours on an allocation](#4-more-hours-on-an-allocation)
+5. [Pasting rows from a spreadsheet](#5-pasting-rows-from-a-spreadsheet)
+6. [What changed, and the critical path](#6-what-changed-and-the-critical-path)
+7. [Undo](#7-undo)
+8. [Voice and the microphone check](#8-voice-and-the-microphone-check)
+9. [Limits and tips](#9-limits-and-tips)
+
+---
+
+### 1. Opening AI Do
+
+Right-click a bar on the canvas, the Gantt view or the Kanban board (or a table row that has the CS
+form icon) and choose **AI Do**. The bar you right-clicked, and the project it belongs to, are what AI Do
+looks at first, so *"this task"* and *"this project"* mean that bar.
+
+You need to be signed in: AI Do asks the Timebars AI service, which checks your login.
+
+### 2. What you can ask
+
+| Kind of work | Examples |
+|---|---|
+| Progress | *"T-104 is 50% done and finishes 20 Jan"*, *"Design started on Monday"*, *"the vendor review is done"* |
+| Blocked work | *"Integration is blocked by the vendor"* sets Timebar Status and Schedule Status to Blocked, with the reason and date |
+| Moving work | *"push every task in Build out two weeks"*, *"start Testing on 3 March"* |
+| Hours and cost | *"increase T-104 to 120 hours"*, *"make Anna's allocation on Design 200 hours"* |
+| Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"* |
+| Schedule checks | *"what is the critical path?"*, *"fix the schedule problems"*, *"which milestones are due in the next 4 weeks?"* |
+| People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"* |
+| Risks and reports | *"log a risk: the supplier may be late"*, *"open the weekly status report"* |
+
+AI Do never changes anything until you press **Run**. When a Run would change more than 20 rows, the
+Run button says how many.
+
+### 3. How AI Do follows the scheduling engine
+
+Every bar follows one of five rules, decided by what sits beneath it. AI Do uses the same rule for each
+bar that the app uses. The full engine rules are in the
+[Data Model and Scheduling Engine Guide](https://help.timebars.com/common-03-data-model-and-scheduling-engine-guide#6-scheduling-engine--scenarios).
+
+| Bar | Where its hours and cost come from | What AI Do may set |
+|---|---|---|
+| **Allocation** (L5) | The engine: workday × % allocated × work days, priced at the pay rate | Dates, % allocated, workday, hours to go, person |
+| **Task with allocations** | The rollup of its allocations | Dates only. A % complete moves the finish, and AI Do tells you the % that gives |
+| **Row with no children** (Task, Sub-Project, Project or Portfolio) | Typed by hand | Dates **and** work, cost, actuals, remaining and % |
+| **Row with child tasks** | The rollup of its children | Dates only |
+| **Milestone or Gate** | None | Its date, and done |
+
+What this means in practice:
+
+- **Dates are set against the report date.** A bar that finishes before the report date is complete
+  (100 %, actual finish set). A bar that spans the report date is in progress (actual start set). A bar
+  that starts on or after the report date has not started.
+- **On a row with no children, more hours never raises cost.** There is no pay rate below an allocation,
+  so AI Do changes the hours and tells you the cost did not change, with its current value.
+- **A row with no children that is in progress keeps its actuals when its finish moves.** The hours and
+  cost still to go are worked out from the row's own rate of work, so a longer task needs more hours. A
+  drag on the canvas does the same.
+- **Hours on a task with allocations go on the allocations.** If you ask for them on the task, AI Do
+  says where to put them instead.
+- **Parents are not stretched.** If a task ends up past its parent's finish, AI Do lists it under What
+  changed. The one exception: an allocation that runs past its task stretches the task.
+
+### 4. More hours on an allocation
+
+*"Make Anna's allocation 200 hours"*: AI Do keeps the dates and the workday and works out the
+% allocated that gives 200 hours.
+
+- If that is 100 % or less, AI Do sets it and the engine does the rest.
+- If it would need more than 100 %, nothing is changed. AI Do shows the choices as buttons, with the
+  numbers worked out:
+  - **Finish later**: 100 % allocated and a later finish date.
+  - **Longer workday**: 100 % allocated and a longer workday (up to 24 hours).
+  - **Hours to go**: lock the hours still to go. This keeps the dates and the hours already worked.
+- If the allocation is in progress, a new % allocated also changes the hours already worked, because the
+  rate applies to the whole bar. AI Do shows **Hours to go** as a choice next to it.
+
+The same three inputs are on the allocation form (the small icon on an allocation bar): workday,
+% allocated and hours to go.
+
+### 5. Pasting rows from a spreadsheet
+
+Copy rows and columns from Excel, Google Sheets, LibreOffice or a report table, including the header
+row, and paste them into the AI Do box. A chip shows how many rows were read. Press **Send**.
+
+Pasted rows are read in your browser. They are not sent to the AI, so there is no character limit (up to
+300 rows) and no AI cost. Column names can be in any order and any case; the plain names below or the
+field names (`tbFinish`, `tbWork`, …) both work.
+
+**Schedule rows (Tasks, Sub-Projects, Projects):**
+
+| Column | Notes |
+|---|---|
+| `ID` (or `Name`) | Which bar. Unknown IDs are listed and skipped |
+| `Start`, `Finish` | Moved through the engine |
+| `Actual Start`, `Actual Finish` | |
+| `% Complete` | |
+| `Work`, `Actual Work`, `Work Left` | Rows with no children only |
+| `Cost`, `Actual Cost`, `Cost Left` | Rows with no children only |
+
+A bar whose numbers come from allocations or children gets its dates only; AI Do says which columns it
+left out and why.
+
+**Allocation rows:** use the columns below. A row with `Task` and `Person` and no allocation yet creates
+one.
+
+| Column | Notes |
+|---|---|
+| `ID`, or `Task` + `Person` | Which allocation |
+| `% Allocated`, `Hours/Day` | The engine works out hours and cost |
+| `Start`, `Finish` | |
+| `Hours Left` | Locks the hours to go |
+| `Hours` | Follows the rules in section 4; a row that needs over 100 % is listed, not changed |
+
+Example (tab-separated, as Excel copies it):
+
+```
+ID	Finish	% Complete	Work
+T-104	20-Jan-2027	50	120
+T-105	03-Feb-2027
+```
+
+### 6. What changed, and the critical path
+
+After a Run that changes the schedule, AI Do lists what changed:
+
+- milestones that moved, finishes that are later or earlier, work now complete, work now overdue;
+- **links broken**: a task that now starts before its predecessor finishes;
+- tasks newly on **negative float**;
+- a **longest path** that got longer, and the date it now ends;
+- **work past the project finish**: work that now ends after the Project bar.
+
+The float of every activity in the projects the Run touched is saved, so the Critical Path Analysis
+report (Report Menu → Project) and the grids show the new numbers.
+
+### 7. Undo
+
+The toast after a Run has an **Undo** button. It puts back the bars, their metadata, baselines, the
+resource pool and the report date as they were before that Run. Only the last Run can be undone.
+
+### 8. Voice and the microphone check
+
+Press the microphone and speak; the browser's own speech recognition turns it into text. Check the text
+before you send it. If nothing is heard, the **Mic check** link next to the microphone tests permission,
+lists your microphones, shows the live level and runs a speech test. Browser speech uses your default
+microphone and needs the internet.
+
+### 9. Limits and tips
+
+- A request can be up to 2,000 characters. A counter under the box shows how many are left.
+- Name bars by their ID when you can (*"T-104"*). If a name matches more than one bar, AI Do asks which
+  one you mean.
+- Set the report date first (*"set the report date to Friday"*), then give progress, so actuals land on
+  the right side of it.
+- AI Do can only change what the app lets you change. Fields hidden on a level's form are not offered.
+
+---
+
+# Part 9 — Supply and Demand Grids
 
 ## Timebars/Costbars Supply and Demand Grids User Guide
 
@@ -6973,7 +7272,7 @@ Teams that won't do the monthly update should use Option 2.
 
 ---
 
-# Part 9 — Text Notifications
+# Part 10 — Text Notifications
 
 ## Text Notifications User Guide
 
@@ -7687,7 +7986,7 @@ curl -X POST http://localhost:3001/api/notifications/pushover \
 
 ---
 
-# Part 10 — Cloud Publishing
+# Part 11 — Cloud Publishing
 
 ## Cloud Publishing and Bulk Operations Guide
 
@@ -8664,7 +8963,7 @@ Device A:
 
 ---
 
-# Part 11 — The Personal Dashboard
+# Part 12 — The Personal Dashboard
 
 ## Personal Dashboard Guide
 
@@ -9222,7 +9521,7 @@ See the [Cloud Publishing Guide](https://help.timebars.com/common-07-cloud-publi
 
 ---
 
-# Part 12 — The Enterprise Dashboard
+# Part 13 — The Enterprise Dashboard
 
 ## Enterprise Dashboard Guide
 

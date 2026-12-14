@@ -18,6 +18,7 @@
 10. [Values the Code Depends On](#10-values-the-code-depends-on)
 11. [Status and Health Automation](#11-status-and-health-automation)
 12. [Baselines](#12-baselines)
+13. [AI Do and the Scheduling Engine](#13-ai-do-and-the-scheduling-engine)
 
 
 ---
@@ -287,7 +288,9 @@ The scheduling engine (`tbschedulingengine2.js`) is triggered when a user drags 
 ---
 
 > **Important — Manual Cost & Work at L1–L4:**
-> The scheduling engine only recalculates cost and work fields for **Allocation (L5)** rows. If cost and work have been entered manually on a Task, Sub-Project, Project, or Portfolio row (i.e. the row has no children and is acting as a leaf node), those values will **not** be recalculated when the bar is dragged or resized on the timescale. The engine will still update the bar's dates and duration, but `tbWork`, `tbCost`, and all related actual and remaining fields will remain unchanged. To have cost and work recalculate automatically on drag, the values must be held at the Allocation level.
+> The scheduling engine only recalculates cost and work fields for **Allocation (L5)** rows. If cost and work have been entered manually on a Task, Sub-Project, Project, or Portfolio row (i.e. the row has no children and is acting as a leaf node), those values are **not** recalculated from a pay rate when the bar is dragged or resized on the timescale. The engine updates the bar's dates and duration. A bar that is not started or complete keeps its work and cost exactly as they were. To have cost and work recalculate automatically on drag, the values must be held at the Allocation level.
+>
+> **In-progress rows keep hours, % and finish in step (13 Dec 2026).** When the duration of a row that spans the report date changes (drag, resize, or AI Do), its actual work, actual cost and actual start stay as they are: that is what was really spent. The work still to go is the row's own rate of work × the new remaining duration, where the rate is the remaining work ÷ the remaining duration before the change (so a re-forecast you typed is kept), or work ÷ duration when there was no remaining. Total = actual + remaining. Cost follows the same rule. % complete and the remaining fields are then put in step by the manual rules below.
 >
 > The one progress field the engine does write on these rows is `tbPercentComplete`, and only on completion: when the drag, resize, or report-date change puts the bar entirely behind the report date, the engine stamps the actual finish date and sets percent complete to 100. Work and cost are still left alone.
 >
@@ -312,9 +315,14 @@ The engine reads the allocation's `tbStart` and `tbFinish` dates, converts them 
 
 | Condition | Scenario |
 |-----------|----------|
-| `dStart < statusDate` AND `dFinish > statusDate` | **In Progress** |
+| `dStart < statusDate` AND `dFinish >= statusDate` | **In Progress** |
 | `dStart < statusDate` AND `dFinish < statusDate` | **Completed** |
 | `dStart >= statusDate` | **Not Started** |
+
+A bar that finishes exactly on the report date is in progress. Work days leave out weekends and the
+Standard Holidays in all three scenarios. The drag, the resize, the allocation form, the report-date
+sweep and AI Do all use the same engine core (`tbschedulingengineCore.js`), so they always give the same
+numbers. Cost is always priced from the work just worked out, never from the value stored before.
 
 ### Scenario 1 — In Progress
 
@@ -390,6 +398,23 @@ tbPercentComplete  = 0
 | `tbPercentTimeOn` | Percentage of time allocated to this task (0–100) |
 | `tbPayRate` | Hourly cost rate — used to derive all cost fields from work hours |
 | `tbSchEngOverride` | `"Overridden"` locks `tbWorkRemaining` against recalculation |
+
+### The allocation form
+
+The small icon on an allocation bar (`drawCsEditPupForm`) opens the allocation form. It is the only place
+that changes how an allocation's hours are worked out. It has three inputs:
+
+| Input | Field | Effect |
+|---|---|---|
+| Workday | `tbCalendar` | Hours a day this person works (usually 8) |
+| % allocated | `tbPercentTimeOn` | Share of the workday on this task. 10 h × 50 % = 5 h a day |
+| Hours to go | `tbWorkRemaining` + `tbSchEngOverride = "Overridden"` | Locks the hours still to go; total = actual + hours to go |
+
+Total hours = hours a day × the **whole** duration in work days; actual hours = hours a day × the work
+days from the start to the report date; cost = hours × pay rate. Each change is saved at once and the
+bar's work, cost and % are recalculated and rolled up. Changing the workday or % allocated on an
+in-progress allocation also changes the hours already worked, because the rate applies to the whole bar.
+Hours to go is the input that keeps them.
 
 After the scenario calculation completes, results are written back to IndexedDB via `UpdateProgressHoursCalculator()` (called from the drag/resize path in `tbschedulingengine.js`; the allocation popup form path fills the form via `initSchEngForm()`), and the rollup engine then propagates the updated totals up the hierarchy chain.
 
@@ -796,3 +821,33 @@ their values now, and `BL Taken On` and `BL Note`.
 ---
 
 *End of guide.*
+
+---
+
+## 13. AI Do and the Scheduling Engine
+
+AI Do (right-click a bar → AI Do) changes the schedule only the way the app itself would. Each bar
+follows one rule, decided by what sits beneath it:
+
+| Mode | Bars | Hours and cost come from | AI Do may set |
+|---|---|---|---|
+| **A** Allocation | L5 Allocation | The engine (section 6) | Dates, % allocated, workday, hours to go, person |
+| **E** Engine-driven | A Task (or L3 / L2) whose children are only Allocations | The rollup of its allocations | Dates only; a % complete moves the finish and AI Do says what % that gives |
+| **M** Manual | A Task, Sub-Project, Project or Portfolio with no children | Typed by hand (section 5) | Dates and work, cost, actuals, remaining, % |
+| **R** Rollup | Any row with child Tasks or Sub-Projects | The rollup of its children | Dates only |
+| **K** Milestone | Milestone, Gate | None | Its date, and done |
+
+- AI Do moves bars with the same cascade as a drag: a moved bar takes its children with it, a moved Task
+  moves its linked successors (Pinned successors keep their dates), and a resized Task trims or stretches
+  the allocations that ended with it.
+- On a mode M row, more hours never raises cost (there is no pay rate below an allocation); AI Do warns
+  that cost did not change. A % alone does not move the dates.
+- Asking for more hours on an allocation keeps the dates and workday and raises % allocated. If that needs
+  more than 100 %, AI Do offers buttons: finish later, a longer workday, or hours to go.
+- A child that ends past its parent is listed, not stretched. An allocation past its Task stretches the Task.
+- Rows pasted from a spreadsheet follow the same rules, row by row.
+- After every Run the critical path of the touched projects is measured again: broken links, new negative
+  float, a longer longest path and work past the project finish are listed, and `tbFloat` / `tbFreeFloat`
+  are saved.
+
+Details, examples and the paste columns: [AI Do Guide](Common_14_AI_Do_Guide.md).

@@ -50,6 +50,15 @@ UPDATED = "2026-10-21"
 # (version, date, [bullets]) - newest first. "{cloud}" in a bullet is replaced with
 # the Cloud Publishing part number, which differs between Agilebars and TB/CB.
 CHANGELOG = [
+    ("1.5", "2026-12-14", [
+        "New part **AI Do**: updating the schedule in plain words, how AI Do follows the "
+        "scheduling engine bar by bar, more hours on an allocation, pasting rows from a "
+        "spreadsheet, and the critical path check after every Run.",
+        "Data Model and Scheduling Engine: one engine core for drag, resize, the allocation "
+        "form, the report-date sweep and AI Do; a finish on the report date is in progress; "
+        "holidays in all three scenarios; the allocation form; in-progress rows with no "
+        "children keep hours, % and finish in step; new section 13, AI Do.",
+    ]),
     ("1.4", "2026-10-21", [
         "The help guides moved to the Timebars Help Library. Every link to another guide, "
         "and every image, now points at `help.timebars.com` instead of the old help "
@@ -113,6 +122,7 @@ COMMON = [
     ("Common_05_Forms_Reports_And_Graphs_Guide.md", "Forms, Reports and Graphs"),
     ("Common_05_Risks_Issues_Change_Requests_User_Guide.md", "Risks, Issues and Change Requests"),
     ("Common_06_How_To_Use_Ask_AI.md", "How to Use Ask AI"),
+    ("Common_14_AI_Do_Guide.md", "AI Do"),
 ]
 
 # TB/CB only - Agilebars uses neither.
