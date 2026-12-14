@@ -18,6 +18,7 @@ exactly like a bar you dragged or typed into: the same dates, actuals, hours, co
 7. [Undo](#7-undo)
 8. [Voice and the microphone check](#8-voice-and-the-microphone-check)
 9. [Limits and tips](#9-limits-and-tips)
+10. [Risks, sprints and portfolio reviews](#10-risks-sprints-and-portfolio-reviews)
 
 ---
 
@@ -41,6 +42,9 @@ You need to be signed in: AI Do asks the Timebars AI service, which checks your 
 | Schedule checks | *"what is the critical path?"*, *"fix the schedule problems"*, *"which milestones are due in the next 4 weeks?"* |
 | People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"* |
 | Risks and reports | *"log a risk: the supplier may be late"*, *"open the weekly status report"* |
+| Risks, issues, CRs | *"close risk 16056"*, *"approve CR 16070"*, *"escalate 16056 to the directors"*, *"which CRs are waiting for approval?"* |
+| Sprints | *"move the first 10 backlog items to Will Do"*, *"close this sprint"*, *"size these items"* |
+| Portfolio | *"portfolio review for my meeting, focusing on budget"*, *"give me an analysis of this portfolio"* |
 
 AI Do never changes anything until you press **Run**. When a Run would change more than 20 rows, the
 Run button says how many.
@@ -166,3 +170,46 @@ microphone and needs the internet.
 - Set the report date first (*"set the report date to Friday"*), then give progress, so actuals land on
   the right side of it.
 - AI Do can only change what the app lets you change. Fields hidden on a level's form are not offered.
+
+## 10. Risks, sprints and portfolio reviews
+
+### Risks, issues and change requests
+
+A new risk, issue or change request is a 2-week bar placed near its project, with whatever you said about
+it (owner, probability, impact, mitigation, cost and date impact of a CR). You can then close items,
+approve or reject a CR (Approved sets the CR state; Rejected sets its Timebar Status), escalate an item one
+level or to a named level, and list the CRs waiting for approval. The report-date sweep and the scheduling
+engine leave these bars alone: they carry no progress.
+
+### Sprints
+
+- **Planning (Agilebars):** *"move the backlog to Will Do"* or *"move the first 10 backlog items to Will
+  Do"*. The cards line up one after another from the sprint start, one line per person, and AI Do warns
+  when the sprint holds more hours than the team has.
+- **Closing a sprint:** AI Do makes the next sprint, named *"Placeholder for next sprint: (name)"*, the same
+  length, starting the next work day, and writes a sprint summary into the closing sprint's **Executive
+  Summary** (or the Status Summary or Description, if you say so).
+  - Agilebars: every card not Done is **copied** to the new sprint with 0 hours (size it again later).
+    Cards in progress keep their lane; the rest go to Backlog. The originals stay in the old sprint as its record.
+  - Timebars and Costbars: tasks not started move to the new sprint. A task in progress is finished in the
+    old sprint, and a *"(rest)"* task with the hours left goes to the new one.
+- **Sizing (Agilebars):** *"what are the sizes of these items?"* sets the Size picklist only;
+  *"size these items"* sets hours and the Size from them; *"make up hours from the sizes"* turns each Size
+  into hours; *"we agreed 22 is 16 hours, 24 Large"* records a sizing meeting. AI Do learns the hours of
+  each Size from your team's finished cards; with none it uses Small 4, Medium 12, Large 24, Huge 40, or
+  the numbers you give. A card's bar is as long as its hours (at least 1 day). You see every card's new
+  hours and Size before you press Run.
+
+### Portfolio reviews (Costbars)
+
+*"Portfolio review for my meeting, focusing on…"* opens the **Portfolio Status and Balancing Report** for
+the portfolio and scrolls to the first section you asked about. *"Give me an analysis"* lists the report's
+sections to tick; **Write analysis** reads them, writes a short analysis into the portfolio's Executive
+Summary and the matching commentary fields (Financial, Resource, Decisions Required, Key Recommendations),
+replacing what was there, and shows it with a Copy button.
+
+### Last Modified
+
+Every change AI Do makes to a bar's fields sets that bar's **Last Modified** date, as an edit on a form
+does. The scheduling engine, rollups and the report-date sweep do not.
+
