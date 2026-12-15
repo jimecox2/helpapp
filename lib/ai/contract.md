@@ -20,6 +20,7 @@ Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by
 | `generate` | `scripts/ai/aiCreateFromDocument.js` | AI Create, L1 "Project from a document" (below) |
 | `samples` (GET) | `scripts/ai/aiCreateInput.js` | "Insert sample": files in `public/projectArtifacts` (below) |
 | `publish-alert` | `scripts/tbAutoAlert.js` | Alerts after a publish (no AI call) |
+| `trend-capture` | `scripts/tbTrendCapture.js` | Project trends: store a snapshot of a published pubset (no AI call, below) |
 
 Shared Gemini client: `lib/ai/gemini.js` (model, key in header, errors, `stream` for long JSON), shared
 JSON parser: `lib/ai/json.js`. Every route uses both (5 Dec 2026).
@@ -121,3 +122,28 @@ No Portfolio row: the app puts the Project under the L1 it ran from. Errors: `{ 
 
 `GET /ai/samples` → `{ "success": true, "files": [{ "name": "Project_Charter.md", "type": "md", "size": 4120 }] }`.
 `GET /ai/samples?file=<name>` → the file (text for md / csv / txt, bytes for xlsx); a name not in the list is 404.
+
+## `trend-capture`
+
+Project trends (Jim, 15 Dec 2026). Only when the server has `TREND_ENABLED=true` (otherwise 404). No AI call and
+no project data in the request: Cloud reads the published pubset with the user's login and writes the snapshot to
+the trend Strapi (`lib/trend/`).
+
+Request:
+
+```json
+{ "pubsetId": 7, "statusDate": "21-Sep-2026", "includeL5": false, "label": "November month end" }
+```
+
+`statusDate` is only compared: the report date is the one in the published `tbadminpanel`. `label` is optional
+(100 characters). Answer:
+
+```json
+{ "status": "captured", "snapshotId": "k3j…", "reportDate": "2026-09-21", "barCount": 23, "bytes": 60123, "keptLabelled": 0 }
+```
+
+`status` is `captured` (new) or `replaced` (an unlabelled snapshot of the same pubset and report date was
+replaced; labelled ones are kept, `keptLabelled` counts them). Errors `{ error }`: 400 bad body, 403 the pubset
+cannot be read with this login, 409 Trend not ticked on the pubset (or Strapi lacks `trend_capture`), 422 no report
+date or no bars, 502 / 503 Strapi or the trend store.
+

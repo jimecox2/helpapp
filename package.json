@@ -21,6 +21,8 @@
     "test:notifications": "node --no-warnings --import ./tests/aliasLoader.mjs tests/notifications.mjs",
     "test:notifications:app": "node --no-warnings tests/notifications-app.mjs",
     "test:activity:app": "node --no-warnings tests/activity-app.mjs",
+    "test:trend": "node --no-warnings --import ./tests/aliasLoader.mjs tests/trend-transform.mjs && node --no-warnings --import ./tests/aliasLoader.mjs tests/trend-store.mjs",
+    "test:trend:app": "node --no-warnings tests/trend-capture-app.mjs",
     "test:aido-eval": "node --no-warnings tests/aido-eval-offline.mjs",
     "test:aido-charter": "node --no-warnings tests/aido-charter-prompt.mjs",
     "eval:aido": "node --no-warnings tools/aiDoEval.mjs"

@@ -748,3 +748,16 @@ touches:
 4. Start new work only when main holds every earlier branch's work, or Jim says to go ahead.
 5. When the work is done, give Jim one command that merges the branch into main, pushes main, deletes the branch on
    GitHub and locally, and prunes (`git fetch --prune`).
+
+## Project trends (Jim, 15 Dec 2026)
+
+- Design and plan: tbcdn `markdown/Design Docs/Project Trends tbtrend Design and Plan.md` and `... Implementation Plan.md`.
+- Switch: `TREND_ENABLED=true` (`.env.local`, written by tbown from `TRENDS=yes`); no order or licence check. Store: the
+  trend Strapi 5 (`TREND_STRAPI_URL`, `TREND_STRAPI_TOKEN` server only), container `tbtrend-strapi` on tbnet, no public name.
+- `/api/ai/trend-capture` (app: `/ai/trend-capture`, tbrunp `scripts/tbTrendCapture.js`): reads the published pubset
+  (`tb`, `tbmdjoined`, `tbadminpanel`, `tbschema`) with the user's login, `lib/trend/transform.js` builds the star-schema
+  rows, `lib/trend/store.js` writes one `trend-snapshots` entry per pubset per report date (an unlabelled one is
+  replaced, a labelled one kept). Contract: `lib/ai/contract.md`.
+- `lib/trend/fields.js` is the same file as tbrunp `scripts/config/trendFields.js`: change both, raise `TREND_FIELD_VERSION`.
+- Risks, issues and CRs are left out of trend bars; Re-Publish and Bulk Update never capture (Jim, 15 Dec 2026).
+- Tests: `npm run test:trend` (no network); after a build `npm run test:trend:app` (both Strapis stubbed).

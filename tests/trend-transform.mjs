@@ -1,0 +1,170 @@
+// Project trends: the capture transform on the demo stores (tests/fixtures/trend). No Strapi, no network.
+// Run:  npm run test:trend
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { buildSnapshot, reportDateOf, healthScore, toNumber, isRiskIssueOrCr } from '@/lib/trend/transform'
+import { toIsoDate, workDaysBetween, dimDateRow } from '@/lib/trend/dates'
+import { TREND_MD_FIELDS, TREND_CHARTED_MD, TREND_FIELD_VERSION } from '@/lib/trend/fields'
+
+const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/trend/${n}.json`, import.meta.url), 'utf8'))
+const tb = load('tb')
+const tbmdjoined = load('tbmdjoined')
+const tbschema = load('tbschema')
+const tbadminpanel = load('tbadminpanel')
+const pubset = { id: 7, name: 'Demo portfolio', source_product: 'Costbars', owner: 'pm@example.com', Customer_id: 'TB-TEST000001' }
+
+// --- dates -----------------------------------------------------------------------------------------
+assert.equal(toIsoDate('21-Sep-2026'), '2026-09-21')
+assert.equal(toIsoDate('1 September 2026'), '2026-09-01')
+assert.equal(toIsoDate('Sep 1, 2026'), '2026-09-01')
+assert.equal(toIsoDate('2026-09-01T10:00:00.000Z'), '2026-09-01')
+assert.equal(toIsoDate('31-Feb-2026'), null)
+assert.equal(toIsoDate(''), null)
+assert.equal(toIsoDate(null), null)
+assert.equal(toIsoDate('na'), null)
+assert.equal(workDaysBetween('2026-12-11', '2026-12-14'), 1)   // Fri -> Mon
+assert.equal(workDaysBetween('2026-12-14', '2026-12-11'), -1)
+assert.equal(workDaysBetween('2026-12-14', '2026-12-14'), 0)
+assert.equal(workDaysBetween('2026-12-14', '2026-12-21'), 5)
+assert.equal(workDaysBetween(null, '2026-12-14'), null)
+assert.deepEqual(dimDateRow('2026-12-15'), { date: '2026-12-15', week_ending: '2026-12-20', month: 12, month_name: 'December', quarter: 4, year: 2026 })
+assert.equal(dimDateRow('2026-12-20').week_ending, '2026-12-20')
+
+// --- small rules -----------------------------------------------------------------------------------
+assert.equal(toNumber('10,996.90'), 10996.9)
+assert.equal(toNumber('0.00'), 0)
+assert.equal(toNumber('na'), null)
+assert.equal(toNumber(null), null)
+assert.equal(healthScore('Green'), 3)
+assert.equal(healthScore('yellow'), 2)
+assert.equal(healthScore('Red'), 1)
+assert.equal(healthScore('Not Assessed'), null)
+assert.equal(healthScore(''), null)
+assert.ok(isRiskIssueOrCr({ tbType: 'Task', tbSubType: 'Risk' }))
+assert.ok(isRiskIssueOrCr({ tbType: 'Issue' }))
+assert.ok(!isRiskIssueOrCr({ tbType: 'Task', tbSubType: 'Task' }))
+assert.equal(reportDateOf(tbadminpanel), '2026-09-21')
+assert.equal(reportDateOf([]), null)
+assert.equal(TREND_MD_FIELDS.length, 133)
+
+// --- the demo pubset -------------------------------------------------------------------------------
+const reportDate = reportDateOf(tbadminpanel)
+const args = { tb, tbmdjoined, tbschema, reportDate, pubset, capturedBy: 'pm@example.com', capturedAt: '2026-12-15T12:00:00.000Z' }
+const snap = buildSnapshot(args)
+const withL5 = buildSnapshot({ ...args, includeL5: true, label: 'November month end' })
+
+const allocations = tb.filter(r => r.tbType === 'Allocation').length
+const risky = tb.filter(isRiskIssueOrCr).length
+assert.equal(tb.length, 31)
+assert.equal(allocations, 4)
+assert.equal(risky, 4)
+assert.equal(snap.bars.length, 31 - 4 - 4, 'no allocations, no risks / issues / CRs')
+assert.equal(withL5.bars.length, 31 - 4, 'allocations kept when asked')
+assert.ok(!snap.bars.some(b => b.level === 'Allocation'))
+assert.equal(withL5.bars.filter(b => b.level === 'Allocation').length, 4)
+
+assert.deepEqual(snap.meta, {
+  pubset_id: 7, pubset_name: 'Demo portfolio', source_product: 'Costbars', owner: 'pm@example.com',
+  Customer_id: 'TB-TEST000001', report_date: '2026-09-21', label: '', captured_at: '2026-12-15T12:00:00.000Z',
+  captured_by: 'pm@example.com', includes_allocations: false, bar_count: 23, field_version: TREND_FIELD_VERSION,
+})
+assert.equal(withL5.meta.label, 'November month end')
+assert.equal(withL5.meta.includes_allocations, true)
+
+// identity and hierarchy, from tb
+const task = snap.bars.find(b => b.tb_id === '3773')
+assert.equal(task.bar_name, 'AWS Architecture Proposal')
+assert.equal(task.level, 'Task')
+assert.equal(task.level_no, 4)
+assert.equal(task.wbs, '01.01.01.01.00')
+assert.equal(task.project_id, 'A012')
+assert.equal(task.project_name, 'Technology Upgrades')
+assert.equal(task.portfolio_id, 'A004')
+assert.equal(task.report_date, '2026-09-21')
+assert.equal(task.forecast_start, '2026-09-28')
+assert.equal(task.forecast_finish, '2026-10-10')
+assert.equal(task.actual_start, null)
+assert.equal(task.duration_days, 10)
+assert.equal(task.work_hours, 20)
+assert.equal(task.cost, 1)
+assert.equal(task.is_milestone, false)
+const project = snap.bars.find(b => b.tb_id === 'A012')
+assert.equal(project.project_id, 'A012', 'a Project is its own project')
+assert.equal(project.level_no, 2)
+const ms = snap.bars.find(b => b.tb_id === '3962')
+assert.equal(ms.is_milestone, true)
+assert.equal(ms.project_id, 'A012')
+assert.equal(snap.bars.find(b => b.tb_id === '3954'), undefined, 'issue left out')
+const issueTask = withL5.bars.find(b => b.tb_id === '11100')
+assert.equal(issueTask.cost, 13865.6, '"13,865.60" is read as a number')
+
+// typed values only: dates are YYYY-MM-DD or null, numbers are numbers, nothing nested
+for (const b of withL5.bars) {
+  for (const [k, v] of Object.entries(b)) {
+    assert.ok(v === null || ['string', 'number', 'boolean'].includes(typeof v), `${k} is ${typeof v}`)
+    if (/(_start|_finish|report_date)$/.test(k) && v !== null) assert.match(v, /^\d{4}-\d{2}-\d{2}$/, k)
+  }
+  for (const k of ['work_hours', 'actual_hours', 'remaining_hours', 'cost', 'actual_cost', 'remaining_cost', 'percent_complete']) {
+    assert.equal(typeof b[k], 'number', `${b.tb_id} ${k}`)
+  }
+}
+
+// charted metadata and health scores, from tbmdjoined
+const j = new Map(tbmdjoined.map(r => [String(r.tbID), r]))
+for (const b of snap.bars) {
+  const r = j.get(b.tb_id) || {}
+  assert.equal(b.status, String(r.tbMDStatus ?? '').trim())
+  assert.equal(b.health_overall_score, healthScore(r.tbMDHealthOverall))
+}
+assert.ok(snap.bars.some(b => b.health_overall_score !== null), 'demo data has scored health')
+
+// metadata rows: only non-charted fields, only non-empty values, labels from tbSchema
+const charted = new Set(TREND_CHARTED_MD.map(([f]) => f))
+assert.ok(snap.metadata.length > 0)
+for (const m of snap.metadata) {
+  assert.ok(!charted.has(m.field_name))
+  assert.ok(TREND_MD_FIELDS.includes(m.field_name))
+  assert.notEqual(m.value_text, '')
+}
+const pm = snap.metadata.find(m => m.field_name === 'tbMDPM')
+if (pm) assert.equal(pm.field_label, 'PM')
+assert.ok(snap.metadata.every(m => snap.bars.some(b => b.tb_id === m.tb_id)))
+
+// no baseline in the demo: baseline columns stay null, variances null
+assert.equal(task.baseline_finish, null)
+assert.equal(task.cost_variance, null)
+assert.equal(task.finish_variance_days, null)
+
+// with a baseline: variances against it
+const jWithBl = tbmdjoined.map(r => String(r.tbID) === '3773'
+  ? { ...r, tbBLID: 'BL01', blStart: '28-Sep-2026', blFinish: '05-Oct-2026', blWork: '16', blCost: '0.5' } : r)
+const bl = buildSnapshot({ ...args, tbmdjoined: jWithBl }).bars.find(b => b.tb_id === '3773')
+assert.equal(bl.baseline_start, '2026-09-28')
+assert.equal(bl.baseline_finish, '2026-10-05')
+assert.equal(bl.finish_variance_days, 4, 'baseline Mon 5 Oct, forecast Sat 10 Oct: 4 work days late')
+assert.equal(bl.baseline_hours, 16)
+assert.equal(bl.hours_variance, 4)
+assert.equal(bl.cost_variance, 0.5)
+
+// projects: one row per Project, its own rolled-up measures, counts from its bars
+assert.deepEqual(snap.projects.map(p => p.project_id).sort(), ['A012', 'B007', 'B013'])
+const p1 = snap.projects.find(p => p.project_id === 'A012')
+assert.equal(p1.work_hours, project.work_hours)
+assert.equal(p1.cost, project.cost)
+assert.equal(p1.bar_count, snap.bars.filter(b => b.project_id === 'A012').length)
+assert.equal(p1.milestone_count, 2)
+assert.equal(p1.portfolio_id, 'A004')
+
+// a duplicate tbmdjoined row (a second baseline slot) does not add a bar
+assert.equal(buildSnapshot({ ...args, tbmdjoined: [...tbmdjoined, ...tbmdjoined] }).bars.length, snap.bars.length)
+
+// empty stores give an empty snapshot, not an error
+const empty = buildSnapshot({ ...args, tb: [], tbmdjoined: null })
+assert.equal(empty.bars.length, 0)
+assert.equal(empty.projects.length, 0)
+
+// size per bar (the design estimated about 0.6 KB of bar JSON and 1.5 KB of metadata)
+const kb = (x) => Buffer.byteLength(JSON.stringify(x)) / 1024
+console.log(`trend snapshot of the demo: ${snap.bars.length} bars, ${(kb(snap.bars) / snap.bars.length).toFixed(2)} KB/bar, `
+  + `${snap.metadata.length} metadata rows, ${(kb(snap.metadata) / snap.bars.length).toFixed(2)} KB/bar, total ${kb(snap).toFixed(1)} KB`)
+console.log('trend transform: all tests passed')
