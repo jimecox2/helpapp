@@ -197,6 +197,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.user.primary_role = token.primary_role;
       // Activity menu for GLOBAL_ADMIN staff (pages and API check again on the server: lib/activity/access.js)
       session.user.globalAdmin = isGlobalAdmin(token.email);
+      // Trends menu (Project trends): the switch only; /trends and /api/trend/* check access again on the server
+      session.user.trendEnabled = String(process.env.TREND_ENABLED || '').trim().toLowerCase() === 'true';
 
       // License notices from sign-in (components/LicenseBanner.jsx works out the wording)
       session.license = token.license ? { notices: token.license.notices || [], company: token.license.company || null } : null;

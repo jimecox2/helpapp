@@ -47,6 +47,8 @@ const NAV = [
   },
   // Administrators and Project Managers (own organisation) and GLOBAL_ADMIN staff (every one)
   { label: 'Activity', href: '/admin/activity', activityOnly: true },
+  // Project trends (TREND_ENABLED=true on the server; every signed-in user, the page applies the tenant rule)
+  { label: 'Trends', href: '/trends', trendsOnly: true },
 ]
 
 
@@ -105,7 +107,7 @@ export default function AppNavbar() {
 
   // Signed-out visitors only see the public pages (Home, Help).
   const items = signedIn
-    ? NAV.filter(i => (!i.adminOnly || admin) && (!i.activityOnly || activity))
+    ? NAV.filter(i => (!i.adminOnly || admin) && (!i.activityOnly || activity) && (!i.trendsOnly || session?.user?.trendEnabled))
         .map(i => (i.children ? { ...i, children: i.children.filter(c => !c.adminOnly || admin) } : i))
     : NAV.filter(i => i.public)
 
