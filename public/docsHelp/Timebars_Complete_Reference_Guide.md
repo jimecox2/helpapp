@@ -937,7 +937,7 @@ The Reports menu launches editable HTML reports that you can:
 
 #### **Project Trends (Timebars Cloud)**
 
-If your administrator has turned trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot of the project, taken against the report date. Download the snapshots from **Timebars Cloud → Trends** as one Excel workbook (bar, project and metadata history across report dates) to chart how dates, hours, cost and health changed over time. Re-Publish and Bulk Update never capture. Details: **[Cloud Publishing Guide – Project Trends](https://help.timebars.com/common-07-cloud-publishing-guide#14-project-trends)**. The **Earned Value** report (Trends → Earned Value) charts one Project's S curve, schedule and cost variance and projected finish across those report dates, in Hours (Cost switch). Earned Value: **[Cloud Publishing Guide – Earned Value Report](https://help.timebars.com/common-07-cloud-publishing-guide#earned-value-report)**.
+If your administrator has turned trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot of the project, taken against the report date. Download the snapshots from **Timebars Cloud → Trends** as one Excel workbook (bar, project and metadata history across report dates) to chart how dates, hours, cost and health changed over time. Re-Publish and Bulk Update never capture. Each Project needs its own **Project Number** (Project form): a Project's trend history follows that number, whatever pubset it is published through, so Publish stops while one is missing and the number locks once Trend is ticked. Details: **[Cloud Publishing Guide – Project Trends](https://help.timebars.com/common-07-cloud-publishing-guide#14-project-trends)**. The **Earned Value** report (Trends → Earned Value) charts one Project's S curve, schedule and cost variance and projected finish across those report dates, in Hours (Cost switch). Earned Value: **[Cloud Publishing Guide – Earned Value Report](https://help.timebars.com/common-07-cloud-publishing-guide#earned-value-report)**.
 
 For detailed local reporting, see **[Forms, Reports and Graphs Guide](https://help.timebars.com/common-05-forms-reports-and-graphs-guide)**.
 
@@ -8951,22 +8951,33 @@ Project trends keep a dated copy (a **snapshot**) of a pubset each time you publ
 
 Trends are an optional feature that your administrator turns on for the whole installation. When it is off, the **Trend** column, the capture popup and the **Trends** page do not appear.
 
+#### Project Numbers: the Key of a Project's History
+
+A project's trend history follows its **Project Number** (the Project Number field on the Project form, the number your project office gives it, for example *PNX001*), not the pubset. Pubset names change as you publish, and a project can be published through another pubset; as long as its Project Number stays the same, its history carries on. This works the same in Agilebars, Timebars and Costbars, whether a pubset holds one project or several.
+
+- Every Project in a pubset with Trend ticked needs **its own** Project Number. If a Project has none, or two Projects share one, **Publish stops** and a message names the Projects to fix. Nothing is published until they are fixed.
+- Numbers are compared without spaces at the ends and in capitals: *pnx001* and *PNX001* are the same project.
+- Once Trend is ticked, the Project Number is **locked**: read-only on the Project form and in the grids, with a note saying why. **Project Numbers** (a link in the Trend column header) lists the locked numbers; an **Administrator** can unlock one to fix a mistake. The history captured so far stays under the old number.
+- Your company is told apart from every other one behind the scenes (by its Customer ID), so you never need to type it.
+
 #### Turning Capture On for a Pubset
 
 1. Open the **Pubsets** tab of the Publishing page
 2. Tick the **Trend** box on the row of each pubset you want to follow
 
-The tick is saved on the pubset itself, so it follows the pubset to any computer and any user who publishes it.
+The tick is saved on the pubset itself, so it follows the pubset to any computer and any user who publishes it. Ticking it locks the Project Numbers of the workbook you have open.
 
 #### Capturing a Snapshot
 
-After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend snapshot?**
+After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend snapshot?** It lists each Project with its Project Number.
+
+- A **yellow** row means that number was trended before under another project name (for example a copied project that kept its number). Tick **Yes, the yellow rows are the same projects as before** to capture, or Skip and fix the number.
 
 - **Include L5 allocations**: tick it to keep allocation rows in the snapshot. The pubset remembers your last choice.
 - **Label** (optional): a name such as *November month end*.
 - **Capture** saves the snapshot; **Skip** (or Esc) saves nothing.
 
-A message confirms how many bars were captured. Rules:
+A message confirms the Project Numbers and how many bars were captured. Rules:
 
 - The snapshot is taken against the **report date** (status date) of the published data, not today's date.
 - One snapshot is kept per pubset per report date. Capturing again on the same report date **replaces** the earlier snapshot, unless that one has a label: labelled snapshots are always kept.
@@ -8977,7 +8988,7 @@ A message confirms how many bars were captured. Rules:
 #### Downloading Trends to Excel
 
 1. Sign in to **Timebars Cloud** and choose **Trends → Snapshots & Excel** in the top menu
-2. Pick a pubset (or all of them) and, if you like, a date range
+2. Pick a **Project** (shown as *PNX001 · Office Move*), or all of them, and if you like a date range. A Project shows its snapshots from every pubset it was published through
 3. Tick the snapshots you want (all are ticked to start)
 4. Click **Download Excel**
 
@@ -8998,20 +9009,20 @@ Nobody ever sees another company's snapshots.
 | **Bar history** | bar, per snapshot | Hierarchy ID, type, parent bar, project, owner, dates, hours, cost, percent complete, baseline and variances, health scores |
 | **Project history** | project, per snapshot | The project's totals plus project fields such as project manager, executive sponsor, product, the scoring numbers and bar counts |
 | **Metadata** | bar, per snapshot | Every metadata field, one column each (many columns stay empty, so the layout is the same every time) |
-| **Snapshots** | snapshot | Pubset, report date, label, who captured it and when, bar count |
+| **Snapshots** | snapshot | Project Numbers, pubset, report date, label, who captured it and when, bar count |
 
-Each row carries `report_date` and key columns (`snapshot_key`, `bar_key`, `pubset_key`) so you can build pivot tables, charts or Power BI / Excel data models across report dates. A bar keeps the same `tb_id` in every snapshot.
+With one Project picked, the sheets hold only that Project's rows. Each row starts with `report_date` and `project_number` and carries key columns (`snapshot_key`, `bar_key`, `pubset_key`) so you can build pivot tables, charts or Power BI / Excel data models across report dates. A bar keeps the same `tb_id` in every snapshot.
 
-> **Tip:** to see a project's trend, filter **Project history** on one project and chart a column such as percent complete or forecast cost against `report_date`.
+> **Tip:** to see a project's trend, filter **Project history** on one `project_number` and chart a column such as percent complete or forecast cost against `report_date`.
 
 #### Earned Value Report
 
 **Timebars Cloud → Trends → Earned Value** shows how one Project is doing against its baseline across its snapshots, by the Earned Value rules (ANSI/PMI 19-006, EIA-748, ISO 21508), with the finish forecast by Earned Schedule.
 
-1. Pick a pubset, then a Project in it
+1. Pick a Project by its Project Number (any pubset it came through)
 2. Switch between **Hours** and **Cost** if your product offers both
 
-Your licence decides the product: **Timebars** opens in Hours with a Cost switch, **Costbars** in Cost with an Hours switch, **Agilebars** shows Hours only. With more than one licence, the pubset's own product is used when you hold it. The same who-sees-what rule as the Excel download applies, and nothing ever mixes organisations.
+Your licence decides the product: **Timebars** opens in Hours with a Cost switch, **Costbars** in Cost with an Hours switch, **Agilebars** shows Hours only. With more than one licence, the product of the pubset it was published through is used when you hold it. The same who-sees-what rule as the Excel download applies, and nothing ever mixes organisations.
 
 ##### What you see
 

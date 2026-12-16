@@ -1,7 +1,8 @@
 'use client'
 // The Trends page's snapshot table and Excel download. Data: /api/trend/snapshots and /api/trend/export (the tenant
-// rule is applied on the server; customer_id is only used for a global admin).
-import { useCallback, useEffect, useMemo, useState } from 'react'
+// rule is applied on the server; customer_id is only used for a global admin). Trend history follows the Project
+// Number (Jim, 16 Dec 2026): pick a Project to see its snapshots from any pubset.
+import { useCallback, useEffect, useState } from 'react'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 // 'YYYY-MM-DD' -> '28-Sep-2026', the date format the apps use
@@ -20,8 +21,8 @@ const input = 'rounded-md border border-gray-300 px-2 py-1.5 text-sm'
 
 export default function TrendDownload({ all }) {
   const [orgs, setOrgs] = useState([])
-  const [filters, setFilters] = useState({ customer_id: '', pubset: '', from: '', to: '' })
-  const [data, setData] = useState({ snapshots: [], pubsets: [] })
+  const [filters, setFilters] = useState({ customer_id: '', project: '', from: '', to: '' })
+  const [data, setData] = useState({ snapshots: [], projects: [] })
   const [ticked, setTicked] = useState(new Set())
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState(false)
@@ -36,7 +37,7 @@ export default function TrendDownload({ all }) {
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
       if (body.organisations) setOrgs(body.organisations)
-      setData({ snapshots: body.snapshots || [], pubsets: body.pubsets || [] })
+      setData({ snapshots: body.snapshots || [], projects: body.projects || [] })
       setTicked(new Set())
     } catch (e) {
       setError(e.message)
@@ -45,20 +46,19 @@ export default function TrendDownload({ all }) {
     }
   }, [])
 
-  useEffect(() => { load({ customer_id: '', pubset: '', from: '', to: '' }) }, [load])
+  useEffect(() => { load({ customer_id: '', project: '', from: '', to: '' }) }, [load])
 
   const set = (k, v) => {
-    const f = { ...filters, [k]: v, ...(k === 'customer_id' ? { pubset: '' } : {}) }
+    const f = { ...filters, [k]: v, ...(k === 'customer_id' ? { project: '' } : {}) }
     setFilters(f)
     if (!all || f.customer_id) load(f)
-    else setData({ snapshots: [], pubsets: [] })
+    else setData({ snapshots: [], projects: [] })
   }
 
   const rows = data.snapshots
   const allTicked = rows.length > 0 && rows.every(r => ticked.has(r.id))
   const toggle = (id) => setTicked(t => { const n = new Set(t); n.has(id) ? n.delete(id) : n.add(id); return n })
   const toggleAll = () => setTicked(allTicked ? new Set() : new Set(rows.map(r => r.id)))
-  const oldShape = useMemo(() => rows.filter(r => !(Number(r.version) >= 2)).length, [rows])
 
   const download = async () => {
     setDownloading(true); setError('')
@@ -93,10 +93,10 @@ export default function TrendDownload({ all }) {
             </select>
           </label>
         )}
-        <label className="flex flex-col text-sm text-gray-700">Pubset
-          <select className={input} value={filters.pubset} disabled={needOrg} onChange={e => set('pubset', e.target.value)}>
-            <option value="">All pubsets</option>
-            {data.pubsets.map(p => <option key={p.id} value={p.id}>{p.name || `Pubset ${p.id}`}{p.product ? ` (${p.product})` : ''}</option>)}
+        <label className="flex flex-col text-sm text-gray-700" title="A Project's trend history follows its Project Number, whatever pubset it was published through">Project
+          <select className={input} value={filters.project} disabled={needOrg} onChange={e => set('project', e.target.value)}>
+            <option value="">All Projects</option>
+            {data.projects.map(p => <option key={p.number} value={p.number}>{p.number} · {p.name}</option>)}
           </select>
         </label>
         <label className="flex flex-col text-sm text-gray-700">Report date from
@@ -116,30 +116,25 @@ export default function TrendDownload({ all }) {
       </div>
 
       {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {oldShape > 0 && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          {oldShape} snapshot{oldShape > 1 ? 's were' : ' was'} taken with an older layout and will be left out of the workbook. Capture again after the next publish.
-        </p>
-      )}
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
               <th className="px-3 py-2"><input type="checkbox" aria-label="Tick all" checked={allTicked} onChange={toggleAll} disabled={!rows.length} /></th>
-              <th className="px-3 py-2">Pubset</th><th className="px-3 py-2">Product</th><th className="px-3 py-2">Report date</th>
+              <th className="px-3 py-2">Projects</th><th className="px-3 py-2">Pubset</th><th className="px-3 py-2">Product</th><th className="px-3 py-2">Report date</th>
               <th className="px-3 py-2">Label</th><th className="px-3 py-2 text-right">Bars</th><th className="px-3 py-2">Allocations</th>
               <th className="px-3 py-2">Captured by</th><th className="px-3 py-2">Captured</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {loading && <tr><td colSpan={9} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && needOrg && <tr><td colSpan={9} className="px-3 py-6 text-center text-gray-500">Pick an organisation.</td></tr>}
-            {!loading && !needOrg && !rows.length && <tr><td colSpan={9} className="px-3 py-6 text-center text-gray-500">No snapshots yet. Tick Trend on a pubset in the app's Publishing table, publish it and say Capture.</td></tr>}
+            {loading && <tr><td colSpan={10} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
+            {!loading && needOrg && <tr><td colSpan={10} className="px-3 py-6 text-center text-gray-500">Pick an organisation.</td></tr>}
+            {!loading && !needOrg && !rows.length && <tr><td colSpan={10} className="px-3 py-6 text-center text-gray-500">No snapshots yet. Give the Project a Project Number, tick Trend on its pubset in the app's Publishing table, publish it and say Capture.</td></tr>}
             {!loading && rows.map(r => (
               <tr key={r.id} className={ticked.has(r.id) ? 'bg-blue-50' : ''}>
                 <td className="px-3 py-2"><input type="checkbox" aria-label={`Tick ${r.pubset} ${r.reportDate}`} checked={ticked.has(r.id)} onChange={() => toggle(r.id)} /></td>
-                <td className="px-3 py-2">{r.pubset}</td><td className="px-3 py-2">{r.product}</td>
+                <td className="px-3 py-2 whitespace-nowrap">{(r.projects || []).join(', ')}</td><td className="px-3 py-2">{r.pubset}</td><td className="px-3 py-2">{r.product}</td>
                 <td className="px-3 py-2 whitespace-nowrap">{fmtDate(r.reportDate)}</td><td className="px-3 py-2">{r.label}</td>
                 <td className="px-3 py-2 text-right">{r.bars}</td><td className="px-3 py-2">{r.allocations ? 'Yes' : 'No'}</td>
                 <td className="px-3 py-2">{r.capturedBy}</td><td className="px-3 py-2 whitespace-nowrap">{when(r.capturedAt)}</td>

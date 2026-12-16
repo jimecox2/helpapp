@@ -21,6 +21,7 @@ Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by
 | `samples` (GET) | `scripts/ai/aiCreateInput.js` | "Insert sample": files in `public/projectArtifacts` (below) |
 | `publish-alert` | `scripts/tbAutoAlert.js` | Alerts after a publish (no AI call) |
 | `trend-capture` | `scripts/tbTrendCapture.js` | Project trends: store a snapshot of a published pubset (no AI call, below) |
+| `trend-numbers` (GET) | `scripts/tbTrendCapture.js` | Project trends: the Project Numbers that already have trend history (below) |
 
 Shared Gemini client: `lib/ai/gemini.js` (model, key in header, errors, `stream` for long JSON), shared
 JSON parser: `lib/ai/json.js`. Every route uses both (5 Dec 2026).
@@ -137,15 +138,29 @@ Request:
 
 `statusDate` is only compared: the report date is the one in the published `tbadminpanel`. `label` is optional
 (100 characters). Cloud reads the published `tb`, `tbmdjoined`, `tbadminpanel` and `tbbaseline` (field version 3: each
-Project's baseline history, BL01 to BLnn: set on, by, note, dates, totals). The request and answer are unchanged.
+Project's baseline history, BL01 to BLnn: set on, by, note, dates, totals). Field version 4 (Jim, 16 Dec 2026): each
+Project is keyed by its Project Number (`tbMDProjectNumber`, trimmed, upper case); a Project with no number, or with a
+number used twice in the pubset, is left out with its bars (`skipped`).
 Answer:
 
 ```json
-{ "status": "captured", "snapshotId": "k3j…", "reportDate": "2026-09-21", "barCount": 23, "bytes": 60123, "keptLabelled": 0 }
+{ "status": "captured", "snapshotId": "k3j…", "reportDate": "2026-09-21", "barCount": 23, "bytes": 60123, "keptLabelled": 0,
+  "projects": [{ "number": "PNX001", "name": "Office Move" }],
+  "skipped": [{ "tbId": "P2", "name": "Copy of Office Move", "number": "", "reason": "missing" }] }
 ```
 
 `status` is `captured` (new) or `replaced` (an unlabelled snapshot of the same pubset and report date was
 replaced; labelled ones are kept, `keptLabelled` counts them). Errors `{ error }`: 400 bad body, 403 the pubset
 cannot be read with this login, 409 Trend not ticked on the pubset (or Strapi lacks `trend_capture`), 422 no report
-date or no bars, 502 / 503 Strapi or the trend store.
+date, no bars, or no Project with its own Project Number (with `skipped`), 502 / 503 Strapi or the trend store.
+
+## `trend-numbers`
+
+GET, no body (Jim, 16 Dec 2026). The Project Numbers with trend history in the caller's organisation (their Customer
+ID; without one, pubsets they own), each with the name it was last captured under. The app locks them and warns when a
+number comes back under another name.
+
+```json
+{ "numbers": [{ "number": "PNX001", "name": "Office Move", "lastReportDate": "2026-09-21" }] }
+```
 

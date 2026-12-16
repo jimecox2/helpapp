@@ -1,6 +1,7 @@
 // Earned Value of a Project across trend snapshots (lib/trend/earnedValue.js). Worked examples checked by hand.
 // Run: npm run test:trend
 import assert from 'node:assert/strict'
+import { projectsOfList, pickProjectSnapshots, projectByNumber } from '@/lib/trend/projects'
 const r = (n) => Math.round(n * 100) / 100
 import {
   workDayList, workDayNumber, rateIndex, productsFromCodes, evProduct, UNITS_OF, projectLeaves, planOf, daysElapsed,
@@ -199,5 +200,26 @@ assert.equal(rep.rows.length, 1)
 // Columns: every key is unique and has a hover text
 assert.equal(new Set(EV_COLUMNS.map(c => c[0])).size, EV_COLUMNS.length)
 assert.ok(EV_COLUMNS.every(c => c[3]))
+
+// --- Project Number (field version 4): the Project is found by its number in every snapshot -------------------------
+const renumbered = (x, id) => ({ ...x, bars: x.bars.map(b => (b.tb_id === 'P' ? { ...b, tb_id: id } : b)),
+  projects: x.projects.map(p => ({ ...p, tb_id: id, project_number: 'PNX001' })) })
+const byNumber = earnedValueReport([renumbered(s1, 'P'), renumbered(s2, 'P')], 'pnx001 ', 'hours')
+assert.deepEqual(byNumber.rows.map(r => r.ev), earnedValueReport([s1, s2], 'P', 'hours').rows.map(r => r.ev), 'same figures by number')
+
+const list = [
+  { documentId: 'a', report_date: '2026-01-09', captured_at: '2026-01-09T10:00Z', label: '', field_version: 4, pubset_name: 'Old name', project_list: [{ number: 'PNX001', name: 'Office move' }] },
+  { documentId: 'b', report_date: '2026-01-16', captured_at: '2026-01-16T10:00Z', label: '', field_version: 4, pubset_name: 'New name', project_list: [{ number: 'PNX001', name: 'Office Move' }, { number: 'PNX002', name: 'Payroll' }] },
+  { documentId: 'c', report_date: '2026-01-16', captured_at: '2026-01-16T11:00Z', label: '', field_version: 4, pubset_name: 'Other pubset', project_list: [{ number: 'PNX001', name: 'Office Move' }] },
+  { documentId: 'd', report_date: '2026-01-16', captured_at: '2026-01-16T09:00Z', label: 'Month end', field_version: 4, project_list: [{ number: 'PNX001', name: 'Office Move' }] },
+  { documentId: 'e', report_date: '2026-01-23', captured_at: '2026-01-23T09:00Z', label: '', field_version: 3, project_list: [{ number: 'OLD', name: 'Old layout' }] },
+]
+assert.deepEqual(projectsOfList(list), [
+  { number: 'PNX001', name: 'Office Move', snapshots: 4, lastReportDate: '2026-01-16', pubset: 'Other pubset' },
+  { number: 'PNX002', name: 'Payroll', snapshots: 1, lastReportDate: '2026-01-16', pubset: 'New name' },
+], 'one entry per number, named as in its newest snapshot; older layouts left out')
+assert.deepEqual(pickProjectSnapshots(list).map(x => x.documentId), ['c', 'd', 'a'],
+  'one per report date and label: the one captured last wins; the labelled one is kept')
+assert.equal(projectByNumber({ projects: [{ tb_id: 'X', project_number: 'PNX001' }] }, 'pnx001').tb_id, 'X')
 
 console.log('trend-ev: all passed')

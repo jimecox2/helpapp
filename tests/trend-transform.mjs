@@ -6,11 +6,14 @@ import { buildSnapshot, reportDateOf, healthScore, toNumber, isRiskIssueOrCr, pl
 import { toIsoDate, workDaysBetween, dimDateRow } from '@/lib/trend/dates'
 import {
   TREND_MD_FIELDS, TREND_FIELD_VERSION, TREND_METADATA_FIELDS, TREND_PROJECT_NUMBER_MD, trendColumnName,
+  normalizeProjectNumber, checkProjectNumbers, projectNumbersKey,
 } from '@/lib/trend/fields'
 
 const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/trend/${n}.json`, import.meta.url), 'utf8'))
 const tb = load('tb')
-const tbmdjoined = load('tbmdjoined')
+// The demo Projects get Project Numbers (field version 4 keys Projects by them); one typed loosely on purpose.
+const NUMBERS = { A012: ' pnx001 ', B013: 'PNX002', B007: 'PNX003' }
+const tbmdjoined = load('tbmdjoined').map(r => (NUMBERS[r.tbID] ? { ...r, tbMDProjectNumber: NUMBERS[r.tbID] } : r))
 const tbschema = load('tbschema')
 const tbadminpanel = load('tbadminpanel')
 const pubset = { id: 7, name: 'Demo portfolio', source_product: 'Costbars', owner: 'pm@example.com', Customer_id: 'TB-TEST000001' }
@@ -48,7 +51,19 @@ assert.ok(!isRiskIssueOrCr({ tbType: 'Task', tbSubType: 'Task' }))
 assert.equal(reportDateOf(tbadminpanel), '2026-09-21')
 assert.equal(reportDateOf([]), null)
 assert.equal(TREND_MD_FIELDS.length, 133)
-assert.equal(TREND_FIELD_VERSION, 3)
+assert.equal(TREND_FIELD_VERSION, 4)
+assert.equal(normalizeProjectNumber(' pnx001 '), 'PNX001')
+assert.equal(normalizeProjectNumber('pn  x 1'), 'PN X 1')
+assert.equal(normalizeProjectNumber(null), '')
+assert.deepEqual(checkProjectNumbers([
+  { tbId: 'a', name: 'A', number: 'p1' }, { tbId: 'b', name: 'B', number: 'P1 ' }, { tbId: 'c', name: 'C', number: '' }, { tbId: 'd', name: 'D', number: 'p2' },
+]), {
+  ok: [{ tbId: 'd', name: 'D', number: 'P2' }],
+  skipped: [{ tbId: 'a', name: 'A', number: 'P1', reason: 'duplicate' }, { tbId: 'b', name: 'B', number: 'P1', reason: 'duplicate' },
+    { tbId: 'c', name: 'C', number: '', reason: 'missing' }],
+})
+assert.equal(projectNumbersKey(['P1', 'P2']), '|P1|P2|')
+assert.equal(projectNumbersKey([]), '')
 assert.equal(trendColumnName('tbMDSeniorLevelCommitment'), 'senior_level_commitment')
 assert.equal(trendColumnName('tbPASComplexityScore'), 'pas_complexity_score')
 assert.equal(trendColumnName('tbMDROMEstimate'), 'rom_estimate')
@@ -89,7 +104,11 @@ assert.deepEqual(snap.meta, {
   pubset_id: 7, pubset_name: 'Demo portfolio', source_product: 'Costbars', owner: 'pm@example.com',
   Customer_id: 'TB-TEST000001', report_date: '2026-09-21', label: '', captured_at: '2026-12-15T12:00:00.000Z',
   captured_by: 'pm@example.com', includes_allocations: false, bar_count: 23, field_version: TREND_FIELD_VERSION,
+  project_numbers: '|PNX001|PNX002|PNX003|',
+  project_list: [{ number: 'PNX001', name: 'Technology Upgrades' }, { number: 'PNX002', name: 'Replace Windows with Linux Mint' },
+    { number: 'PNX003', name: 'Cloud Document Storage' }].sort((a, b) => snap.meta.project_list.findIndex(x => x.number === a.number) - snap.meta.project_list.findIndex(x => x.number === b.number)),
 })
+assert.deepEqual(snap.skipped, [])
 assert.equal(withL5.meta.label, 'November month end')
 assert.equal(withL5.meta.includes_allocations, true)
 
@@ -101,7 +120,7 @@ assert.equal(task.level_no, 4)
 assert.equal(task.hierarchy_id, '01.01.01.01.00')
 assert.equal(task.parent_bar, 'A029')
 assert.equal(task.owner, 'John Test')
-assert.equal(task.project_number, String(tbmdjoined.find(r => String(r.tbID) === 'A012')?.tbMDProjectNumber ?? '').trim())
+assert.equal(task.project_number, 'PNX001', "the bar carries its Project's number, trimmed and upper case")
 assert.equal(task.project_name, 'Technology Upgrades')
 assert.equal(task.portfolio_name, tb.find(r => r.tbID === 'A004').tbName)
 for (const gone of ['wbs', 'level', 'project_id', 'portfolio_id', 'risk_score', 'health_overall']) assert.ok(!(gone in task), `${gone} is gone`)
@@ -207,6 +226,18 @@ assert.deepEqual(buildSnapshot({ ...args, tbbaseline: blRows }).projects.find(p 
 
 // a duplicate tbmdjoined row (a second baseline slot) does not add a bar
 assert.equal(buildSnapshot({ ...args, tbmdjoined: [...tbmdjoined, ...tbmdjoined] }).bars.length, snap.bars.length)
+
+// Project Numbers: a Project with none, or with one used twice in the pubset, is left out with its bars
+const noNumber = buildSnapshot({ ...args, tbmdjoined: tbmdjoined.map(r => (r.tbID === 'B013' ? { ...r, tbMDProjectNumber: '  ' } : r)) })
+assert.deepEqual(noNumber.projects.map(p => p.tb_id).sort(), ['A012', 'B007'])
+assert.deepEqual(noNumber.skipped, [{ tbId: 'B013', name: 'Replace Windows with Linux Mint', number: '', reason: 'missing' }])
+assert.ok(!noNumber.bars.some(b => b.tb_id === 'B013' || b.project_name === 'Replace Windows with Linux Mint'), 'its bars are gone')
+assert.equal(noNumber.metadata.length, noNumber.bars.length)
+assert.equal(noNumber.meta.project_numbers, '|PNX001|PNX003|')
+assert.equal(noNumber.meta.bar_count, noNumber.bars.length)
+const twice = buildSnapshot({ ...args, tbmdjoined: tbmdjoined.map(r => (r.tbID === 'B007' ? { ...r, tbMDProjectNumber: 'pnx001' } : r)) })
+assert.deepEqual(twice.projects.map(p => p.tb_id), ['B013'])
+assert.deepEqual(twice.skipped.map(p => [p.tbId, p.reason]).sort(), [['A012', 'duplicate'], ['B007', 'duplicate']])
 
 // empty stores give an empty snapshot, not an error
 const empty = buildSnapshot({ ...args, tb: [], tbmdjoined: null })

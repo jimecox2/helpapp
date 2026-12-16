@@ -3,7 +3,9 @@
 // Request { pubsetId, statusDate?, includeL5?, label? }, Authorization: Bearer <the user's Strapi login>.
 // No project data comes from the browser: the pubset is read from the main Strapi with the user's own login (which
 // proves they may read it), turned into star-schema rows (lib/trend/transform.js) and written to the trend Strapi
-// with the server's token (lib/trend/store.js). One snapshot per pubset per report date. Contract: lib/ai/contract.md.
+// with the server's token (lib/trend/store.js). One snapshot per pubset per report date. Projects are keyed by their
+// Project Number (field version 4, Jim 16 Dec 2026): one without a number, or with a number used twice, is skipped.
+// Contract: lib/ai/contract.md.
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
 import { API_URL } from '@/config/site'
 import { buildSnapshot, reportDateOf } from '@/lib/trend/transform'
@@ -87,13 +89,21 @@ export async function POST(request) {
     pubset: { id: pubsetId, name: attrs.name, source_product: attrs.source_product, owner: attrs.owner, Customer_id: attrs.Customer_id },
     capturedBy: user.email,
   })
+  // Projects are keyed by their Project Number (field version 4): none left = nothing to store.
+  const skipped = snapshot.skipped || []
+  if (!snapshot.projects.length) {
+    return json(request, {
+      error: 'No Project in this pubset has its own Project Number, so nothing was captured. Give each Project a Project Number (used once per pubset) and publish again.',
+      skipped,
+    }, 422)
+  }
   try {
     const saved = await upsertSnapshot(store, snapshot)
     const bytes = Buffer.byteLength(JSON.stringify(snapshot))
     console.log(`trend-capture: ${saved.status} pubset ${pubsetId} ${reportDate} by ${user.email}: ${snapshot.meta.bar_count} bars, ${bytes} bytes`)
     return json(request, {
       status: saved.status, snapshotId: saved.documentId, reportDate, barCount: snapshot.meta.bar_count,
-      bytes, keptLabelled: saved.kept,
+      bytes, keptLabelled: saved.kept, projects: snapshot.meta.project_list, skipped,
     })
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500

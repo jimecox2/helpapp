@@ -1,14 +1,16 @@
-// GET /api/trend/ev — Earned Value of one Project from its pubset's trend snapshots (Jim, 16 Dec 2026).
-// One tenant only (lib/trend/access.js): the snapshots are listed with the tenant filter and each is checked again.
-// The product (and so the units) comes from the caller's licence (lib/trend/earnedValue.js evProduct).
+// GET /api/trend/ev — Earned Value of one Project from its trend snapshots (Jim, 16 Dec 2026).
+// A Project is picked by its Project Number (field version 4): its snapshots come from whatever pubset it was
+// published through. One tenant only (lib/trend/access.js): the snapshots are listed with the tenant filter and each
+// is checked again. The product (and so the units) comes from the caller's licence (lib/trend/earnedValue.js evProduct).
 // No live point: each point is a snapshot at its report date (the pubset's apStatusDate when captured).
-// Query: customer_id (global admin only), pubset (required), project (a Project tb_id; default the first),
+// Query: customer_id (global admin only), project (a Project Number; default the first),
 //        format=xlsx&unit=hours|cost for the Excel download of the table.
 import ExcelJS from 'exceljs'
 import { trendRequest } from '@/lib/trend/request'
 import { snapshotInTenant } from '@/lib/trend/access'
 import { listSnapshots, getSnapshot, TrendStoreError } from '@/lib/trend/store'
-import { TREND_FIELD_VERSION, TREND_MIN_FIELD_VERSION } from '@/lib/trend/fields'
+import { normalizeProjectNumber } from '@/lib/trend/fields'
+import { projectsOfList, pickProjectSnapshots, usableVersion } from '@/lib/trend/projects'
 import { getActiveProductCodes } from '@/lib/license/tier'
 import {
   earnedValueReport, evProduct, productsFromCodes, UNITS_OF, EV_COLUMNS, rateIndex, fmtDate, INDEX_GREEN, INDEX_RED,
@@ -25,8 +27,7 @@ async function loadAll(cfg, filter, list) {
   const out = []
   for (let i = 0; i < list.length; i += 4) {
     const got = await Promise.all(list.slice(i, i + 4).map(s => getSnapshot(cfg, s.documentId)))
-    for (const snap of got) if (snap && snapshotInTenant(filter, snap)
-      && Number(snap.field_version) >= TREND_MIN_FIELD_VERSION && Number(snap.field_version) <= TREND_FIELD_VERSION) out.push(snap)
+    for (const snap of got) if (snap && snapshotInTenant(filter, snap) && usableVersion(snap.field_version)) out.push(snap)
   }
   return out
 }
@@ -35,51 +36,48 @@ export async function GET(request) {
   const r = await trendRequest(request)
   if (r.fail) return r.fail
   const { cfg, filter, user, params, jwt } = r
-  const pubsetId = Number(params.get('pubset')) || 0
-  if (!pubsetId) return Response.json({ error: 'Pick a pubset' }, { status: 400 })
 
   let snapshots
   let older = 0
+  let projects
+  let project
   try {
-    const list = await listSnapshots(cfg, filter, { pubsetId })
-    if (!list.length) return Response.json({ error: 'That pubset has no snapshots you can see' }, { status: 404 })
+    projects = projectsOfList(await listSnapshots(cfg, filter, { max: 2000 }))
+    if (!projects.length) {
+      return Response.json({ error: 'No Project has trend snapshots yet. Give the Project a Project Number, tick Trend on its pubset, publish and capture.' }, { status: 404 })
+    }
+    const wanted = normalizeProjectNumber(params.get('project'))
+    project = projects.find(p => p.number === wanted) || projects[0]
+    const list = pickProjectSnapshots(await listSnapshots(cfg, filter, { projectNumber: project.number }))
     older = Math.max(0, list.length - MAX_EV_SNAPSHOTS)
     snapshots = await loadAll(cfg, filter, list.slice(0, MAX_EV_SNAPSHOTS))
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500
     return Response.json({ error: e.message || 'The trend store could not be read' }, { status })
   }
-  if (!snapshots.length) {
-    return Response.json({ error: 'That pubset has only snapshots of an older layout. Publish it again and capture a new snapshot.' }, { status: 404 })
-  }
+  if (!snapshots.length) return Response.json({ error: 'That Project has no snapshots you can see' }, { status: 404 })
 
   const newest = [...snapshots].sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)))[0]
-  const projects = (newest.projects || []).map(p => ({ id: p.tb_id, name: p.project_name, number: p.project_number || '' }))
-    .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-  if (!projects.length) return Response.json({ error: 'The latest snapshot of that pubset has no Project' }, { status: 404 })
-  const projectId = projects.some(p => p.id === params.get('project')) ? params.get('project') : projects[0].id
-
   const codes = user?.email && jwt ? await getActiveProductCodes(user.email, jwt) : null
   const product = evProduct(productsFromCodes(codes || []), newest.source_product)
   const units = UNITS_OF[product]
   const runAt = new Date().toISOString()
-  const pubset = { id: pubsetId, name: newest.pubset_name || '' }
-  const project = projects.find(p => p.id === projectId)
+  const pubsets = [...new Set(snapshots.map(s => s.pubset_name).filter(Boolean))]
 
   if (params.get('format') === 'xlsx') {
     const unit = units.includes(params.get('unit')) ? params.get('unit') : units[0]
-    const rep = earnedValueReport(snapshots, projectId, unit)
-    return excel({ rep, unit, product, pubset, project, runAt, by: user?.email, older })
+    const rep = earnedValueReport(snapshots, project.number, unit)
+    return excel({ rep, unit, product, pubsets, project, runAt, by: user?.email, older })
   }
 
   const series = {}
-  for (const u of units) series[u] = earnedValueReport(snapshots, projectId, u)
-  return Response.json({ product, units, pubset, projects, project, runAt, snapshots: snapshots.length, older, series })
+  for (const u of units) series[u] = earnedValueReport(snapshots, project.number, u)
+  return Response.json({ product, units, pubsets, projects, project, runAt, snapshots: snapshots.length, older, series })
 }
 
 const FILL = { Green: 'FF22C55E', Yellow: 'FFEAB308', Red: 'FFEF4444' }
 
-async function excel({ rep, unit, product, pubset, project, runAt, by, older }) {
+async function excel({ rep, unit, product, pubsets, project, runAt, by, older }) {
   const book = new ExcelJS.Workbook()
   book.created = new Date()
   const sh = book.addWorksheet('Earned Value')
@@ -126,8 +124,8 @@ async function excel({ rep, unit, product, pubset, project, runAt, by, older }) 
   const about = book.addWorksheet('About')
   about.addRows([
     ['Timebars Earned Value', ''],
-    ['Pubset', pubset.name],
-    ['Project', `${project?.name || ''}${project?.number ? ` (${project.number})` : ''}`],
+    ['Project', `${project.number} · ${project.name || ''}`],
+    ['Published through', pubsets.join(', ')],
     ['Product', product],
     ['Unit', unit === 'cost' ? 'Cost' : 'Hours'],
     ['Run on', `${runAt.replace('T', ' ').slice(0, 16)} UTC${by ? `, by ${by}` : ''}`],
@@ -148,7 +146,7 @@ async function excel({ rep, unit, product, pubset, project, runAt, by, older }) 
   about.getColumn(2).width = 100
   about.getRow(1).font = { bold: true, size: 14 }
   const buffer = await book.xlsx.writeBuffer()
-  const name = `Timebars_EV_${safe(pubset.name) || pubset.id}_${safe(project?.name) || 'project'}_${fmtDate(runAt.slice(0, 10))}.xlsx`
+  const name = `Timebars_EV_${safe(project.number)}_${safe(project.name) || 'project'}_${fmtDate(runAt.slice(0, 10))}.xlsx`
   return new Response(buffer, {
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

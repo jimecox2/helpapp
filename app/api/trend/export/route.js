@@ -1,11 +1,14 @@
 // GET /api/trend/export — the Trends Excel download (Project trends, Jim 16 Dec 2026). One tenant only
 // (lib/trend/access.js): every snapshot is checked against it again before a row is written. Sheets: About,
 // Bar history, Project history, Metadata, Snapshots (lib/trend/workbook.js).
-// Query: customer_id (global admin only), ids (comma list of snapshot ids) or pubset / from / to.
+// Query: customer_id (global admin only), project (a Project Number: only its rows, from any pubset),
+// ids (comma list of snapshot ids), from / to.
 import ExcelJS from 'exceljs'
 import { trendRequest, isoParam } from '@/lib/trend/request'
 import { snapshotInTenant } from '@/lib/trend/access'
 import { listSnapshots, getSnapshot, TrendStoreError } from '@/lib/trend/store'
+import { normalizeProjectNumber } from '@/lib/trend/fields'
+import { pickProjectSnapshots, usableVersion } from '@/lib/trend/projects'
 import { newTrendWorkbook, addSnapshot, aboutRows, cellValue, isDateColumn, MAX_SNAPSHOTS } from '@/lib/trend/workbook'
 
 export const dynamic = 'force-dynamic'
@@ -21,10 +24,11 @@ export async function GET(request) {
   const from = isoParam(params.get('from'))
   const to = isoParam(params.get('to'))
   const wb = newTrendWorkbook()
-  let pubsetName = ''
+  const project = normalizeProjectNumber(params.get('project'))
   try {
     // the tenant's list is the only source of ids: an id from the browser that is not in it is ignored
-    const list = await listSnapshots(cfg, filter, { pubsetId: Number(params.get('pubset')) || undefined, from, to })
+    const listed = await listSnapshots(cfg, filter, { projectNumber: project || undefined, from, to })
+    const list = project ? pickProjectSnapshots(listed) : listed.filter(s => usableVersion(s.field_version))
     const wanted = new Set(String(params.get('ids') || '').split(',').map(s => s.trim()).filter(Boolean))
     let picked = wanted.size ? list.filter(s => wanted.has(s.documentId)) : list
     if (!picked.length) return Response.json({ error: 'No snapshots to download for that choice' }, { status: 404 })
@@ -36,10 +40,8 @@ export async function GET(request) {
     for (const s of [...picked].reverse()) {
       const snap = await getSnapshot(cfg, s.documentId)
       if (!snapshotInTenant(filter, snap)) continue
-      addSnapshot(wb, snap)
+      addSnapshot(wb, snap, { project })
     }
-    const names = new Set(wb.sheets.snapshots.rows.map(x => x.pubset_name))
-    pubsetName = names.size === 1 ? [...names][0] : ''
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500
     return Response.json({ error: e.message || 'The trend store could not be read' }, { status })
@@ -50,7 +52,7 @@ export async function GET(request) {
   const about = book.addWorksheet('About')
   about.addRows(aboutRows(wb, {
     madeBy: user?.email, madeAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
-    tenant: filter.customerId || filter.owner, from, to,
+    tenant: filter.customerId || filter.owner, from, to, project,
   }))
   about.getColumn(1).width = 26
   about.getColumn(2).width = 90
@@ -68,7 +70,7 @@ export async function GET(request) {
   }
 
   const buf = await book.xlsx.writeBuffer()
-  const file = `Timebars_Trends_${safe(pubsetName || filter.customerId || 'mine')}_${from || 'start'}_${to || 'latest'}.xlsx`
+  const file = `Timebars_Trends_${safe(project || filter.customerId || 'mine')}_${from || 'start'}_${to || 'latest'}.xlsx`
   return new Response(buf, {
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

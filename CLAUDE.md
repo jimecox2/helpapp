@@ -757,11 +757,19 @@ touches:
   may have a public name, tbown `TREND_ADMIN_HOST`; Cloud never uses it).
 - `/api/ai/trend-capture` (app: `/ai/trend-capture`, tbrunp `scripts/tbTrendCapture.js`): reads the published pubset
   (`tb`, `tbmdjoined`, `tbadminpanel`, `tbbaseline`) with the user's login, `lib/trend/transform.js` builds the rows (field
-  version 3, Jim 16 Dec 2026: `bars`, `projects`, wide `metadata`; columns named after the source field, `trendColumnName()`;
+  version 3, Jim 16 Dec 2026 (now 4, below): `bars`, `projects`, wide `metadata`; columns named after the source field, `trendColumnName()`;
   v3 adds each Project row's `baseline_taken_on / _by / _note` and a `baselines` list, BL01 first; readers take v2 too,
   `TREND_MIN_FIELD_VERSION`), `lib/trend/store.js` writes one `trend-snapshots` entry per pubset per report date (an unlabelled one is
   replaced, a labelled one kept). Contract: `lib/ai/contract.md`.
 - `lib/trend/fields.js` is the same file as tbrunp `scripts/config/trendFields.js`: change both, raise `TREND_FIELD_VERSION`.
+- **Project Number key** (field version 4, Jim 16 Dec 2026, plan Revision 3): a Project's history follows its
+  `tbMDProjectNumber` (trimmed, upper case; `normalizeProjectNumber`, `checkProjectNumbers` in fields.js), never the pubset.
+  Hidden key = Customer ID + number. Capture leaves out a Project with no number or a repeated one (`skipped`); snapshots
+  carry `project_numbers` ("|PNX001|", filtered with `$contains`) and `project_list`. Readers pick a Project
+  (`lib/trend/projects.js`: `projectsOfList`, `pickProjectSnapshots`: one per report date and label, the last captured
+  wins). `/api/ai/trend-numbers` (GET) answers the tenant's numbers for the app's lock and copy guard.
+  `TREND_MIN_FIELD_VERSION` = 4 (older snapshots were test data). The app stops a Publish of a Trend-ticked pubset while
+  a number is missing or repeated and locks the numbers (tbrunp `scripts/tbTrendLock.js`, admin panel `apTrendNumbers`).
 - Risks, issues and CRs are left out of trend bars; Re-Publish and Bulk Update never capture (Jim, 15 Dec 2026).
 - **Trends page** `/trends` (Jim, 16 Dec 2026; nav item only when `session.user.trendEnabled`): pick snapshots, Download
   Excel. `/api/trend/snapshots` (list) and `/api/trend/export` (exceljs, server side; About, Bar history, Project history,
@@ -770,7 +778,7 @@ touches:
   the browser are kept only if they are in the tenant's list. Request checks `lib/trend/request.js`. Limits 200 snapshots,
   200 000 bar rows. User help: Cloud Publishing Guide section 14; admin: Administrators Guide 17.11.
 - **Earned Value** `/trends/ev` (Jim, 16 Dec 2026; plan and his answers: tbcdn `Project Trends Earned Value Report Plan.md`):
-  `/api/trend/ev?pubset=&project=` (JSON; `&format=xlsx&unit=` for the Excel), rules in `lib/trend/earnedValue.js` (pure).
+  `/api/trend/ev?project=<Project Number>` (JSON; `&format=xlsx&unit=` for the Excel), rules in `lib/trend/earnedValue.js` (pure).
   The mix (plan revision 2): BAC, EV (= BAC x %) and AC from the Project row; the leaf bars' baselines (no L5) only shape
   the PV curve, scaled to the Project's baseline dates and BAC. Each report date is measured against the baseline its
   snapshot froze; changes come from snapshot to snapshot and from the v3 baseline history (flags, earlier curves dashed,

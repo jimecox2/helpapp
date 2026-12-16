@@ -20,8 +20,8 @@ export default async function EarnedValuePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 className="text-3xl font-extrabold text-gray-900">Earned Value</h1>
       <p className="text-gray-600 mt-2 mb-6">
-        How one Project is doing against its baseline, from the trend snapshots of its pubset: one point per report
-        date. Planned value (PV) is the baseline spread over its work days; earned value (EV) is the baseline times %
+        How one Project is doing against its baseline, from its trend snapshots: one point per report date. A Project
+        is found by its Project Number, whatever pubset it was published through. Planned value (PV) is the baseline spread over its work days; earned value (EV) is the baseline times %
         complete. The projected finish uses Earned Schedule. Snapshots come from the{' '}
         <Link href="/trends" className="text-tbBlue underline">Trends</Link> page&apos;s captures.
       </p>

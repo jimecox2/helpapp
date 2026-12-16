@@ -9,7 +9,9 @@ import { TREND_METADATA_FIELDS } from '@/lib/trend/fields'
 
 const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/trend/${n}.json`, import.meta.url), 'utf8'))
 const pubset = { id: 7, name: 'Demo portfolio', source_product: 'Timebars', owner: 'pm@example.com', Customer_id: 'TB-A' }
-const built = buildSnapshot({ tb: load('tb'), tbmdjoined: load('tbmdjoined'), reportDate: reportDateOf(load('tbadminpanel')), pubset, capturedBy: 'pm@example.com', capturedAt: '2026-12-16T12:00:00.000Z' })
+const NUMBERS = { A012: 'PNX001', B013: 'PNX002', B007: 'PNX003' }
+const joined = load('tbmdjoined').map(r => (NUMBERS[r.tbID] ? { ...r, tbMDProjectNumber: NUMBERS[r.tbID] } : r))
+const built = buildSnapshot({ tb: load('tb'), tbmdjoined: joined, reportDate: reportDateOf(load('tbadminpanel')), pubset, capturedBy: 'pm@example.com', capturedAt: '2026-12-16T12:00:00.000Z' })
 const stored = (extra = {}) => ({ documentId: 'abcdefghij1234567890abcd', ...built.meta, bars: built.bars, metadata: built.metadata, projects: built.projects, ...extra })
 
 // --- tenant rule -----------------------------------------------------------------------------------
@@ -36,7 +38,7 @@ assert.equal(addSnapshot(wb, stored()), true)
 assert.equal(addSnapshot(wb, stored({ documentId: 'abcdefghij1234567890zzzz', report_date: '2026-09-28', label: 'Month end' })), true)
 assert.equal(addSnapshot(wb, stored({ documentId: 'old', field_version: 1 })), false, 'old layout left out')
 assert.match(wb.skipped[0], /field version 1/)
-assert.equal(addSnapshot(newTrendWorkbook(), stored({ documentId: 'v2', field_version: 2 })), true, 'version 2 is still read')
+assert.equal(addSnapshot(newTrendWorkbook(), stored({ documentId: 'v3', field_version: 3 })), false, 'version 3 had no Project Number key')
 assert.equal(addSnapshot(newTrendWorkbook(), stored({ documentId: 'v9', field_version: 9 })), false, 'a newer layout is not guessed at')
 const s = wb.sheets
 assert.deepEqual([s.bars.name, s.projects.name, s.metadata.name, s.snapshots.name], ['Bar history', 'Project history', 'Metadata', 'Snapshots'])
@@ -54,7 +56,9 @@ for (const sh of [s.bars, s.projects, s.metadata, s.snapshots]) {
 for (const b of built.bars) for (const k of Object.keys(b)) assert.ok(s.bars.columns.includes(k), `bar column ${k} not in Bar history`)
 for (const p of built.projects) for (const k of Object.keys(p).filter(k => k !== 'baselines')) assert.ok(s.projects.columns.includes(k), `project column ${k} not in Project history`)
 for (const [, c] of TREND_METADATA_FIELDS) assert.ok(s.metadata.columns.includes(c))
-assert.deepEqual(s.bars.columns.slice(0, 3), ['report_date', 'label', 'pubset_name'])
+assert.deepEqual(s.bars.columns.slice(0, 4), ['report_date', 'project_number', 'label', 'pubset_name'])
+
+assert.equal(s.snapshots.rows[0].projects.split(', ').sort().join(), 'PNX001,PNX002,PNX003')
 assert.deepEqual(s.bars.columns.slice(-3), ['snapshot_key', 'bar_key', 'pubset_key'])
 
 const row = s.bars.rows.find(r => r.tb_id === '3773' && r.label === 'Month end')
@@ -65,6 +69,15 @@ assert.equal(row.snapshot_key, 'abcdefghij1234567890zzzz')
 const meta = s.metadata.rows.find(r => r.tb_id === '3773')
 assert.equal(meta.bar_name, 'AWS Architecture Proposal', 'metadata rows carry the bar name')
 assert.equal(s.snapshots.rows[1].pubset_owner, 'pm@example.com')
+
+// one Project only: its rows, from the snapshot of a pubset that holds three
+const one = newTrendWorkbook()
+assert.equal(addSnapshot(one, stored(), { project: 'PNX001' }), true)
+assert.ok(one.sheets.bars.rows.length > 0 && one.sheets.bars.rows.every(r => r.project_number === 'PNX001'))
+assert.deepEqual(one.sheets.projects.rows.map(r => r.project_number), ['PNX001'])
+assert.equal(one.sheets.metadata.rows.length, one.sheets.bars.rows.length)
+assert.ok(one.sheets.metadata.rows.every(r => r.project_number === 'PNX001'))
+assert.ok(aboutRows(one, { project: 'PNX001' }).some(r => r[0] === 'Project' && r[1] === 'PNX001'))
 
 // cells: dates become Excel dates, long text is cut
 assert.deepEqual(cellValue('report_date', '2026-09-21'), new Date('2026-09-21T00:00:00Z'))

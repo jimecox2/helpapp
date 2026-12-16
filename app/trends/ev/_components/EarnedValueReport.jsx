@@ -1,6 +1,6 @@
 'use client'
-// The Earned Value report: pubset and Project pickers, the S curve, the summary and the table, and the Excel download.
-// Data: /api/trend/snapshots (the tenant's pubsets) and /api/trend/ev (the tenant rule and the licence are applied on
+// The Earned Value report: the Project picker (by Project Number, any pubset; Jim 16 Dec 2026), the S curve, the summary and the table, and the Excel download.
+// Data: /api/trend/snapshots (the tenant's Projects) and /api/trend/ev (the tenant rule and the licence are applied on
 // the server; customer_id is only used for a global admin).
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
@@ -81,8 +81,7 @@ function changeText(c, unit) {
 export default function EarnedValueReport({ all }) {
   const [orgs, setOrgs] = useState([])
   const [customerId, setCustomerId] = useState('')
-  const [pubsets, setPubsets] = useState([])
-  const [pubset, setPubset] = useState('')
+  const [projects, setProjects] = useState([])
   const [project, setProject] = useState('')
   const [unit, setUnit] = useState('')
   const [showEarlier, setShowEarlier] = useState(true)
@@ -93,30 +92,30 @@ export default function EarnedValueReport({ all }) {
 
   const query = (o) => new URLSearchParams(Object.fromEntries(Object.entries(o).filter(([, v]) => v)))
 
-  const loadPubsets = useCallback(async (cid) => {
+  const loadProjects = useCallback(async (cid) => {
     setError('')
     try {
       const res = await fetch(`/api/trend/snapshots?${query({ customer_id: cid })}`, { cache: 'no-store' })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
       if (body.organisations) setOrgs(body.organisations)
-      setPubsets(body.pubsets || [])
+      setProjects(body.projects || [])
     } catch (e) {
       setError(e.message)
     }
   }, [])
 
-  useEffect(() => { loadPubsets('') }, [loadPubsets])
+  useEffect(() => { loadProjects('') }, [loadProjects])
 
-  const loadReport = useCallback(async (cid, pid, proj) => {
-    if (!pid) { setData(null); return }
+  const loadReport = useCallback(async (cid, proj) => {
+    if (!proj) { setData(null); return }
     setLoading(true); setError('')
     try {
-      const res = await fetch(`/api/trend/ev?${query({ customer_id: cid, pubset: pid, project: proj })}`, { cache: 'no-store' })
+      const res = await fetch(`/api/trend/ev?${query({ customer_id: cid, project: proj })}`, { cache: 'no-store' })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
       setData(body)
-      setProject(body.project?.id || '')
+      setProject(body.project?.number || '')
       setUnit(u => (body.units.includes(u) ? u : body.units[0]))
     } catch (e) {
       setData(null)
@@ -126,9 +125,8 @@ export default function EarnedValueReport({ all }) {
     }
   }, [])
 
-  const pickOrg = (cid) => { setCustomerId(cid); setPubset(''); setProject(''); setData(null); setPubsets([]); if (cid) loadPubsets(cid) }
-  const pickPubset = (pid) => { setPubset(pid); setProject(''); loadReport(customerId, pid, '') }
-  const pickProject = (proj) => { setProject(proj); loadReport(customerId, pubset, proj) }
+  const pickOrg = (cid) => { setCustomerId(cid); setProject(''); setData(null); setProjects([]); if (cid) loadProjects(cid) }
+  const pickProject = (proj) => { setProject(proj); loadReport(customerId, proj) }
 
   const rep = data && unit ? data.series[unit] : null
   const latest = rep?.latest || null
@@ -158,7 +156,7 @@ export default function EarnedValueReport({ all }) {
   const download = async () => {
     setDownloading(true); setError('')
     try {
-      const res = await fetch(`/api/trend/ev?${query({ customer_id: customerId, pubset, project, unit, format: 'xlsx' })}`, { cache: 'no-store' })
+      const res = await fetch(`/api/trend/ev?${query({ customer_id: customerId, project, unit, format: 'xlsx' })}`, { cache: 'no-store' })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         throw new Error(body.error || `The server answered ${res.status}`)
@@ -190,16 +188,10 @@ export default function EarnedValueReport({ all }) {
             </select>
           </label>
         )}
-        <label className="flex flex-col text-sm text-gray-700">Pubset
-          <select className={input} value={pubset} disabled={needOrg} onChange={e => pickPubset(e.target.value)}>
-            <option value="">Pick a pubset…</option>
-            {pubsets.map(p => <option key={p.id} value={p.id}>{p.name || `Pubset ${p.id}`}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-col text-sm text-gray-700">Project
-          <select className={input} value={project} disabled={!data} onChange={e => pickProject(e.target.value)}>
-            {!data && <option value="">—</option>}
-            {(data?.projects || []).map(p => <option key={p.id} value={p.id}>{p.name}{p.number ? ` (${p.number})` : ''}</option>)}
+        <label className="flex flex-col text-sm text-gray-700" title="A Project's trend history follows its Project Number, whatever pubset it was published through">Project
+          <select className={input} value={project} disabled={needOrg} onChange={e => pickProject(e.target.value)}>
+            <option value="">Pick a Project…</option>
+            {projects.map(p => <option key={p.number} value={p.number}>{p.number} · {p.name}</option>)}
           </select>
         </label>
         {data && data.units.length > 1 && (
@@ -227,16 +219,16 @@ export default function EarnedValueReport({ all }) {
       {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {loading && <p className="text-sm text-gray-500">Loading…</p>}
       {!loading && needOrg && <p className="text-sm text-gray-500">Pick an organisation.</p>}
-      {!loading && !needOrg && !pubset && !error && (
+      {!loading && !needOrg && !project && !error && (
         <p className="text-sm text-gray-500">
-          {pubsets.length ? 'Pick a pubset.' : "No snapshots yet. Tick Trend on a pubset in the app's Publishing table, publish it and say Capture."}
+          {projects.length ? 'Pick a Project.' : "No snapshots yet. Give the Project a Project Number, tick Trend on its pubset in the app's Publishing table, publish it and say Capture."}
         </p>
       )}
 
       {data && rep && !loading && (
         <>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
-            <span><strong className="text-gray-900">{data.project?.name}</strong> in {data.pubset?.name}</span>
+            <span><strong className="text-gray-900">{data.project?.number} · {data.project?.name}</strong>{data.pubsets?.length ? ` (published through ${data.pubsets.join(', ')})` : ''}</span>
             <span>{data.product}, {UNIT_LABEL[unit].toLowerCase()}</span>
             <span>{data.snapshots} snapshot{data.snapshots === 1 ? '' : 's'}</span>
             {latest && <span title={REPORT_DATE_HELP} className="cursor-help underline decoration-dotted">Report Date {fmtDate(latest.reportDate)}</span>}

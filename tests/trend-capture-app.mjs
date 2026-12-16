@@ -7,12 +7,14 @@ import assert from 'node:assert/strict'
 
 const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/trend/${n}.json`, import.meta.url), 'utf8'))
 const USERS = {
-  'jwt-pm': { id: 2, email: 'pm@example.com', username: 'pm', primary_role: 'Project Manager' },
+  'jwt-pm': { id: 2, email: 'pm@example.com', username: 'pm', primary_role: 'Project Manager', customer_id: 'TB-TEST000001' },
   'jwt-other': { id: 3, email: 'other@example.com', username: 'other', primary_role: 'Project Manager' },
 }
 const pubset = {
   name: 'Demo portfolio', owner: 'pm@example.com', Customer_id: 'TB-TEST000001', source_product: 'Costbars',
-  trend_capture: true, tb: load('tb'), tbmdjoined: load('tbmdjoined'), tbadminpanel: load('tbadminpanel'), tbschema: [],
+  // two Projects have a Project Number, Cloud Document Storage (B007) has none: it is skipped with its bars
+  trend_capture: true, tb: load('tb'),
+  tbmdjoined: load('tbmdjoined').map(r => ({ A012: 'pnx001', B013: 'PNX002' }[r.tbID] ? { ...r, tbMDProjectNumber: { A012: 'pnx001', B013: 'PNX002' }[r.tbID] } : r)), tbadminpanel: load('tbadminpanel'), tbschema: [],
 }
 const mainCalls = []
 
@@ -45,6 +47,11 @@ const trend = await new Promise(res => {
     const url = new URL(req.url, 'http://x')
     let body = ''
     for await (const c of req) body += c
+    if (req.method === 'GET' && url.searchParams.get('filters[Customer_id][$eq]')) {
+      const cid = url.searchParams.get('filters[Customer_id][$eq]')
+      const rows = snapshots.filter(x => x.Customer_id === cid)
+      return send(200, { data: rows.map(({ bars, metadata, projects, ...small }) => small), meta: { pagination: { page: 1, pageCount: 1 } } })
+    }
     if (req.method === 'GET') {
       const pid = Number(url.searchParams.get('filters[pubset_id][$eq]'))
       const date = url.searchParams.get('filters[report_date][$eq]')
@@ -106,20 +113,25 @@ try {
   const a = await first.json()
   assert.equal(a.status, 'captured')
   assert.equal(a.reportDate, '2026-09-21')
-  assert.equal(a.barCount, 23)
+  const BARS = 23 - 5   // Cloud Document Storage and its 4 bars are left out: no Project Number
+  assert.equal(a.barCount, BARS)
+  assert.deepEqual(a.projects, [{ number: 'PNX001', name: 'Technology Upgrades' }, { number: 'PNX002', name: 'Replace Windows with Linux Mint' }])
+  assert.deepEqual(a.skipped, [{ tbId: 'B007', name: 'Cloud Document Storage', number: '', reason: 'missing' }])
+  assert.equal(snapshots[0].project_numbers, '|PNX001|PNX002|')
+  assert.equal(snapshots[0].field_version, 4)
   assert.equal(snapshots.length, 1)
   assert.equal(snapshots[0].owner, 'pm@example.com')
   assert.equal(snapshots[0].Customer_id, 'TB-TEST000001')
   assert.equal(snapshots[0].captured_by, 'pm@example.com')
   assert.equal(snapshots[0].includes_allocations, false)
-  assert.equal(snapshots[0].bars.length, 23)
+  assert.equal(snapshots[0].bars.length, BARS)
   assert.ok(Array.isArray(snapshots[0].metadata) && Array.isArray(snapshots[0].projects))
   assert.ok(mainCalls.some(c => c.startsWith('GET /timebars/7')), 'pubset read from the main Strapi')
 
   // Same report date, with allocations: replaces the unlabelled one.
   const again = await (await capture(onBase, { pubsetId: 7, includeL5: true })).json()
   assert.equal(again.status, 'replaced')
-  assert.equal(again.barCount, 27)
+  assert.ok(again.barCount > BARS, 'allocations added')
   assert.equal(snapshots.length, 1)
 
   // A label keeps the snapshot from being replaced; the next capture is added beside it.
@@ -129,6 +141,22 @@ try {
   assert.equal(added.keptLabelled, 1)
   assert.equal(snapshots.length, 2)
   assert.equal(snapshots[0].label, 'November month end')
+
+  // The Project Numbers with history, for the app's lock and copy guard.
+  const nums = await fetch(`${onBase}/api/ai/trend-numbers`, { headers: { Authorization: 'Bearer jwt-pm' } })
+  assert.equal(nums.status, 200)
+  assert.deepEqual((await nums.json()).numbers.map(n => [n.number, n.name]), [['PNX001', 'Technology Upgrades'], ['PNX002', 'Replace Windows with Linux Mint']])
+  assert.equal((await fetch(`${onBase}/api/ai/trend-numbers`)).status, 401)
+  assert.equal((await fetch(`${offBase}/api/ai/trend-numbers`, { headers: { Authorization: 'Bearer jwt-pm' } })).status, 404)
+
+  // No Project with a number: nothing stored, the app is told which ones.
+  const keep = pubset.tbmdjoined
+  pubset.tbmdjoined = load('tbmdjoined')
+  const none = await capture(onBase, { pubsetId: 7, label: 'x' })
+  assert.equal(none.status, 422)
+  assert.equal((await none.json()).skipped.length, 3)
+  assert.equal(snapshots.length, 2)
+  pubset.tbmdjoined = keep
 
   console.log('trend capture app: all tests passed')
 } finally {

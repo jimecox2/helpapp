@@ -18,10 +18,12 @@ const USERS = {
   'jwt-staff': { id: 5, email: 'staff@timebars.example', username: 'staff', primary_role: 'Team Member', customer_id: 'TB-Z' },
 }
 const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/trend/${n}.json`, import.meta.url), 'utf8'))
-const fixture = { tb: load('tb'), tbmdjoined: load('tbmdjoined'), reportDate: reportDateOf(load('tbadminpanel')) }
+const fixture = { tb: load('tb'), reportDate: reportDateOf(load('tbadminpanel')) }
+const numbered = (nums) => load('tbmdjoined').map(r => (nums[r.tbID] ? { ...r, tbMDProjectNumber: nums[r.tbID] } : r))
+const ALPHA = { A012: 'PNX001', B013: 'PNX002', B007: 'PNX003' }
 let n = 0
-const snap = (pubset, reportDate, extra = {}) => {
-  const b = buildSnapshot({ ...fixture, reportDate, pubset, capturedBy: pubset.owner, capturedAt: `${reportDate}T12:00:00.000Z` })
+const snap = (pubset, reportDate, extra = {}, nums = ALPHA) => {
+  const b = buildSnapshot({ ...fixture, tbmdjoined: numbered(nums), reportDate, pubset, capturedBy: pubset.owner, capturedAt: `${reportDate}T12:00:00.000Z` })
   n += 1
   return { documentId: `doc${String(n).padStart(10, '0')}`, ...b.meta, bars: b.bars, metadata: b.metadata, projects: b.projects, ...extra }
 }
@@ -30,7 +32,9 @@ const A11 = { id: 11, name: 'Member project', source_product: 'Timebars', owner:
 const B9 = { id: 9, name: 'Bravo secret', source_product: 'Costbars', owner: 'boss@b.example', Customer_id: 'TB-B' }
 const STORE = [
   snap(A7, '2026-09-21'), snap(A7, '2026-09-28', { label: 'Month end' }), snap(A7, '2026-08-31', { field_version: 1 }),
-  snap(A11, '2026-09-21'), snap(B9, '2026-09-21'),
+  snap(A11, '2026-09-21', {}, { A012: 'MEM001' }), snap(B9, '2026-09-21'),
+  // the same Project published through a renamed pubset: its history carries on under its number
+  snap({ ...A7, id: 12, name: 'Alpha programme (renamed)' }, '2026-10-05', {}, { A012: 'PNX001' }),
 ]
 const SMALL = ['documentId', 'pubset_id', 'pubset_name', 'source_product', 'owner', 'Customer_id', 'report_date', 'label',
   'captured_at', 'captured_by', 'includes_allocations', 'bar_count', 'field_version']
@@ -59,6 +63,7 @@ const trend = await listen((req, r) => {
   let rows = STORE.slice()
   if (q.get('filters[Customer_id][$eq]')) rows = rows.filter(x => x.Customer_id === q.get('filters[Customer_id][$eq]'))
   if (q.get('filters[owner][$eqi]')) rows = rows.filter(x => x.owner.toLowerCase() === q.get('filters[owner][$eqi]').toLowerCase())
+  if (q.get('filters[project_numbers][$contains]')) rows = rows.filter(x => String(x.project_numbers || '').includes(q.get('filters[project_numbers][$contains]')))
   if (q.get('filters[pubset_id][$eq]')) rows = rows.filter(x => x.pubset_id === Number(q.get('filters[pubset_id][$eq]')))
   if (q.get('filters[report_date][$gte]')) rows = rows.filter(x => x.report_date >= q.get('filters[report_date][$gte]'))
   if (q.get('filters[report_date][$lte]')) rows = rows.filter(x => x.report_date <= q.get('filters[report_date][$lte]'))
@@ -112,13 +117,17 @@ try {
   // Project Manager: own organisation, all its pubsets; customer_id from the browser is ignored
   let r = await list('/api/trend/snapshots', pm)
   assert.equal(r.status, 200)
-  assert.deepEqual(r.body.snapshots.map(s => s.pubset).sort(), ['Alpha programme', 'Alpha programme', 'Alpha programme', 'Member project'])
+  assert.deepEqual(r.body.snapshots.map(s => s.pubset).sort(), ['Alpha programme', 'Alpha programme', 'Alpha programme (renamed)', 'Member project'],
+    'the old-layout snapshot is not listed')
+  assert.deepEqual(r.body.projects.map(p => `${p.number} ${p.name}`), ['MEM001 Technology Upgrades', 'PNX001 Technology Upgrades',
+    'PNX002 Replace Windows with Linux Mint', 'PNX003 Cloud Document Storage'])
   assert.equal(r.body.tenant, 'TB-A')
   r = await list('/api/trend/snapshots?customer_id=TB-B', pm)
   assert.ok(r.body.snapshots.every(s => s.pubset !== 'Bravo secret'), 'a PM cannot name another organisation')
-  r = await list('/api/trend/snapshots?pubset=7&from=2026-09-01', pm)
-  assert.deepEqual(r.body.snapshots.map(s => s.reportDate), ['2026-09-28', '2026-09-21'])
-  assert.equal(r.body.pubsets.length, 2, 'the pubset picker keeps every pubset of the tenant')
+  r = await list('/api/trend/snapshots?project=pnx001&from=2026-09-01', pm)
+  assert.deepEqual(r.body.snapshots.map(s => `${s.reportDate} ${s.pubset}`), ['2026-10-05 Alpha programme (renamed)', '2026-09-28 Alpha programme',
+    '2026-09-21 Alpha programme'], 'one Project from any pubset')
+  assert.equal(r.body.projects.length, 4, 'the Project picker keeps every Project of the tenant')
 
   // plain member: only pubsets they own
   r = await list('/api/trend/snapshots', member)
@@ -134,7 +143,7 @@ try {
   assert.equal((await get(base, '/api/trend/export', staff)).status, 400, 'a global admin must pick an organisation')
 
   // every list query to the trend store carried exactly one tenant filter
-  for (const q of trendQueries.filter(q => q.includes('fields[0]=pubset_id'))) {
+  for (const q of trendQueries.filter(q => q.includes('fields%5B0%5D=pubset_id') || q.includes('fields[0]=pubset_id'))) {
     const p = new URLSearchParams(q)
     assert.equal([p.get('filters[Customer_id][$eq]'), p.get('filters[owner][$eqi]')].filter(Boolean).length, 1, q)
   }
@@ -144,25 +153,34 @@ try {
   const res = await get(base, `/api/trend/export?ids=${ids}`, pm)
   assert.equal(res.status, 200)
   assert.match(res.headers.get('content-type'), /spreadsheetml/)
-  assert.match(res.headers.get('content-disposition'), /Timebars_Trends_Alpha_programme_start_latest\.xlsx/)
+  assert.match(res.headers.get('content-disposition'), /Timebars_Trends_TB-A_start_latest\.xlsx/)
   const book = new ExcelJS.Workbook()
   await book.xlsx.load(Buffer.from(await res.arrayBuffer()))
   assert.deepEqual(book.worksheets.map(w => w.name), ['About', 'Bar history', 'Project history', 'Metadata', 'Snapshots'])
   const barsSheet = book.getWorksheet('Bar history')
   const perSnap = STORE[0].bars.length
-  assert.equal(barsSheet.rowCount - 1, perSnap * 2, 'two version-2 snapshots of pubset 7')
+  assert.equal(barsSheet.rowCount - 1, perSnap * 2, 'two version-4 snapshots of pubset 7')
   const header = barsSheet.getRow(1).values.slice(1)
-  assert.deepEqual(header.slice(0, 3), ['report_date', 'label', 'pubset_name'])
+  assert.deepEqual(header.slice(0, 4), ['report_date', 'project_number', 'label', 'pubset_name'])
   const names = new Set()
-  barsSheet.eachRow((row, i) => { if (i > 1) names.add(row.getCell(3).value) })
+  barsSheet.eachRow((row, i) => { if (i > 1) names.add(row.getCell(4).value) })
   assert.deepEqual([...names], ['Alpha programme'], 'nothing of another organisation')
   assert.ok(barsSheet.getRow(2).getCell(1).value instanceof Date, 'report dates are Excel dates')
   assert.equal(book.getWorksheet('Metadata').rowCount - 1, perSnap * 2)
   assert.equal(book.getWorksheet('Snapshots').rowCount - 1, 2)
   const aboutText = []
   book.getWorksheet('About').eachRow(row => aboutText.push(row.values.slice(1).join(' | ')))
-  assert.ok(aboutText.some(t => /field version 1/.test(t)), 'About lists the old snapshot it left out')
   assert.ok(aboutText.some(t => t.startsWith('Organisation | TB-A')))
+
+  // one Project: only its rows, from both pubsets
+  const one = await get(base, '/api/trend/export?project=PNX001', pm)
+  assert.equal(one.status, 200)
+  assert.match(one.headers.get('content-disposition'), /Timebars_Trends_PNX001_/)
+  const book1 = new ExcelJS.Workbook()
+  await book1.xlsx.load(Buffer.from(await one.arrayBuffer()))
+  const proj1 = []
+  book1.getWorksheet('Project history').eachRow((row, i) => { if (i > 1) proj1.push(`${row.getCell(2).value} ${row.getCell(4).value}`) })
+  assert.deepEqual(proj1, ['PNX001 Alpha programme', 'PNX001 Alpha programme', 'PNX001 Alpha programme (renamed)'])
 
   // the other organisation's Administrator gets only their own
   const b = await get(base, `/api/trend/export?ids=${STORE[0].documentId}`, badmin)

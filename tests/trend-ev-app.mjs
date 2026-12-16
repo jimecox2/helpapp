@@ -29,7 +29,8 @@ const bars = (pct1, ah1, pct2, ah2, bl = {}) => [
     baseline_hours: 100, baseline_cost: 10000, percent_complete: pct2, actual_hours: ah2, actual_cost: ah2 * 100 }),
   bar({ tb_id: 'Q', bar_name: 'Project Q', tb_type: 'Project', level_no: 2, hierarchy_id: '01.02.00.00.00' }),
 ]
-const projects = [{ tb_id: 'P', project_name: 'Project P', project_number: 'PRJ-1' }, { tb_id: 'Q', project_name: 'Project Q', project_number: '' }]
+const projects = [{ tb_id: 'P', project_name: 'Project P', project_number: 'PRJ-1' }, { tb_id: 'Q', project_name: 'Project Q', project_number: 'PRJ-2' }]
+const keyed = { project_numbers: '|PRJ-1|PRJ-2|', project_list: [{ number: 'PRJ-1', name: 'Project P' }, { number: 'PRJ-2', name: 'Project Q' }] }
 // field version 3: the Project's baseline history after a formal change on 28-Jan (BAC 320 h, finish 13-Feb)
 const history = [
   { slot: 1, taken_on: '2026-01-28', taken_by: 'pm@example.com', note: 'CR-14 approved', start: '2026-01-05', finish: '2026-02-13', hours: 320, cost: 32000 },
@@ -40,16 +41,18 @@ let n = 0
 const snap = (pubset, report_date, b, extra = {}) => ({
   documentId: `ev${String(++n).padStart(10, '0')}`, pubset_id: pubset.id, pubset_name: pubset.name, source_product: pubset.product,
   owner: pubset.owner, Customer_id: pubset.cid, report_date, label: '', captured_at: `${report_date}T12:00:00.000Z`, captured_by: pubset.owner,
-  includes_allocations: false, bar_count: b.length, field_version: 2, bars: b, metadata: [], projects, ...extra,
+  includes_allocations: false, bar_count: b.length, field_version: 4, bars: b, metadata: [], projects, ...keyed, ...extra,
 })
 const A7 = { id: 7, name: 'Alpha programme', product: 'Timebars', owner: 'pm@example.com', cid: 'TB-A' }
+const A8 = { id: 8, name: 'Alpha programme (renamed)', product: 'Timebars', owner: 'pm@example.com', cid: 'TB-A' }
 const B9 = { id: 9, name: 'Bravo secret', product: 'Costbars', owner: 'boss@b.example', cid: 'TB-B' }
 const STORE = [
   snap(A7, '2026-01-16', bars(50, 60, 0, 0), { label: 'Week 2' }),
   snap(A7, '2026-01-23', bars(100, 110, 20, 25)),
-  snap(A7, '2026-01-09', bars(10, 10, 0, 0), { field_version: 1 }),
-  snap(A7, '2026-01-30', bars(100, 110, 0, 60, { baseline_finish: '2026-02-13', baseline_hours: 320, baseline_cost: 32000 }).map(b =>
-    (b.tb_id === 'T2' ? { ...b, baseline_finish: '2026-02-13', baseline_hours: 220 } : b)), { field_version: 3, projects: projectsV3 }),
+  snap(A7, '2026-01-09', bars(10, 10, 0, 0), { field_version: 3 }),
+  // the pubset was renamed (a new pubset) before the last capture: Project P's history carries on by its number
+  snap(A8, '2026-01-30', bars(100, 110, 0, 60, { baseline_finish: '2026-02-13', baseline_hours: 320, baseline_cost: 32000 }).map(b =>
+    (b.tb_id === 'T2' ? { ...b, baseline_finish: '2026-02-13', baseline_hours: 220 } : b)), { projects: projectsV3 }),
   snap(B9, '2026-01-16', bars(100, 90, 10, 8)),
 ]
 
@@ -82,6 +85,7 @@ const trend = await listen((req, r) => {
   let rows = STORE.slice()
   if (q.get('filters[Customer_id][$eq]')) rows = rows.filter(x => x.Customer_id === q.get('filters[Customer_id][$eq]'))
   if (q.get('filters[owner][$eqi]')) rows = rows.filter(x => x.owner.toLowerCase() === q.get('filters[owner][$eqi]').toLowerCase())
+  if (q.get('filters[project_numbers][$contains]')) rows = rows.filter(x => String(x.project_numbers || '').includes(q.get('filters[project_numbers][$contains]')))
   if (q.get('filters[pubset_id][$eq]')) rows = rows.filter(x => x.pubset_id === Number(q.get('filters[pubset_id][$eq]')))
   rows.sort((a, b) => b.report_date.localeCompare(a.report_date))
   const fields = [...q.keys()].filter(k => k.startsWith('fields[')).map(k => q.get(k))
@@ -121,19 +125,20 @@ try {
   const get = (b, path, cookie) => fetch(b + path, { redirect: 'manual', headers: cookie ? { Cookie: cookie } : {} })
   const ev = async (path, cookie) => { const res = await get(base, path, cookie); return { status: res.status, body: await res.json() } }
 
-  assert.equal((await get(offBase, '/api/trend/ev?pubset=7', pm)).status, 404)
+  assert.equal((await get(offBase, '/api/trend/ev?project=PRJ-1', pm)).status, 404)
   assert.equal((await get(offBase, '/trends/ev', pm)).status, 404)
-  assert.equal((await get(base, '/api/trend/ev?pubset=7')).status, 401)
-  assert.equal((await ev('/api/trend/ev', pm)).status, 400, 'a pubset is needed')
+  assert.equal((await get(base, '/api/trend/ev?project=PRJ-1')).status, 401)
 
-  // Timebars licence: hours first, then cost; the version-1 snapshot is left out
-  let r = await ev('/api/trend/ev?pubset=7', pm)
+  // Timebars licence: hours first, then cost; the version-3 snapshot (no Project Number key) is left out.
+  // No project named: the first one.
+  let r = await ev('/api/trend/ev', pm)
   assert.equal(r.status, 200)
   assert.equal(r.body.product, 'Timebars')
   assert.deepEqual(r.body.units, ['hours', 'cost'])
-  assert.equal(r.body.snapshots, 3, 'versions 2 and 3 are read, version 1 is not')
-  assert.deepEqual(r.body.projects.map(p => p.id), ['P', 'Q'])
-  assert.equal(r.body.project.id, 'P')
+  assert.equal(r.body.snapshots, 3, 'version 4 only')
+  assert.deepEqual(r.body.projects.map(p => p.number), ['PRJ-1', 'PRJ-2'])
+  assert.equal(r.body.project.number, 'PRJ-1')
+  assert.deepEqual(r.body.pubsets.sort(), ['Alpha programme', 'Alpha programme (renamed)'], 'one history across a renamed pubset')
   const h = r.body.series.hours
   assert.deepEqual(h.rows.map(x => x.reportDate), ['2026-01-16', '2026-01-23', '2026-01-30'])
   assert.equal(h.rows[0].ev, 50); assert.equal(h.rows[0].spit, 0.5); assert.equal(h.rows[0].projectedFinish, '2026-02-27')
@@ -148,29 +153,29 @@ try {
   assert.ok(r.body.runAt)
 
   // Project Q has no baseline
-  r = await ev('/api/trend/ev?pubset=7&project=Q', pm)
-  assert.equal(r.body.project.id, 'Q'); assert.equal(r.body.series.hours.noBaseline, true)
+  r = await ev('/api/trend/ev?project=prj-2', pm)
+  assert.equal(r.body.project.number, 'PRJ-2'); assert.equal(r.body.series.hours.noBaseline, true)
 
-  // never another organisation
-  assert.equal((await ev('/api/trend/ev?pubset=9', pm)).status, 404)
-  assert.equal((await ev('/api/trend/ev?pubset=9&customer_id=TB-B', pm)).status, 404)
-  assert.equal((await ev('/api/trend/ev?pubset=7', badmin)).status, 404)
+  // never another organisation: Bravo uses the same Project Number, but its snapshot is never mixed in
+  r = await ev('/api/trend/ev?project=PRJ-1&customer_id=TB-B', pm)
+  assert.equal(r.body.snapshots, 3)
+  r = await ev('/api/trend/ev?project=PRJ-1', badmin)
+  assert.equal(r.body.snapshots, 1); assert.deepEqual(r.body.pubsets, ['Bravo secret'])
 
   // Costbars licence: cost first
-  r = await ev('/api/trend/ev?pubset=9', badmin)
   assert.equal(r.body.product, 'Costbars'); assert.deepEqual(r.body.units, ['cost', 'hours'])
   // Agilebars licence: hours only
-  r = await ev('/api/trend/ev?pubset=7', ab)
+  r = await ev('/api/trend/ev?project=PRJ-1', ab)
   assert.equal(r.body.product, 'Agilebars'); assert.deepEqual(r.body.units, ['hours']); assert.equal(r.body.series.cost, undefined)
   // staff, no licence: an organisation first, then the pubset's own product
-  assert.equal((await ev('/api/trend/ev?pubset=9', staff)).status, 400)
-  r = await ev('/api/trend/ev?pubset=9&customer_id=TB-B', staff)
+  assert.equal((await ev('/api/trend/ev?project=PRJ-1', staff)).status, 400)
+  r = await ev('/api/trend/ev?project=PRJ-1&customer_id=TB-B', staff)
   assert.equal(r.status, 200); assert.equal(r.body.product, 'Costbars')
 
   // Excel
-  const res = await get(base, '/api/trend/ev?pubset=7&project=P&unit=cost&format=xlsx', pm)
+  const res = await get(base, '/api/trend/ev?project=PRJ-1&unit=cost&format=xlsx', pm)
   assert.equal(res.status, 200)
-  assert.match(res.headers.get('content-disposition'), /Timebars_EV_Alpha_programme_Project_P_/)
+  assert.match(res.headers.get('content-disposition'), /Timebars_EV_PRJ-1_Project_P_/)
   const book = new ExcelJS.Workbook()
   await book.xlsx.load(Buffer.from(await res.arrayBuffer()))
   assert.deepEqual(book.worksheets.map(w => w.name), ['Earned Value', 'Baselines', 'About'])
@@ -188,6 +193,7 @@ try {
   const about = []
   book.getWorksheet('About').eachRow(row => about.push(row.values.slice(1).join(' | ')))
   assert.ok(about.some(t => t.startsWith('Unit | Cost')))
+  assert.ok(about.some(t => t.startsWith('Project | PRJ-1 · Project P')))
   assert.ok(about.some(t => t.startsWith('Report Date | The status date')))
 
   // the page
@@ -203,8 +209,8 @@ try {
     await ctx.addCookies([{ name: COOKIE, value: pm.split('=').slice(1).join('='), domain: 'localhost', path: '/', secure: true, httpOnly: true }])
     const pg = await ctx.newPage()
     await pg.goto(local + '/trends/ev')
-    await pg.waitForSelector('option:has-text("Alpha programme")', { state: 'attached', timeout: 30000 })
-    await pg.selectOption('select:near(:text("Pubset"))', '7')
+    await pg.waitForSelector('option:has-text("PRJ-1")', { state: 'attached', timeout: 30000 })
+    await pg.selectOption('select:near(:text("Project"))', 'PRJ-1')
     await pg.waitForSelector('[data-testid=ev-chart] .recharts-line', { timeout: 30000 })
     await pg.screenshot({ path: `${process.env.SHOTS}/trends-ev.png`, fullPage: true })
     await browser.close()
