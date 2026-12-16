@@ -6768,6 +6768,7 @@ exactly like a bar you dragged or typed into: the same dates, actuals, hours, co
 7. [Undo](#7-undo)
 8. [Voice and the microphone check](#8-voice-and-the-microphone-check)
 9. [Limits and tips](#9-limits-and-tips)
+10. [Risks, sprints and portfolio reviews](#10-risks-sprints-and-portfolio-reviews)
 
 ---
 
@@ -6789,8 +6790,11 @@ You need to be signed in: AI Do asks the Timebars AI service, which checks your 
 | Hours and cost | *"increase T-104 to 120 hours"*, *"make Anna's allocation on Design 200 hours"* |
 | Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"* |
 | Schedule checks | *"what is the critical path?"*, *"fix the schedule problems"*, *"which milestones are due in the next 4 weeks?"* |
-| People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"* |
+| People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"*, *"do we have enough people for the next 6 months?"* (spare or short hours by role and month, with a button to the Resource Usage grids) |
 | Risks and reports | *"log a risk: the supplier may be late"*, *"open the weekly status report"* |
+| Risks, issues, CRs | *"close risk 16056"*, *"approve CR 16070"*, *"escalate 16056 to the directors"*, *"which CRs are waiting for approval?"* |
+| Sprints | *"move the first 10 backlog items to Will Do"*, *"close this sprint"*, *"size these items"* |
+| Portfolio | *"portfolio review for my meeting, focusing on budget"*, *"give me an analysis of this portfolio"* |
 
 AI Do never changes anything until you press **Run**. When a Run would change more than 20 rows, the
 Run button says how many.
@@ -6917,6 +6921,53 @@ microphone and needs the internet.
   the right side of it.
 - AI Do can only change what the app lets you change. Fields hidden on a level's form are not offered.
 
+### 10. Risks, sprints and portfolio reviews
+
+#### Risks, issues and change requests
+
+A new risk, issue or change request is a 2-week bar placed near its project, with whatever you said about
+it (owner, probability, impact, mitigation, cost and date impact of a CR). You can then close items,
+approve or reject a CR (Approved sets the CR state; Rejected sets its Timebar Status), escalate an item one
+level or to a named level, and list the CRs waiting for approval. The report-date sweep and the scheduling
+engine leave these bars alone: they carry no progress.
+
+#### Sprints
+
+- **Planning (Agilebars):** *"move the backlog to Will Do"* or *"move the first 10 backlog items to Will
+  Do"*. The cards line up one after another from the sprint start, one line per person, and AI Do warns
+  when the sprint holds more hours than the team has.
+- **Closing a sprint:** AI Do makes the next sprint, named *"Placeholder for next sprint: (name)"*, the same
+  length, starting the next work day, and writes a sprint summary into the closing sprint's **Executive
+  Summary** (or the Status Summary or Description, if you say so).
+  - Agilebars: every card not Done is **copied** to the new sprint with 0 hours (size it again later).
+    Cards in progress keep their lane; the rest go to Backlog. The originals stay in the old sprint as its record.
+  - Timebars and Costbars: tasks not started move to the new sprint. A task in progress is finished in the
+    old sprint, and a *"(rest)"* task with the hours left goes to the new one.
+- **Sizing (Agilebars):** *"what are the sizes of these items?"* sets the Size picklist only;
+  *"size these items"* sets hours and the Size from them; *"make up hours from the sizes"* turns each Size
+  into hours; *"we agreed 22 is 16 hours, 24 Large"* records a sizing meeting. AI Do learns the hours of
+  each Size from your team's finished cards; with none it uses Small 4, Medium 12, Large 24, Huge 40, or
+  the numbers you give. A card's bar is as long as its hours (at least 1 day). You see every card's new
+  hours and Size before you press Run.
+
+#### Portfolio reviews (Costbars)
+
+*"Portfolio review for my meeting, focusing on…"* opens the **Portfolio Status and Balancing Report** for
+the portfolio and scrolls to the first section you asked about. *"Give me an analysis"* lists the report's
+sections to tick; **Write analysis** reads them, writes a short analysis into the portfolio's Executive
+Summary and the matching commentary fields (Financial, Resource, Decisions Required, Key Recommendations),
+replacing what was there, and shows it with a Copy button.
+
+#### Sprint Name
+
+A Timebars or Costbars Project or Sub-Project run as a sprint under another name can carry it in **Sprint Name**.
+When it is filled in, the Burndown Chart and the AI Do sprint read-out and close show *"Sprint Name (bar name)"*.
+
+#### Last Modified
+
+Every change AI Do makes to a bar's fields sets that bar's **Last Modified** date, as an edit on a form
+does. The scheduling engine, rollups and the report-date sweep do not.
+
 ---
 
 # Part 9 — Cloud Publishing
@@ -6944,8 +6995,9 @@ microphone and needs the internet.
 11. [OpenProject Sync](#11-openproject-sync)
 12. [Bulk Update](#12-bulk-update)
 13. [Re-Publish with Scheduling Engine](#13-re-publish-with-scheduling-engine)
-14. [Support Resources](#14-support-resources)
-15. [Quick Reference](#15-quick-reference)
+14. [Project Trends](#14-project-trends)
+15. [Support Resources](#15-support-resources)
+16. [Quick Reference](#16-quick-reference)
 
 ---
 
@@ -7822,7 +7874,68 @@ A dark terminal-style log panel shows timestamped entries as each step executes:
 
 ---
 
-### 14. Support Resources
+### 14. Project Trends
+
+Project trends keep a dated copy (a **snapshot**) of a pubset each time you publish it, so you can see how a project changed from one report date to the next: dates, hours, cost, percent complete, health and the rest. You download the snapshots from Timebars Cloud as one Excel workbook.
+
+Trends are an optional feature that your administrator turns on for the whole installation. When it is off, the **Trend** column, the capture popup and the **Trends** page do not appear.
+
+#### Turning Capture On for a Pubset
+
+1. Open the **Pubsets** tab of the Publishing page
+2. Tick the **Trend** box on the row of each pubset you want to follow
+
+The tick is saved on the pubset itself, so it follows the pubset to any computer and any user who publishes it.
+
+#### Capturing a Snapshot
+
+After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend snapshot?**
+
+- **Include L5 allocations**: tick it to keep allocation rows in the snapshot. The pubset remembers your last choice.
+- **Label** (optional): a name such as *November month end*.
+- **Capture** saves the snapshot; **Skip** (or Esc) saves nothing.
+
+A message confirms how many bars were captured. Rules:
+
+- The snapshot is taken against the **report date** (status date) of the published data, not today's date.
+- One snapshot is kept per pubset per report date. Capturing again on the same report date **replaces** the earlier snapshot, unless that one has a label: labelled snapshots are always kept.
+- **Re-Publish** and **Bulk Update** never capture a snapshot. Only an ordinary Publish does.
+- Risks, issues and change requests are left out of the bar rows.
+- Only the pubset ID, report date, L5 choice and label leave the app. Timebars Cloud reads the published pubset itself.
+
+#### Downloading Trends to Excel
+
+1. Sign in to **Timebars Cloud** and choose **Trends** in the top menu
+2. Pick a pubset (or all of them) and, if you like, a date range
+3. Tick the snapshots you want (all are ticked to start)
+4. Click **Download Excel**
+
+What you see depends on your role:
+
+| Role | Snapshots you can download |
+|------|----------------------------|
+| **Administrator** or **Project Manager** | Every pubset of your company (your Customer ID) |
+| Any other user | Pubsets you own |
+
+Nobody ever sees another company's snapshots.
+
+#### What Is in the Workbook
+
+| Sheet | One row per | Holds |
+|-------|-------------|-------|
+| **About** | column | What each column means and where it comes from |
+| **Bar history** | bar, per snapshot | Hierarchy ID, type, parent bar, project, owner, dates, hours, cost, percent complete, baseline and variances, health scores |
+| **Project history** | project, per snapshot | The project's totals plus project fields such as project manager, executive sponsor, product, the scoring numbers and bar counts |
+| **Metadata** | bar, per snapshot | Every metadata field, one column each (many columns stay empty, so the layout is the same every time) |
+| **Snapshots** | snapshot | Pubset, report date, label, who captured it and when, bar count |
+
+Each row carries `report_date` and key columns (`snapshot_key`, `bar_key`, `pubset_key`) so you can build pivot tables, charts or Power BI / Excel data models across report dates. A bar keeps the same `tb_id` in every snapshot.
+
+> **Tip:** to see a project's trend, filter **Project history** on one project and chart a column such as percent complete or forecast cost against `report_date`.
+
+---
+
+### 15. Support Resources
 
 #### Knowledge Base
 - Browse articles at www.timebars.com/knowledgebase
@@ -7841,7 +7954,7 @@ A dark terminal-style log panel shows timestamped entries as each step executes:
 
 ---
 
-### 15. Quick Reference
+### 16. Quick Reference
 
 #### Publishing Workflow
 

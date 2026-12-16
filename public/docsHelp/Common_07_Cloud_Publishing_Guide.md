@@ -24,8 +24,9 @@
 11. [OpenProject Sync](#11-openproject-sync)
 12. [Bulk Update](#12-bulk-update)
 13. [Re-Publish with Scheduling Engine](#13-re-publish-with-scheduling-engine)
-14. [Support Resources](#14-support-resources)
-15. [Quick Reference](#15-quick-reference)
+14. [Project Trends](#14-project-trends)
+15. [Support Resources](#15-support-resources)
+16. [Quick Reference](#16-quick-reference)
 
 ---
 
@@ -902,7 +903,68 @@ A dark terminal-style log panel shows timestamped entries as each step executes:
 
 ---
 
-## 14. Support Resources
+## 14. Project Trends
+
+Project trends keep a dated copy (a **snapshot**) of a pubset each time you publish it, so you can see how a project changed from one report date to the next: dates, hours, cost, percent complete, health and the rest. You download the snapshots from Timebars Cloud as one Excel workbook.
+
+Trends are an optional feature that your administrator turns on for the whole installation. When it is off, the **Trend** column, the capture popup and the **Trends** page do not appear.
+
+### Turning Capture On for a Pubset
+
+1. Open the **Pubsets** tab of the Publishing page
+2. Tick the **Trend** box on the row of each pubset you want to follow
+
+The tick is saved on the pubset itself, so it follows the pubset to any computer and any user who publishes it.
+
+### Capturing a Snapshot
+
+After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend snapshot?**
+
+- **Include L5 allocations**: tick it to keep allocation rows in the snapshot. The pubset remembers your last choice.
+- **Label** (optional): a name such as *November month end*.
+- **Capture** saves the snapshot; **Skip** (or Esc) saves nothing.
+
+A message confirms how many bars were captured. Rules:
+
+- The snapshot is taken against the **report date** (status date) of the published data, not today's date.
+- One snapshot is kept per pubset per report date. Capturing again on the same report date **replaces** the earlier snapshot, unless that one has a label: labelled snapshots are always kept.
+- **Re-Publish** and **Bulk Update** never capture a snapshot. Only an ordinary Publish does.
+- Risks, issues and change requests are left out of the bar rows.
+- Only the pubset ID, report date, L5 choice and label leave the app. Timebars Cloud reads the published pubset itself.
+
+### Downloading Trends to Excel
+
+1. Sign in to **Timebars Cloud** and choose **Trends** in the top menu
+2. Pick a pubset (or all of them) and, if you like, a date range
+3. Tick the snapshots you want (all are ticked to start)
+4. Click **Download Excel**
+
+What you see depends on your role:
+
+| Role | Snapshots you can download |
+|------|----------------------------|
+| **Administrator** or **Project Manager** | Every pubset of your company (your Customer ID) |
+| Any other user | Pubsets you own |
+
+Nobody ever sees another company's snapshots.
+
+### What Is in the Workbook
+
+| Sheet | One row per | Holds |
+|-------|-------------|-------|
+| **About** | column | What each column means and where it comes from |
+| **Bar history** | bar, per snapshot | Hierarchy ID, type, parent bar, project, owner, dates, hours, cost, percent complete, baseline and variances, health scores |
+| **Project history** | project, per snapshot | The project's totals plus project fields such as project manager, executive sponsor, product, the scoring numbers and bar counts |
+| **Metadata** | bar, per snapshot | Every metadata field, one column each (many columns stay empty, so the layout is the same every time) |
+| **Snapshots** | snapshot | Pubset, report date, label, who captured it and when, bar count |
+
+Each row carries `report_date` and key columns (`snapshot_key`, `bar_key`, `pubset_key`) so you can build pivot tables, charts or Power BI / Excel data models across report dates. A bar keeps the same `tb_id` in every snapshot.
+
+> **Tip:** to see a project's trend, filter **Project history** on one project and chart a column such as percent complete or forecast cost against `report_date`.
+
+---
+
+## 15. Support Resources
 
 ### Knowledge Base
 - Browse articles at www.timebars.com/knowledgebase
@@ -921,7 +983,7 @@ A dark terminal-style log panel shows timestamped entries as each step executes:
 
 ---
 
-## 15. Quick Reference
+## 16. Quick Reference
 
 ### Publishing Workflow
 

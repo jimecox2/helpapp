@@ -651,6 +651,10 @@ A comprehensive portfolio-wide report providing health indicators, financial ana
 
 ---
 
+### **Project Trends (Timebars Cloud)**
+
+If your administrator has turned trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot of its projects, taken against the report date. Download the snapshots from **Timebars Cloud → Trends** as one Excel workbook to follow each project's cost, hours, percent complete, health scores and scoring fields across report dates, for portfolio reviews or a BI tool. Re-Publish and Bulk Update never capture. Details: **[Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends)**.
+
 ### **Configuring Notification Thresholds and Alerts**
 
 Configure automated notifications to alert stakeholders when projects exceed defined thresholds for schedule, budget, risk, or health indicators.

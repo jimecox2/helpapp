@@ -890,6 +890,10 @@ The Reports menu launches editable HTML reports that you can:
 | **Resource Usage** | Resource Allocation Supply and Demand Grids and Charts – comprehensive capacity analysis |
 | **Shared Resource Pool** | All Resources in the tbResources Store – complete list with metadata |
 
+### **Project Trends (Timebars Cloud)**
+
+If your administrator has turned trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot of the project, taken against the report date. Download the snapshots from **Timebars Cloud → Trends** as one Excel workbook (bar, project and metadata history across report dates) to chart how dates, hours, cost and health changed over time. Re-Publish and Bulk Update never capture. Details: **[Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends)**.
+
 For detailed local reporting, see **[Forms, Reports and Graphs Guide](Common_05_Forms_Reports_And_Graphs_Guide.md)**.
 
 For cloud reporting, see **[Common Enterprise Dashboard Guide](Common_09_Enterprise_Dashboard_Guide.md)**.

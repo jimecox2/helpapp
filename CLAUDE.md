@@ -761,4 +761,11 @@ touches:
   replaced, a labelled one kept). Contract: `lib/ai/contract.md`.
 - `lib/trend/fields.js` is the same file as tbrunp `scripts/config/trendFields.js`: change both, raise `TREND_FIELD_VERSION`.
 - Risks, issues and CRs are left out of trend bars; Re-Publish and Bulk Update never capture (Jim, 15 Dec 2026).
+- **Trends page** `/trends` (Jim, 16 Dec 2026; nav item only when `session.user.trendEnabled`): pick snapshots, Download
+  Excel. `/api/trend/snapshots` (list) and `/api/trend/export` (exceljs, server side; About, Bar history, Project history,
+  Metadata, Snapshots; `lib/trend/workbook.js`, pure). Tenant rule `lib/trend/accessRules.js` (pure): GLOBAL_ADMIN one
+  organisation at a time, Administrator / Project Manager their `customer_id`, others pubsets they own; snapshot ids from
+  the browser are kept only if they are in the tenant's list. Request checks `lib/trend/request.js`. Limits 200 snapshots,
+  200 000 bar rows. User help: Cloud Publishing Guide section 14; admin: Administrators Guide 17.11.
+- Earned Value trend report: plan only (tbcdn `Project Trends Earned Value Report Plan.md`), no code until Jim approves.
 - Tests: `npm run test:trend` (no network); after a build `npm run test:trend:app` (both Strapis stubbed).

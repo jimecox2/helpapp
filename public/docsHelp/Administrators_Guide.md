@@ -146,6 +146,7 @@ image runs on dev, staging, prod or a customer server unchanged. Plan and backgr
 | `tbwwwp` | `tbwww` | `jimecox807/tbwwwp:<tag>` | `127.0.0.1:3001` | `.env.local` |
 | `tbhelpapp` | `tbhelp` | `jimecox807/tbhelpapp:<tag>` | `127.0.0.1:3010` | `.env.local` |
 | `tbrun` | `tbrun` | `jimecox807/tbrun:<tag>` | `127.0.0.1:8687` | `runtime-config.json` |
+| `tbtrend-strapi` (optional, section 17.11) | `tbtrend` | `jimecox807/tbtrend-strapi:<tag>` | `127.0.0.1:1340` | `.env.local` |
 | `tbproxy` | `proxy` | `caddy:<tag>` (public) | `80`, `443` (the only published ports) | `Caddyfile` |
 
 All of them join one Docker network, **`tbnet`**, and find each other by container name. Only the proxy
@@ -985,6 +986,53 @@ Strapi 5 keeps every relation in a separate link table (`*_lnk`). The script fin
   sed -i 's/^JWT_SECRET=.*/JWT_SECRET=/' $TB/secrets.env && bash $TB/scripts/03-make-passwords.sh && cd $TB/tbbe && docker compose up -d --force-recreate
   ```
 - To undo the copy, restore the backup from step 1 with `04-restore.sh` (section 17.6).
+
+### 17.11 Project trends (optional)
+
+Project trends keep a snapshot of a pubset at each report date, taken after a Publish, and let users download them
+from Timebars Cloud (**Trends** page) as an Excel workbook. User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
+Full server steps: tbown guide, section 20.
+
+**How it fits together**
+
+- Container `tbtrend-strapi` (a Strapi 5, image `jimecox807/tbtrend-strapi`, port `127.0.0.1:1340`, network `tbnet`)
+  stores the snapshots in its own Postgres database `tbtrend` on `tbpgdb`, never in tbbe's database.
+- Only Timebars Cloud (`tbhelpapp`) reads and writes it, always over `tbnet` (`http://tbtrend-strapi:1340/api`) with
+  one Full access API token, `TREND_STRAPI_TOKEN` (server only). The browser app never calls it: after a Publish it
+  sends `{ pubsetId, statusDate, includeL5, label }` to `/ai/trend-capture`, and Cloud reads the published pubset with
+  the user's own login and builds the snapshot.
+- Downloads follow the tenant rule: Administrators and Project Managers get every pubset of their Customer ID, other
+  users the pubsets they own. Staff listed in `GLOBAL_ADMIN` pick one organisation at a time. No request crosses tenants.
+- If the container is stopped, the apps and Cloud keep working; only capture and the Trends page stop.
+
+**Turn it on**
+
+1. `TRENDS=yes` in `tbapps.conf` (in `[ALL]` or one environment's section), then `bash scripts/apply.sh <ENV>`. This
+   writes `TREND_ENABLED=true` and `TREND_STRAPI_URL` into `tbhelp/.env.local` and `"trendEnabled": true` into
+   `tbrun/runtime-config.json`. `TRENDS=no` (the default) installs nothing and hides every trend screen.
+2. On the server: `bash $TB/scripts/03-make-passwords.sh` (makes `TBTREND_DB_PASSWORD` and the `TBTREND_*` Strapi
+   secrets), then `cd $TB/tbtrend && ./deploy.sh` (makes the database the first time; type the image tag).
+3. **Admin address.** Optional `TREND_ADMIN_HOST` (e.g. `tbtrend.timebars.com`) gives the trend Strapi's admin a public
+   name. With Cloudflare: add the public hostname and point it at `http://tbtrend-strapi:1340`, the same way as the other
+   containers. Without a name, use an SSH tunnel: `ssh -N -L 1340:127.0.0.1:1340 <server>`, then
+   `http://localhost:1340/admin`. Cloud never uses the public name.
+4. **First time in its admin** (`https://<TREND_ADMIN_HOST>/admin`): create the first admin user, then
+   **Settings → API Tokens → Create**, type **Full access**, duration unlimited. Paste it as `TREND_STRAPI_TOKEN` in
+   `$TB/secrets.env`, run `03-make-passwords.sh` again, then `cd $TB && ./deploy-all.sh`.
+5. **Main Strapi (tbbe):** the `timebars` collection (pubsets) needs two Boolean fields, `trend_capture` and
+   `trend_include_l5`, default false. The Trend tick on the Publishing page says so if they are missing.
+
+**Backup and restore**
+
+`05-backup.sh` adds `tbtrend.dump`. Restore by hand if ever needed:
+`docker exec -i tbpgdb pg_restore -U pgsuper -d tbtrend --clean < tbtrend.dump`.
+
+**Snapshot layout**
+
+Each snapshot carries a `field_version` (now 2). The Excel download skips snapshots of another version and says so on
+the Trends page; delete old ones in the trend Strapi admin (Content Manager → Trend snapshot) if you no longer need them.
+Columns are named after the source field (`tbMDProjectNumber` → `project_number`); the list is
+`lib/trend/fields.js` in helpapp, kept identical to tbrunp `scripts/config/trendFields.js`.
 
 ---
 
