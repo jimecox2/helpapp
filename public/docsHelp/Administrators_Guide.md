@@ -991,7 +991,9 @@ Strapi 5 keeps every relation in a separate link table (`*_lnk`). The script fin
 
 Project trends keep a snapshot of a pubset at each report date, taken after a Publish, and let users download them
 from Timebars Cloud (**Trends** page) as an Excel workbook, and see one Project's **Earned Value** across its report
-dates (Trends → Earned Value; the user's licence picks Hours or Cost; nothing to set up). User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
+dates (Trends → Earned Value; the user's licence picks Hours or Cost; nothing to set up). From snapshot layout 3 the
+capture also keeps each Project's baseline history (BL01 and earlier: set on, by, note), read from the published
+`tbbaseline` store; nothing to set up either. User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
 Full server steps: tbown guide, section 20.
 
 **How it fits together**
@@ -1030,8 +1032,8 @@ Full server steps: tbown guide, section 20.
 
 **Snapshot layout**
 
-Each snapshot carries a `field_version` (now 2). The Excel download skips snapshots of another version and says so on
-the Trends page; delete old ones in the trend Strapi admin (Content Manager → Trend snapshot) if you no longer need them.
+Each snapshot carries a `field_version` (now 3; version 2 is still read, without the baseline history). Older versions
+are skipped and the Trends page says so; delete old ones in the trend Strapi admin (Content Manager → Trend snapshot) if you no longer need them.
 Columns are named after the source field (`tbMDProjectNumber` → `project_number`); the list is
 `lib/trend/fields.js` in helpapp, kept identical to tbrunp `scripts/config/trendFields.js`.
 

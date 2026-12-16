@@ -8,7 +8,7 @@ import ExcelJS from 'exceljs'
 import { trendRequest } from '@/lib/trend/request'
 import { snapshotInTenant } from '@/lib/trend/access'
 import { listSnapshots, getSnapshot, TrendStoreError } from '@/lib/trend/store'
-import { TREND_FIELD_VERSION } from '@/lib/trend/fields'
+import { TREND_FIELD_VERSION, TREND_MIN_FIELD_VERSION } from '@/lib/trend/fields'
 import { getActiveProductCodes } from '@/lib/license/tier'
 import {
   earnedValueReport, evProduct, productsFromCodes, UNITS_OF, EV_COLUMNS, rateIndex, fmtDate, INDEX_GREEN, INDEX_RED,
@@ -25,7 +25,8 @@ async function loadAll(cfg, filter, list) {
   const out = []
   for (let i = 0; i < list.length; i += 4) {
     const got = await Promise.all(list.slice(i, i + 4).map(s => getSnapshot(cfg, s.documentId)))
-    for (const snap of got) if (snap && snapshotInTenant(filter, snap) && Number(snap.field_version) === TREND_FIELD_VERSION) out.push(snap)
+    for (const snap of got) if (snap && snapshotInTenant(filter, snap)
+      && Number(snap.field_version) >= TREND_MIN_FIELD_VERSION && Number(snap.field_version) <= TREND_FIELD_VERSION) out.push(snap)
   }
   return out
 }
@@ -102,6 +103,26 @@ async function excel({ rep, unit, product, pubset, project, runAt, by, older }) 
       if (colour) added.getCell(key).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: FILL[colour] } }
     }
   }
+  if (rep.history.length || rep.changes.length) {
+    const hs = book.addWorksheet('Baselines')
+    hs.columns = [
+      { key: 'what', header: 'What', width: 26 }, { key: 'slot', header: 'Slot', width: 8 },
+      { key: 'date', header: 'Set on', width: 14, style: { numFmt: 'dd-mmm-yyyy' } }, { key: 'by', header: 'Set by', width: 26 },
+      { key: 'note', header: 'Note', width: 50 }, { key: 'finish', header: 'Baseline finish', width: 15, style: { numFmt: 'dd-mmm-yyyy' } },
+      { key: 'bac', header: unit === 'cost' ? 'BAC (cost)' : 'BAC (hours)', width: 14, style: { numFmt: '#,##0.00' } },
+    ]
+    hs.getRow(1).font = { bold: true }
+    const d = (v) => (v ? new Date(`${v}T00:00:00Z`) : null)
+    for (const h of rep.history) {
+      hs.addRow({ what: h.slot === 1 ? 'Baseline in effect (BL01)' : `Earlier baseline (BL${String(h.slot).padStart(2, '0')})`,
+        slot: h.slot, date: d(h.taken_on), by: h.taken_by, note: h.note, finish: d(h.finish), bac: h.bac })
+    }
+    for (const c of rep.changes) {
+      hs.addRow({ what: c.notCaptured ? 'Change (between captures)' : 'Change seen in the snapshots', slot: c.slot ?? null,
+        date: d(c.date), by: c.by, note: c.date ? c.note : `${c.note ? `${c.note} - ` : ''}between ${fmtDate(c.between?.[0])} and ${fmtDate(c.between?.[1])}`,
+        finish: d(c.finishAfter), bac: c.bacAfter })
+    }
+  }
   const about = book.addWorksheet('About')
   about.addRows([
     ['Timebars Earned Value', ''],
@@ -114,7 +135,9 @@ async function excel({ rep, unit, product, pubset, project, runAt, by, older }) 
     ['Report Date', 'The status date of the pubset when the snapshot was captured (apStatusDate in its admin panel).'],
     ['Colours', `SPI, SPI(t) and CPI: Green ${INDEX_GREEN.toFixed(2)} and over, Yellow ${INDEX_RED.toFixed(2)} to ${INDEX_GREEN.toFixed(2)}, Red under ${INDEX_RED.toFixed(2)}.`],
     ['Actuals', 'Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets: CPI shows the forecast against the baseline.'],
-    ['Work days', 'Monday to Friday. Allocations (L5) are left out; the bars below the Project with no child of their own are measured.'],
+    ['How it is made', "BAC, EV and AC come from the Project row (rolled up in the app): BAC = its baseline, EV = BAC x its % complete, AC = its actuals. The PV curve's shape comes from the baselines of the bars below the Project, scaled to end at BAC."],
+    ['Baseline changes', 'Each report date is measured against the baseline in effect on that date; past rows are never recalculated. See the Baselines sheet.'],
+    ['Work days', 'Monday to Friday.'],
     ...(older ? [['Left out', `${older} older snapshots, past the limit of ${MAX_EV_SNAPSHOTS}`]] : []),
     ...(rep.unbaselined.length ? [['No baseline', rep.unbaselined.map(b => b.name).join(', ')]] : []),
     [''],

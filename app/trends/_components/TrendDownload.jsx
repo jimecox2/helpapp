@@ -58,7 +58,7 @@ export default function TrendDownload({ all }) {
   const allTicked = rows.length > 0 && rows.every(r => ticked.has(r.id))
   const toggle = (id) => setTicked(t => { const n = new Set(t); n.has(id) ? n.delete(id) : n.add(id); return n })
   const toggleAll = () => setTicked(allTicked ? new Set() : new Set(rows.map(r => r.id)))
-  const oldShape = useMemo(() => rows.filter(r => Number(r.version) !== 2).length, [rows])
+  const oldShape = useMemo(() => rows.filter(r => !(Number(r.version) >= 2)).length, [rows])
 
   const download = async () => {
     setDownloading(true); setError('')

@@ -9013,34 +9013,64 @@ Each row carries `report_date` and key columns (`snapshot_key`, `bar_key`, `pubs
 
 Your licence decides the product: **Timebars** opens in Hours with a Cost switch, **Costbars** in Cost with an Hours switch, **Agilebars** shows Hours only. With more than one licence, the pubset's own product is used when you hold it. The same who-sees-what rule as the Excel download applies, and nothing ever mixes organisations.
 
-**What you see**
+##### What you see
 
-- **Summary**: for example *3 work days behind (SPI(t) 0.80). Projected finish 06-Feb-2026 against baseline 30-Jan-2026. Forecast hours 13% over budget.* SPI, SPI(t) and CPI get the usual Green / Yellow / Red: **Green** 0.95 and over, **Yellow** 0.90 to 0.95, **Red** under 0.90.
-- **S curve**: PV (planned value) across the baseline, EV (earned value) and AC (actual) at each report date, and lines for BAC, the **Report Date**, the baseline finish, the projected finish (Earned Schedule) and the app's own forecast finish.
-- **Table**: one row per report date with BAC, PV, EV, AC, SV, SPI, CV, CPI, ES date, SV(t) in work days, SPI(t), projected finish, app forecast finish, baseline finish, EAC, VAC, TCPI, % planned and % earned. Hover over a heading for its meaning.
-- **Download Excel**: the table, coloured the same way, plus an About sheet.
+- **Summary**: for example *3 work days behind (SPI(t) 0.80). Projected finish 06-Feb-2026 against baseline 30-Jan-2026. Forecast hours 13% over budget.* After a baseline change it adds *Re-baselined 1 time (latest 28-Jan-2026): BAC +120 h, finish +10 work days.* SPI, SPI(t) and CPI get the usual Green / Yellow / Red: **Green** 0.95 and over, **Yellow** 0.90 to 0.95, **Red** under 0.90.
+- **S curve**: PV (planned value, the solid blue curve), EV (earned value) and AC (actual) at each report date, BAC as a dashed step line, and lines for the **Report Date**, the baseline finish, the projected finish (Earned Schedule) and the app's own forecast finish. Hover over any label for what it means.
+- **Earlier baselines** (after a baseline change): each earlier plan's PV curve dashed and grey, drawn up to the day it was replaced, and an orange **⚑ Re-baselined** flag at each change. Hover over the flag for when, who, the note, and BAC and finish before and after. The **Show earlier baselines** tick hides the grey curves.
+- **Baseline history**: every baseline the Project has had (BL01 in effect, BL02 and up earlier) with when it was set, by whom, its note, its finish and its BAC.
+- **Table**: one row per report date with the Baseline set date, BAC and BAC change, PV, EV, AC, SV, SPI, CV, CPI, ES date, SV(t) in work days, SPI(t), projected finish, app forecast finish, baseline finish and finish change, EAC, VAC, TCPI, % planned and % earned. A row where the baseline changed is marked **⚑ re-baselined**. Hover over a heading for its meaning.
+- **Download Excel**: the table, coloured the same way, a Baselines sheet (the history and the changes) and an About sheet.
 - The date the report was run is shown at the top right.
 
 **The Report Date** is the status date the pubset had when the snapshot was captured (the Report Date you set in the app, `apStatusDate`). Every figure is measured as of that date, not today. There is no "today" point: publish and capture again to add one.
 
+##### How the figures are made
+
+| Figure | Where it comes from |
+|--------|---------------------|
+| **BAC** (budget at completion) | The Project's own baseline hours or cost: its active baseline (BL01) when the snapshot was captured |
+| **EV** (earned value) | BAC x the Project's % complete |
+| **AC** (actual) | The Project's actual hours or cost |
+| **PV** (planned value) | The PV curve at the report date |
+| **The PV curve (the "S")** | The baselines of the bars below the Project (the lowest ones, usually Tasks), each spread evenly over its own baseline work days and added up. The curve is then scaled so it runs from the Project's baseline start to its baseline finish and ends exactly at BAC. If no bar below the Project has a baseline, it is a straight line. |
+
+The Project's figures are the ones the app rolls up from its tasks and allocations, so the report matches what you see in Timebars. The bars below only give the curve its shape: a project that plans most of its work early has a curve that rises early.
+
+Good to know:
+
+- The Project's **% complete** is its actual hours over its forecast hours (the app's rollup). Adding hours to the forecast lowers % complete, and so EV.
+- **Actual hours and cost** are calculated by the scheduling engine from where the report date falls on each bar, not booked from timesheets. CPI therefore compares the forecast with the baseline.
+- **Work days** are Monday to Friday.
+- The Project needs a baseline (BL01). Without one the report says so. Bars below the Project that have no baseline (for example, added after it was taken) are listed under the table; they do not shape the curve.
+
 | Term | Meaning |
 |------|---------|
-| **BAC** | Budget at completion: the baseline of the bars below the Project |
-| **PV** | Planned value: baseline planned to be done by the report date (each bar's baseline spread evenly over its baseline work days) |
-| **EV** | Earned value: each bar's baseline x its % complete |
-| **AC** | Actual hours or cost of the same bars |
 | **SV, SPI** | Schedule variance EV - PV, schedule index EV / PV |
 | **CV, CPI** | Cost variance EV - AC, cost index EV / AC |
-| **ES, SV(t), SPI(t)** | Earned schedule: the date by which the plan expected the work earned so far; SV(t) = ES - time spent (work days, negative = behind); SPI(t) = ES / time spent |
+| **ES** | Earned schedule: the date by which the plan expected the work earned so far |
+| **SV(t), SPI(t)** | SV(t) = ES - time spent, in work days (negative = behind); SPI(t) = ES / time spent |
 | **Projected finish** | Baseline start + planned duration / SPI(t), in work days |
 | **EAC, VAC, TCPI** | Estimate at completion BAC / CPI; variance at completion BAC - EAC; to-complete index (BAC - EV) / (BAC - AC) |
 
-**Good to know**
+##### Baseline changes
 
-- The Project needs a baseline (BL01). Without one the report says so. Bars added after the baseline have no baseline, so they are not measured; they are listed under the table.
-- The bars below the Project with no child of their own are measured. Allocations are left out, so every snapshot is measured the same way. Work days are Monday to Friday.
-- Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets. CPI therefore compares the forecast with the baseline.
-- When the baseline changed between two snapshots, the later one is marked **re-baselined**. The S curve shows the latest baseline.
+A formal change (for example an approved change request) can move the Project's finish and its hours or cost. In the app you take a new baseline with **Set Baseline** and **Replace**: the new one becomes BL01 and the old one is kept as BL02 (then BL03, BL04...), with when it was set, by whom and your note. Write the reason in the note: it shows on the report.
+
+The report follows the Earned Value rule: **each report date is measured against the baseline in effect on that date**, and earlier report dates are never recalculated. So with three captures on the first baseline, a change, then more captures:
+
+- the first three rows keep the old BAC, PV and finish; the rows after the change use the new ones;
+- BAC steps up or down at the change; the grey dashed curve is the old plan, the solid curve the new one;
+- the **⚑ Re-baselined** flag sits on the day the new baseline was set. For snapshots captured before the baseline history was kept (layout 2), the change is placed at the first report date that has the new baseline, and its hover says "between" the two report dates;
+- a baseline set and replaced again between two captures still shows, as a flag and in the Baseline history, from the history the app keeps.
+
+##### How to read it
+
+- **Start with the summary**: days behind or ahead, the projected finish against the baseline finish, and the budget forecast.
+- **EV below PV** means less work done than planned by the Report Date. The horizontal gap, in days, is SV(t); the projected finish moves out by about the same share.
+- **AC above EV** means the work done is forecast to take or cost more than its baseline: CPI under 1.
+- **A step in BAC with a ⚑ flag** is an approved baseline change. Points before it are measured against the old plan, points after it against the new one. A jump in SPI or CPI at a flag comes from the new plan, not a sudden recovery: compare the projected finish and EAC with the earlier rows to see the real change.
+- **Projected finish vs app forecast finish**: the first comes from the pace achieved so far (Earned Schedule); the second from the schedule as planned in the app. A big gap means the plan assumes a faster pace than achieved so far.
 
 ---
 

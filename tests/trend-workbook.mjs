@@ -36,6 +36,8 @@ assert.equal(addSnapshot(wb, stored()), true)
 assert.equal(addSnapshot(wb, stored({ documentId: 'abcdefghij1234567890zzzz', report_date: '2026-09-28', label: 'Month end' })), true)
 assert.equal(addSnapshot(wb, stored({ documentId: 'old', field_version: 1 })), false, 'old layout left out')
 assert.match(wb.skipped[0], /field version 1/)
+assert.equal(addSnapshot(newTrendWorkbook(), stored({ documentId: 'v2', field_version: 2 })), true, 'version 2 is still read')
+assert.equal(addSnapshot(newTrendWorkbook(), stored({ documentId: 'v9', field_version: 9 })), false, 'a newer layout is not guessed at')
 const s = wb.sheets
 assert.deepEqual([s.bars.name, s.projects.name, s.metadata.name, s.snapshots.name], ['Bar history', 'Project history', 'Metadata', 'Snapshots'])
 assert.equal(s.bars.rows.length, built.bars.length * 2)
@@ -50,7 +52,7 @@ for (const sh of [s.bars, s.projects, s.metadata, s.snapshots]) {
   for (const c of sh.columns) assert.ok(COLUMN_SOURCES[c], `${sh.name}: ${c} has no source`)
 }
 for (const b of built.bars) for (const k of Object.keys(b)) assert.ok(s.bars.columns.includes(k), `bar column ${k} not in Bar history`)
-for (const p of built.projects) for (const k of Object.keys(p)) assert.ok(s.projects.columns.includes(k), `project column ${k} not in Project history`)
+for (const p of built.projects) for (const k of Object.keys(p).filter(k => k !== 'baselines')) assert.ok(s.projects.columns.includes(k), `project column ${k} not in Project history`)
 for (const [, c] of TREND_METADATA_FIELDS) assert.ok(s.metadata.columns.includes(c))
 assert.deepEqual(s.bars.columns.slice(0, 3), ['report_date', 'label', 'pubset_name'])
 assert.deepEqual(s.bars.columns.slice(-3), ['snapshot_key', 'bar_key', 'pubset_key'])

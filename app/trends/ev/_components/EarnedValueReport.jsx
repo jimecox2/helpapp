@@ -28,8 +28,10 @@ const when = (v) => {
   return `${fmtDate(isoOf(d.getTime() - d.getTimezoneOffset() * 60000))} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function fmt(v, kind, unit) {
+const SIGNED = new Set(['bacChange', 'finishChangeDays'])
+function fmt(v, kind, unit, key) {
   if (v === null || v === undefined || v === '') return ''
+  if (SIGNED.has(key)) { if (!v) return '0'; const t = fmt(Math.abs(v), kind, unit); return `${v > 0 ? '+' : '-'}${t}` }
   if (kind === 'date') return fmtDate(v)
   if (kind === 'index') return Number(v).toFixed(2)
   if (kind === 'pct') return `${Math.round(v)}%`
@@ -51,14 +53,29 @@ function Light({ name, value }) {
 }
 
 // A marker label on the chart, with a hover text (SVG <title>)
-const markerLabel = (text, help, fill) => function MarkerLabel({ viewBox }) {
+const markerLabel = (text, help, fill, dy = 12) => function MarkerLabel({ viewBox }) {
   if (!viewBox) return null
   return (
     <g style={{ cursor: 'help' }}>
       <title>{help}</title>
-      <text x={viewBox.x + 4} y={viewBox.y + 12} fill={fill} fontSize={11} fontWeight={600}>{text}</text>
+      <text x={viewBox.x + 4} y={dy < 0 ? viewBox.y + (viewBox.height || 0) + dy : viewBox.y + dy} fill={fill} fontSize={11} fontWeight={600}>{text}</text>
     </g>
   )
+}
+
+/** The hover text of a baseline change flag. */
+function changeText(c, unit) {
+  const u = unit === 'cost' ? '' : ' h'
+  const amt = (v) => (v === null || v === undefined ? '?' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }))
+  const lines = [
+    c.date ? `Baseline changed ${fmtDate(c.date)}` : `Baseline changed between ${fmtDate(c.between?.[0])} and ${fmtDate(c.between?.[1])}`,
+    c.by ? `Set by ${c.by}` : '',
+    c.note ? `Note: ${c.note}` : '',
+    c.notCaptured ? `Set between two captures (from the baseline history): BAC ${amt(c.bacAfter)}${u}, finish ${fmtDate(c.finishAfter)}`
+      : `BAC ${amt(c.bacBefore)}${u} -> ${amt(c.bacAfter)}${u}; finish ${fmtDate(c.finishBefore)} -> ${fmtDate(c.finishAfter)} (${c.finishChangeDays > 0 ? '+' : ''}${c.finishChangeDays} work days)`,
+    'Points before it are measured against the old baseline, points after it against the new one.',
+  ]
+  return lines.filter(Boolean).join('\n')
 }
 
 export default function EarnedValueReport({ all }) {
@@ -68,6 +85,7 @@ export default function EarnedValueReport({ all }) {
   const [pubset, setPubset] = useState('')
   const [project, setProject] = useState('')
   const [unit, setUnit] = useState('')
+  const [showEarlier, setShowEarlier] = useState(true)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState(false)
@@ -120,14 +138,21 @@ export default function EarnedValueReport({ all }) {
     const points = new Map()
     const at = (d) => { if (!points.has(d)) points.set(d, { t: ts(d) }); return points.get(d) }
     for (const p of rep.curve) at(p.date).pv = p.pv
+    rep.earlierCurves.forEach((c, i) => { for (const p of c.points) at(p.date)[`pv${i}`] = p.pv })
     for (const r of rep.rows) if (!r.noBaseline) { const p = at(r.reportDate); p.ev = r.ev; p.ac = r.ac }
+    // BAC as steps: the baseline in effect from each report date on, held to the end of the chart
+    for (const b of rep.bacSteps) at(b.date).bac = b.bac
+    const flags = rep.changes.map(c => ({ ...c, at: c.date || c.between?.[1] })).filter(c => c.at)
+    const marks = [latest?.reportDate, latest?.baselineFinish, latest?.projectedFinish, latest?.forecastFinish, ...flags.map(f => f.at)].filter(Boolean).map(ts)
+    const end = Math.max(...marks, ...[...points.values()].map(p => p.t))
+    const endIso = isoOf(end)
+    if (rep.bacSteps.length) at(endIso).bac = rep.bacSteps[rep.bacSteps.length - 1].bac
     const rows = [...points.values()].sort((a, b) => a.t - b.t)
-    const marks = [latest?.reportDate, latest?.baselineFinish, latest?.projectedFinish, latest?.forecastFinish].filter(Boolean).map(ts)
     const min = Math.min(rows[0].t, ...marks)
     const max = Math.max(rows[rows.length - 1].t, ...marks)
     // ticks: the report dates and every marker, so the finish dates past the curve get a date too
     const ticks = [...new Set([...rows.filter(p => p.ev !== undefined).map(p => p.t), rows[0].t, ...marks])].sort((a, b) => a - b)
-    return { rows, domain: [min, max], ticks }
+    return { rows, domain: [min, max], ticks, flags }
   }, [rep, latest])
 
   const download = async () => {
@@ -243,6 +268,12 @@ export default function EarnedValueReport({ all }) {
                 </dl>
               </div>
 
+              {rep.earlierCurves.length > 0 && (
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <input type="checkbox" checked={showEarlier} onChange={e => setShowEarlier(e.target.checked)} />
+                  Show earlier baselines ({rep.earlierCurves.length}) as dashed grey PV curves
+                </label>
+              )}
               <div className="h-[420px] rounded-lg border border-gray-200 bg-white p-4 shadow-sm" data-testid="ev-chart">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={chart.rows} margin={{ top: 20, right: 90, left: 10, bottom: 5 }}>
@@ -254,14 +285,46 @@ export default function EarnedValueReport({ all }) {
                     <Line name="PV (planned)" dataKey="pv" stroke="#2519cc" strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
                     <Line name="EV (earned)" dataKey="ev" stroke="#4fb258" strokeWidth={2} connectNulls isAnimationActive={false} />
                     <Line name={unit === 'cost' ? 'AC (actual cost)' : 'AC (actual hours)'} dataKey="ac" stroke="#ffa726" strokeWidth={2} connectNulls isAnimationActive={false} />
-                    <ReferenceLine y={latest.bac} stroke="#9ca3af" strokeDasharray="4 4" label={markerLabel('BAC', 'Budget at completion', '#6b7280')} />
-                    <ReferenceLine x={ts(latest.reportDate)} stroke="#111827" strokeWidth={2} label={markerLabel('Report Date', REPORT_DATE_HELP, '#111827')} />
+                    {showEarlier && rep.earlierCurves.map((c, i) => (
+                      <Line key={`e${i}`} name={i === 0 ? 'PV, earlier baseline' : `PV, earlier baseline ${i + 1}`} dataKey={`pv${i}`} stroke="#9ca3af"
+                        strokeDasharray="6 4" strokeWidth={1.5} dot={false} connectNulls isAnimationActive={false} legendType="plainline" />
+                    ))}
+                    <Line name="BAC" dataKey="bac" type="stepAfter" stroke="#6b7280" strokeDasharray="4 4" strokeWidth={1.5} dot={false} connectNulls isAnimationActive={false} legendType="plainline" />
+                    {chart.flags.map((f, i) => (
+                      <ReferenceLine key={`f${i}`} x={ts(f.at)} stroke="#d97706" strokeWidth={1.5}
+                        label={markerLabel('⚑ Re-baselined', changeText(f, unit), '#b45309', -8)} />
+                    ))}
+                    <ReferenceLine x={ts(latest.reportDate)} stroke="#111827" strokeWidth={2} label={markerLabel('Report Date', REPORT_DATE_HELP, '#111827', 26)} />
                     <ReferenceLine x={ts(latest.baselineFinish)} stroke="#2519cc" strokeDasharray="4 4" label={markerLabel('Baseline finish', 'The last baseline finish of the bars below the Project', '#2519cc')} />
                     {latest.projectedFinish && <ReferenceLine x={ts(latest.projectedFinish)} stroke="#ef4444" strokeDasharray="4 4" label={markerLabel('Projected (ES)', 'Earned Schedule forecast: baseline start + planned duration / SPI(t)', '#ef4444')} />}
                     {latest.forecastFinish && <ReferenceLine x={ts(latest.forecastFinish)} stroke="#5C4033" strokeDasharray="2 4" label={markerLabel('App forecast', "The Project bar's own forecast finish in the app", '#5C4033')} />}
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
+              {latest.straightLine && (
+                <p className="text-sm text-gray-600">The bars below this Project have no baseline, so the PV curve is a straight line from the Project&apos;s baseline start to its finish.</p>
+              )}
+              {rep.history.length > 0 && (
+                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+                  <table className="min-w-full text-sm">
+                    <caption className="px-3 pt-2 text-left font-semibold text-gray-900">Baseline history (from the latest snapshot)</caption>
+                    <thead className="bg-gray-50 text-left text-gray-700">
+                      <tr><th className="px-3 py-2">Baseline</th><th className="px-3 py-2">Set on</th><th className="px-3 py-2">Set by</th>
+                        <th className="px-3 py-2">Note</th><th className="px-3 py-2">Baseline finish</th><th className="px-3 py-2 text-right">BAC</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {rep.history.map(h => (
+                        <tr key={h.slot}>
+                          <td className="px-3 py-2 whitespace-nowrap">{h.slot === 1 ? 'In effect (BL01)' : `Earlier (BL${String(h.slot).padStart(2, '0')})`}</td>
+                          <td className="px-3 py-2 whitespace-nowrap">{fmtDate(h.taken_on)}</td><td className="px-3 py-2">{h.taken_by}</td>
+                          <td className="px-3 py-2">{h.note}</td><td className="px-3 py-2 whitespace-nowrap">{fmtDate(h.finish)}</td>
+                          <td className="px-3 py-2 text-right">{amount(h.bac)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </>
           )}
 
@@ -283,8 +346,8 @@ export default function EarnedValueReport({ all }) {
                       return (
                         <td key={key} className={`whitespace-nowrap px-3 py-2 ${kind === 'text' || kind === 'date' ? '' : 'text-right'} ${colour ? `${LIGHT[colour]} text-white font-semibold` : ''}`}
                           title={colour ? LIGHT_TEXT[colour] : undefined}>
-                          {key === 'label' && r.noBaseline ? `${r.label ? `${r.label} - ` : ''}no baseline` : fmt(r[key], kind, unit)}
-                          {key === 'reportDate' && r.rebaselined ? <span className="ml-1 text-xs text-amber-700" title="The baseline changed since the previous snapshot">re-baselined</span> : null}
+                          {key === 'label' && r.noBaseline ? `${r.label ? `${r.label} - ` : ''}no baseline` : fmt(r[key], kind, unit, key)}
+                          {key === 'reportDate' && r.rebaselined ? <span className="ml-1 cursor-help text-xs text-amber-700" title={`The baseline changed since the previous report date${r.baselineNote ? `: ${r.baselineNote}` : ''}. This row and the ones after it are measured against the new baseline.`}>⚑ re-baselined</span> : null}
                         </td>
                       )
                     })}
@@ -296,13 +359,14 @@ export default function EarnedValueReport({ all }) {
 
           {rep.unbaselined.length > 0 && (
             <p className="text-sm text-gray-600">
-              Not measured (no baseline, e.g. added after the baseline was taken): {rep.unbaselined.map(b => b.name).join(', ')}.
+              Bars below the Project with no baseline (e.g. added after the baseline was taken; they do not shape the PV curve): {rep.unbaselined.map(b => b.name).join(', ')}.
             </p>
           )}
           <p className="text-xs text-gray-500">
-            Work days are Monday to Friday. Allocations are left out; the bars below the Project with no child are measured.
-            Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets,
-            so CPI compares the forecast with the baseline. Colours: Green {INDEX_GREEN.toFixed(2)} and over, Yellow {INDEX_RED.toFixed(2)} to {INDEX_GREEN.toFixed(2)}, Red under {INDEX_RED.toFixed(2)}.
+            BAC, EV and AC come from the Project row as rolled up in the app (EV = BAC x the Project&apos;s % complete); the
+            bars below the Project only shape the PV curve, scaled to end at BAC. Each report date is measured against the
+            baseline in effect on that date. Work days are Monday to Friday. Actual hours and cost are calculated by the
+            scheduling engine from the report date, not booked from timesheets, so CPI compares the forecast with the baseline. Colours: Green {INDEX_GREEN.toFixed(2)} and over, Yellow {INDEX_RED.toFixed(2)} to {INDEX_GREEN.toFixed(2)}, Red under {INDEX_RED.toFixed(2)}.
             {data.older ? ` ${data.older} older snapshots are left out (limit 200).` : ''}
           </p>
         </>

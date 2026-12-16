@@ -17,7 +17,7 @@ const json = (request, data, status = 200) => new Response(JSON.stringify(data),
   headers: { ...corsHeaders(request), 'Content-Type': 'application/json' },
 })
 
-const PUBSET_FIELDS = ['name', 'owner', 'Customer_id', 'source_product', 'trend_capture', 'tb', 'tbmdjoined', 'tbadminpanel']
+const PUBSET_FIELDS = ['name', 'owner', 'Customer_id', 'source_product', 'trend_capture', 'tb', 'tbmdjoined', 'tbadminpanel', 'tbbaseline']
 const strapiBase = () => (process.env.STRAPI_URL || API_URL || '').replace(/\/+$/, '')
 
 export async function OPTIONS(request) {
@@ -83,7 +83,7 @@ export async function POST(request) {
   }
 
   const snapshot = buildSnapshot({
-    tb: attrs.tb, tbmdjoined: attrs.tbmdjoined, reportDate, includeL5, label,
+    tb: attrs.tb, tbmdjoined: attrs.tbmdjoined, tbbaseline: attrs.tbbaseline, reportDate, includeL5, label,
     pubset: { id: pubsetId, name: attrs.name, source_product: attrs.source_product, owner: attrs.owner, Customer_id: attrs.Customer_id },
     capturedBy: user.email,
   })

@@ -136,7 +136,9 @@ Request:
 ```
 
 `statusDate` is only compared: the report date is the one in the published `tbadminpanel`. `label` is optional
-(100 characters). Answer:
+(100 characters). Cloud reads the published `tb`, `tbmdjoined`, `tbadminpanel` and `tbbaseline` (field version 3: each
+Project's baseline history, BL01 to BLnn: set on, by, note, dates, totals). The request and answer are unchanged.
+Answer:
 
 ```json
 { "status": "captured", "snapshotId": "k3j…", "reportDate": "2026-09-21", "barCount": 23, "bytes": 60123, "keptLabelled": 0 }

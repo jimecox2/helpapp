@@ -756,8 +756,10 @@ touches:
   trend Strapi 5 (`TREND_STRAPI_URL`, `TREND_STRAPI_TOKEN` server only), container `tbtrend-strapi` on tbnet (its admin
   may have a public name, tbown `TREND_ADMIN_HOST`; Cloud never uses it).
 - `/api/ai/trend-capture` (app: `/ai/trend-capture`, tbrunp `scripts/tbTrendCapture.js`): reads the published pubset
-  (`tb`, `tbmdjoined`, `tbadminpanel`) with the user's login, `lib/trend/transform.js` builds the rows (field version 2,
-  Jim 16 Dec 2026: `bars`, `projects`, wide `metadata`; columns named after the source field, `trendColumnName()`), `lib/trend/store.js` writes one `trend-snapshots` entry per pubset per report date (an unlabelled one is
+  (`tb`, `tbmdjoined`, `tbadminpanel`, `tbbaseline`) with the user's login, `lib/trend/transform.js` builds the rows (field
+  version 3, Jim 16 Dec 2026: `bars`, `projects`, wide `metadata`; columns named after the source field, `trendColumnName()`;
+  v3 adds each Project row's `baseline_taken_on / _by / _note` and a `baselines` list, BL01 first; readers take v2 too,
+  `TREND_MIN_FIELD_VERSION`), `lib/trend/store.js` writes one `trend-snapshots` entry per pubset per report date (an unlabelled one is
   replaced, a labelled one kept). Contract: `lib/ai/contract.md`.
 - `lib/trend/fields.js` is the same file as tbrunp `scripts/config/trendFields.js`: change both, raise `TREND_FIELD_VERSION`.
 - Risks, issues and CRs are left out of trend bars; Re-Publish and Bulk Update never capture (Jim, 15 Dec 2026).
@@ -768,9 +770,11 @@ touches:
   the browser are kept only if they are in the tenant's list. Request checks `lib/trend/request.js`. Limits 200 snapshots,
   200 000 bar rows. User help: Cloud Publishing Guide section 14; admin: Administrators Guide 17.11.
 - **Earned Value** `/trends/ev` (Jim, 16 Dec 2026; plan and his answers: tbcdn `Project Trends Earned Value Report Plan.md`):
-  `/api/trend/ev?pubset=&project=` (JSON; `&format=xlsx&unit=` for the Excel), rules in `lib/trend/earnedValue.js` (pure:
-  PV spread by work day over the leaf bars' baselines, EV = baseline x %, ES / SV(t) / SPI(t) / projected finish by Earned
-  Schedule, EAC, VAC, TCPI; L5 left out). The licence picks the product (`getActiveProductCodes`, `evProduct`): Timebars
+  `/api/trend/ev?pubset=&project=` (JSON; `&format=xlsx&unit=` for the Excel), rules in `lib/trend/earnedValue.js` (pure).
+  The mix (plan revision 2): BAC, EV (= BAC x %) and AC from the Project row; the leaf bars' baselines (no L5) only shape
+  the PV curve, scaled to the Project's baseline dates and BAC. Each report date is measured against the baseline its
+  snapshot froze; changes come from snapshot to snapshot and from the v3 baseline history (flags, earlier curves dashed,
+  BAC steps). ES / SV(t) / SPI(t) / projected finish by Earned Schedule, EAC, VAC, TCPI. The licence picks the product (`getActiveProductCodes`, `evProduct`): Timebars
   hours + cost, Costbars cost + hours, Agilebars hours only. SPI / SPI(t) / CPI: Green >= 0.95, Yellow >= 0.90, Red below.
   No live point: the chart's Report Date line is the snapshot's `report_date` (apStatusDate); the run date is shown.
   Tests: `tests/trend-ev.mjs` (in `test:trend`), `tests/trend-ev-app.mjs` (in `test:trend:app`). Help: Cloud Publishing Guide 14.

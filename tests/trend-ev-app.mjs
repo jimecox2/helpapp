@@ -18,9 +18,11 @@ const USERS = {
 
 // Project P: two Tasks of 10 work days and 100 h / 10 000 each (tests/trend-ev.mjs has the hand calculation)
 const bar = (o) => ({ tb_type: 'Task', level_no: 4, percent_complete: 0, actual_hours: 0, actual_cost: 0, ...o })
-const bars = (pct1, ah1, pct2, ah2) => [
+// The Project row carries the rolled-up figures (EV = BAC x its %, AC its actuals); the Tasks shape the PV curve.
+const bars = (pct1, ah1, pct2, ah2, bl = {}) => [
   bar({ tb_id: 'P', bar_name: 'Project P', tb_type: 'Project', level_no: 2, hierarchy_id: '01.01.00.00.00', forecast_finish: '2026-02-20',
-    baseline_start: '2026-01-05', baseline_finish: '2026-01-30', baseline_hours: 200, baseline_cost: 20000 }),
+    baseline_start: '2026-01-05', baseline_finish: '2026-01-30', baseline_hours: 200, baseline_cost: 20000,
+    percent_complete: (pct1 + pct2) / 2, actual_hours: ah1 + ah2, actual_cost: (ah1 + ah2) * 100, ...bl }),
   bar({ tb_id: 'T1', bar_name: 'Design', hierarchy_id: '01.01.01.00.00', baseline_start: '2026-01-05', baseline_finish: '2026-01-16',
     baseline_hours: 100, baseline_cost: 10000, percent_complete: pct1, actual_hours: ah1, actual_cost: ah1 * 100 }),
   bar({ tb_id: 'T2', bar_name: 'Build', hierarchy_id: '01.01.02.00.00', baseline_start: '2026-01-19', baseline_finish: '2026-01-30',
@@ -28,6 +30,12 @@ const bars = (pct1, ah1, pct2, ah2) => [
   bar({ tb_id: 'Q', bar_name: 'Project Q', tb_type: 'Project', level_no: 2, hierarchy_id: '01.02.00.00.00' }),
 ]
 const projects = [{ tb_id: 'P', project_name: 'Project P', project_number: 'PRJ-1' }, { tb_id: 'Q', project_name: 'Project Q', project_number: '' }]
+// field version 3: the Project's baseline history after a formal change on 28-Jan (BAC 320 h, finish 13-Feb)
+const history = [
+  { slot: 1, taken_on: '2026-01-28', taken_by: 'pm@example.com', note: 'CR-14 approved', start: '2026-01-05', finish: '2026-02-13', hours: 320, cost: 32000 },
+  { slot: 2, taken_on: '2026-01-02', taken_by: 'pm@example.com', note: 'Original plan', start: '2026-01-05', finish: '2026-01-30', hours: 200, cost: 20000 },
+]
+const projectsV3 = [{ ...projects[0], baseline_taken_on: '2026-01-28', baseline_taken_by: 'pm@example.com', baseline_note: 'CR-14 approved', baselines: history }, projects[1]]
 let n = 0
 const snap = (pubset, report_date, b, extra = {}) => ({
   documentId: `ev${String(++n).padStart(10, '0')}`, pubset_id: pubset.id, pubset_name: pubset.name, source_product: pubset.product,
@@ -40,6 +48,8 @@ const STORE = [
   snap(A7, '2026-01-16', bars(50, 60, 0, 0), { label: 'Week 2' }),
   snap(A7, '2026-01-23', bars(100, 110, 20, 25)),
   snap(A7, '2026-01-09', bars(10, 10, 0, 0), { field_version: 1 }),
+  snap(A7, '2026-01-30', bars(100, 110, 0, 60, { baseline_finish: '2026-02-13', baseline_hours: 320, baseline_cost: 32000 }).map(b =>
+    (b.tb_id === 'T2' ? { ...b, baseline_finish: '2026-02-13', baseline_hours: 220 } : b)), { field_version: 3, projects: projectsV3 }),
   snap(B9, '2026-01-16', bars(100, 90, 10, 8)),
 ]
 
@@ -121,14 +131,20 @@ try {
   assert.equal(r.status, 200)
   assert.equal(r.body.product, 'Timebars')
   assert.deepEqual(r.body.units, ['hours', 'cost'])
-  assert.equal(r.body.snapshots, 2)
+  assert.equal(r.body.snapshots, 3, 'versions 2 and 3 are read, version 1 is not')
   assert.deepEqual(r.body.projects.map(p => p.id), ['P', 'Q'])
   assert.equal(r.body.project.id, 'P')
   const h = r.body.series.hours
-  assert.deepEqual(h.rows.map(x => x.reportDate), ['2026-01-16', '2026-01-23'])
+  assert.deepEqual(h.rows.map(x => x.reportDate), ['2026-01-16', '2026-01-23', '2026-01-30'])
   assert.equal(h.rows[0].ev, 50); assert.equal(h.rows[0].spit, 0.5); assert.equal(h.rows[0].projectedFinish, '2026-02-27')
-  assert.equal(h.latest.reportDate, '2026-01-23'); assert.equal(h.latest.svt, -3)
-  assert.equal(r.body.series.cost.latest.bac, 20000)
+  assert.equal(h.rows[1].svt, -3)
+  // the formal change: the last row is measured against the new baseline
+  assert.equal(h.latest.reportDate, '2026-01-30'); assert.equal(h.latest.bac, 320); assert.equal(h.latest.ev, 160)
+  assert.equal(h.latest.rebaselined, true); assert.equal(h.latest.bacChange, 120)
+  assert.equal(h.changes.length, 1); assert.equal(h.changes[0].date, '2026-01-28'); assert.equal(h.changes[0].note, 'CR-14 approved')
+  assert.equal(h.earlierCurves.length, 1); assert.deepEqual(h.history.map(x => x.slot), [1, 2])
+  assert.match(h.summary, /Re-baselined 1 time \(latest 28-Jan-2026\): BAC \+120 h, finish \+10 work days/)
+  assert.equal(r.body.series.cost.latest.bac, 32000)
   assert.ok(r.body.runAt)
 
   // Project Q has no baseline
@@ -157,12 +173,16 @@ try {
   assert.match(res.headers.get('content-disposition'), /Timebars_EV_Alpha_programme_Project_P_/)
   const book = new ExcelJS.Workbook()
   await book.xlsx.load(Buffer.from(await res.arrayBuffer()))
-  assert.deepEqual(book.worksheets.map(w => w.name), ['Earned Value', 'About'])
+  assert.deepEqual(book.worksheets.map(w => w.name), ['Earned Value', 'Baselines', 'About'])
   const sh = book.getWorksheet('Earned Value')
-  assert.equal(sh.rowCount, 3)
+  assert.equal(sh.rowCount, 4)
+  const bsh = []
+  book.getWorksheet('Baselines').eachRow(row => bsh.push(row.values.slice(1).join(' | ')))
+  assert.ok(bsh.some(t => /Baseline in effect \(BL01\).*CR-14 approved/.test(t)), bsh.join('\n'))
   assert.equal(sh.getRow(1).getCell(1).value, 'Report Date')
   assert.ok(sh.getRow(2).getCell(1).value instanceof Date)
-  assert.equal(sh.getRow(2).getCell(4).value, 10000, 'PV in cost')
+  const pvCol = sh.getRow(1).values.indexOf('PV')
+  assert.equal(sh.getRow(2).getCell(pvCol).value, 10000, 'PV in cost')
   const spiCol = sh.getRow(1).values.indexOf('SPI')
   assert.equal(sh.getRow(2).getCell(spiCol).fill.fgColor.argb, 'FFEF4444', 'SPI 0.50 is Red')
   const about = []

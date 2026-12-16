@@ -48,7 +48,7 @@ assert.ok(!isRiskIssueOrCr({ tbType: 'Task', tbSubType: 'Task' }))
 assert.equal(reportDateOf(tbadminpanel), '2026-09-21')
 assert.equal(reportDateOf([]), null)
 assert.equal(TREND_MD_FIELDS.length, 133)
-assert.equal(TREND_FIELD_VERSION, 2)
+assert.equal(TREND_FIELD_VERSION, 3)
 assert.equal(trendColumnName('tbMDSeniorLevelCommitment'), 'senior_level_commitment')
 assert.equal(trendColumnName('tbPASComplexityScore'), 'pas_complexity_score')
 assert.equal(trendColumnName('tbMDROMEstimate'), 'rom_estimate')
@@ -185,6 +185,25 @@ assert.equal(p1.product, plainText(jp.tbMDProduct))
 for (const [, c] of TREND_PROJECT_NUMBER_MD) assert.ok(c in p1 && (p1[c] === null || typeof p1[c] === 'number'), c)
 assert.ok(!('risk_score' in p1) && !('score' in p1))
 assert.ok(!('executive_sponsor' in task), 'project-only columns are not on bars')
+
+// baseline history (field version 3): no tbbaseline -> empty header and list
+assert.deepEqual(p1.baselines, [])
+assert.equal(p1.baseline_taken_on, null); assert.equal(p1.baseline_note, '')
+const blRows = [
+  { tbID: 'BL02:A012', tbStart: '05-Jan-2026', tbFinish: '30-Jan-2026', tbWork: 200, tbCost: '20,000', blTakenOn: '02-Jan-2026', blTakenBy: 'pm@example.com', blNote: 'Original plan' },
+  { tbID: 'BL01:A012', tbStart: '05-Jan-2026', tbFinish: '13-Feb-2026', tbWork: 320, tbCost: 32000, blTakenOn: '2026-01-21T15:02:00.000Z', blTakenBy: 'pm@example.com', blNote: '<p>CR-14 approved &amp; scope added</p>' },
+  { tbID: 'BL01:3773', tbStart: '05-Jan-2026', tbFinish: '16-Jan-2026', tbWork: 100 },   // a task: not kept
+  { tbID: 'BL00:A012', tbStart: 'x' },                                                       // the structure row: never
+  { tbID: 'A012' },                                                                         // not a baseline id
+]
+const p3 = buildSnapshot({ ...args, tbbaseline: blRows }).projects.find(p => p.tb_id === 'A012')
+assert.deepEqual(p3.baselines.map(x => x.slot), [1, 2])
+assert.deepEqual(p3.baselines[0], { slot: 1, taken_on: '2026-01-21', taken_by: 'pm@example.com', note: 'CR-14 approved & scope added',
+  start: '2026-01-05', finish: '2026-02-13', hours: 320, cost: 32000 })
+assert.equal(p3.baselines[1].cost, 20000)
+assert.equal(p3.baseline_taken_on, '2026-01-21'); assert.equal(p3.baseline_taken_by, 'pm@example.com')
+assert.equal(p3.baseline_note, 'CR-14 approved & scope added')
+assert.deepEqual(buildSnapshot({ ...args, tbbaseline: blRows }).projects.find(p => p.tb_id === 'B007').baselines, [])
 
 // a duplicate tbmdjoined row (a second baseline slot) does not add a bar
 assert.equal(buildSnapshot({ ...args, tbmdjoined: [...tbmdjoined, ...tbmdjoined] }).bars.length, snap.bars.length)
