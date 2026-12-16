@@ -2,9 +2,11 @@
 // Run:  npm run test:trend
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buildSnapshot, reportDateOf, healthScore, toNumber, isRiskIssueOrCr } from '@/lib/trend/transform'
+import { buildSnapshot, reportDateOf, healthScore, toNumber, isRiskIssueOrCr, plainText } from '@/lib/trend/transform'
 import { toIsoDate, workDaysBetween, dimDateRow } from '@/lib/trend/dates'
-import { TREND_MD_FIELDS, TREND_CHARTED_MD, TREND_FIELD_VERSION } from '@/lib/trend/fields'
+import {
+  TREND_MD_FIELDS, TREND_FIELD_VERSION, TREND_METADATA_FIELDS, TREND_PROJECT_NUMBER_MD, trendColumnName,
+} from '@/lib/trend/fields'
 
 const load = (n) => JSON.parse(readFileSync(new URL(`./fixtures/trend/${n}.json`, import.meta.url), 'utf8'))
 const tb = load('tb')
@@ -46,6 +48,26 @@ assert.ok(!isRiskIssueOrCr({ tbType: 'Task', tbSubType: 'Task' }))
 assert.equal(reportDateOf(tbadminpanel), '2026-09-21')
 assert.equal(reportDateOf([]), null)
 assert.equal(TREND_MD_FIELDS.length, 133)
+assert.equal(TREND_FIELD_VERSION, 2)
+assert.equal(trendColumnName('tbMDSeniorLevelCommitment'), 'senior_level_commitment')
+assert.equal(trendColumnName('tbPASComplexityScore'), 'pas_complexity_score')
+assert.equal(trendColumnName('tbMDROMEstimate'), 'rom_estimate')
+assert.equal(trendColumnName('tbMDExtSystemID1'), 'ext_system_id1')
+assert.equal(trendColumnName('tbMDtbLastModified'), 'tb_last_modified')
+assert.equal(trendColumnName('tbMDLastModified'), 'last_modified')
+assert.equal(TREND_METADATA_FIELDS.length, 78)
+assert.ok(!TREND_METADATA_FIELDS.some(([f]) => f.includes('PAS')), 'no tbPAS fields in the metadata')
+for (const f of ['tbMDStatus', 'tbMDHealth', 'tbMDHealthOverall', 'tbMDPM', 'tbMDEscalationLevel', 'tbMDProjectNumber',
+  'tbMDExSponsor', 'tbMDRiskVsSizeAndComplexity', 'tbMDSeniorLevelCommitment', 'tbMDProduct', 'tbMDScore', 'tbMDCostbarsScore']) {
+  assert.ok(!TREND_METADATA_FIELDS.some(([m]) => m === f), `${f} is not in the metadata`)
+}
+assert.equal(TREND_PROJECT_NUMBER_MD.length, 18)
+assert.ok(!TREND_PROJECT_NUMBER_MD.some(([f]) => f === 'tbMDScore'), 'risk score left out')
+const cols = TREND_METADATA_FIELDS.map(([, c]) => c)
+assert.equal(new Set(cols).size, cols.length)
+assert.equal(plainText('<p>One &amp; two</p><p>three</p>'), 'One & two\nthree')
+assert.equal(plainText({ ops: [] }), '')
+assert.equal(plainText(' plain '), 'plain')
 
 // --- the demo pubset -------------------------------------------------------------------------------
 const reportDate = reportDateOf(tbadminpanel)
@@ -60,8 +82,8 @@ assert.equal(allocations, 4)
 assert.equal(risky, 4)
 assert.equal(snap.bars.length, 31 - 4 - 4, 'no allocations, no risks / issues / CRs')
 assert.equal(withL5.bars.length, 31 - 4, 'allocations kept when asked')
-assert.ok(!snap.bars.some(b => b.level === 'Allocation'))
-assert.equal(withL5.bars.filter(b => b.level === 'Allocation').length, 4)
+assert.ok(!snap.bars.some(b => b.tb_type === 'Allocation'))
+assert.equal(withL5.bars.filter(b => b.tb_type === 'Allocation').length, 4)
 
 assert.deepEqual(snap.meta, {
   pubset_id: 7, pubset_name: 'Demo portfolio', source_product: 'Costbars', owner: 'pm@example.com',
@@ -74,12 +96,15 @@ assert.equal(withL5.meta.includes_allocations, true)
 // identity and hierarchy, from tb
 const task = snap.bars.find(b => b.tb_id === '3773')
 assert.equal(task.bar_name, 'AWS Architecture Proposal')
-assert.equal(task.level, 'Task')
+assert.equal(task.tb_type, 'Task')
 assert.equal(task.level_no, 4)
-assert.equal(task.wbs, '01.01.01.01.00')
-assert.equal(task.project_id, 'A012')
+assert.equal(task.hierarchy_id, '01.01.01.01.00')
+assert.equal(task.parent_bar, 'A029')
+assert.equal(task.owner, 'John Test')
+assert.equal(task.project_number, String(tbmdjoined.find(r => String(r.tbID) === 'A012')?.tbMDProjectNumber ?? '').trim())
 assert.equal(task.project_name, 'Technology Upgrades')
-assert.equal(task.portfolio_id, 'A004')
+assert.equal(task.portfolio_name, tb.find(r => r.tbID === 'A004').tbName)
+for (const gone of ['wbs', 'level', 'project_id', 'portfolio_id', 'risk_score', 'health_overall']) assert.ok(!(gone in task), `${gone} is gone`)
 assert.equal(task.report_date, '2026-09-21')
 assert.equal(task.forecast_start, '2026-09-28')
 assert.equal(task.forecast_finish, '2026-10-10')
@@ -89,11 +114,11 @@ assert.equal(task.work_hours, 20)
 assert.equal(task.cost, 1)
 assert.equal(task.is_milestone, false)
 const project = snap.bars.find(b => b.tb_id === 'A012')
-assert.equal(project.project_id, 'A012', 'a Project is its own project')
+assert.equal(project.project_name, 'Technology Upgrades', 'a Project is its own project')
 assert.equal(project.level_no, 2)
 const ms = snap.bars.find(b => b.tb_id === '3962')
 assert.equal(ms.is_milestone, true)
-assert.equal(ms.project_id, 'A012')
+assert.equal(ms.project_name, 'Technology Upgrades')
 assert.equal(snap.bars.find(b => b.tb_id === '3954'), undefined, 'issue left out')
 const issueTask = withL5.bars.find(b => b.tb_id === '11100')
 assert.equal(issueTask.cost, 13865.6, '"13,865.60" is read as a number')
@@ -109,26 +134,25 @@ for (const b of withL5.bars) {
   }
 }
 
-// charted metadata and health scores, from tbmdjoined
+// bar metadata and health scores, from tbmdjoined
 const j = new Map(tbmdjoined.map(r => [String(r.tbID), r]))
 for (const b of snap.bars) {
   const r = j.get(b.tb_id) || {}
-  assert.equal(b.status, String(r.tbMDStatus ?? '').trim())
+  assert.equal(b.status, plainText(r.tbMDStatus))
+  assert.equal(b.project_manager, plainText(r.tbMDPM))
+  assert.equal(b.health_schedule_status, plainText(r.tbMDHealth))
   assert.equal(b.health_overall_score, healthScore(r.tbMDHealthOverall))
 }
 assert.ok(snap.bars.some(b => b.health_overall_score !== null), 'demo data has scored health')
 
-// metadata rows: only non-charted fields, only non-empty values, labels from tbSchema
-const charted = new Set(TREND_CHARTED_MD.map(([f]) => f))
-assert.ok(snap.metadata.length > 0)
+// metadata: wide, one row per bar, always every column
+assert.equal(snap.metadata.length, snap.bars.length)
 for (const m of snap.metadata) {
-  assert.ok(!charted.has(m.field_name))
-  assert.ok(TREND_MD_FIELDS.includes(m.field_name))
-  assert.notEqual(m.value_text, '')
+  assert.deepEqual(Object.keys(m), ['tb_id', ...cols])
+  assert.ok(snap.bars.some(b => b.tb_id === m.tb_id))
+  for (const c of cols) assert.equal(typeof m[c], 'string')
 }
-const pm = snap.metadata.find(m => m.field_name === 'tbMDPM')
-if (pm) assert.equal(pm.field_label, 'PM')
-assert.ok(snap.metadata.every(m => snap.bars.some(b => b.tb_id === m.tb_id)))
+assert.ok(snap.metadata.some(m => cols.some(c => m[c] !== '')), 'demo data has some metadata')
 
 // no baseline in the demo: baseline columns stay null, variances null
 assert.equal(task.baseline_finish, null)
@@ -147,13 +171,20 @@ assert.equal(bl.hours_variance, 4)
 assert.equal(bl.cost_variance, 0.5)
 
 // projects: one row per Project, its own rolled-up measures, counts from its bars
-assert.deepEqual(snap.projects.map(p => p.project_id).sort(), ['A012', 'B007', 'B013'])
-const p1 = snap.projects.find(p => p.project_id === 'A012')
+assert.deepEqual(snap.projects.map(p => p.tb_id).sort(), ['A012', 'B007', 'B013'])
+const p1 = snap.projects.find(p => p.tb_id === 'A012')
 assert.equal(p1.work_hours, project.work_hours)
 assert.equal(p1.cost, project.cost)
-assert.equal(p1.bar_count, snap.bars.filter(b => b.project_id === 'A012').length)
+assert.equal(p1.bar_count, snap.bars.filter(b => b.project_name === 'Technology Upgrades').length)
 assert.equal(p1.milestone_count, 2)
-assert.equal(p1.portfolio_id, 'A004')
+const jp = j.get('A012')
+assert.equal(p1.executive_sponsor, plainText(jp.tbMDExSponsor))
+assert.equal(p1.senior_level_commitment, plainText(jp.tbMDSeniorLevelCommitment))
+assert.equal(p1.risk_vs_size_and_complexity, plainText(jp.tbMDRiskVsSizeAndComplexity))
+assert.equal(p1.product, plainText(jp.tbMDProduct))
+for (const [, c] of TREND_PROJECT_NUMBER_MD) assert.ok(c in p1 && (p1[c] === null || typeof p1[c] === 'number'), c)
+assert.ok(!('risk_score' in p1) && !('score' in p1))
+assert.ok(!('executive_sponsor' in task), 'project-only columns are not on bars')
 
 // a duplicate tbmdjoined row (a second baseline slot) does not add a bar
 assert.equal(buildSnapshot({ ...args, tbmdjoined: [...tbmdjoined, ...tbmdjoined] }).bars.length, snap.bars.length)
@@ -166,5 +197,5 @@ assert.equal(empty.projects.length, 0)
 // size per bar (the design estimated about 0.6 KB of bar JSON and 1.5 KB of metadata)
 const kb = (x) => Buffer.byteLength(JSON.stringify(x)) / 1024
 console.log(`trend snapshot of the demo: ${snap.bars.length} bars, ${(kb(snap.bars) / snap.bars.length).toFixed(2)} KB/bar, `
-  + `${snap.metadata.length} metadata rows, ${(kb(snap.metadata) / snap.bars.length).toFixed(2)} KB/bar, total ${kb(snap).toFixed(1)} KB`)
+  + `${(kb(snap.metadata) / snap.bars.length).toFixed(2)} KB/bar, total ${kb(snap).toFixed(1)} KB`)
 console.log('trend transform: all tests passed')

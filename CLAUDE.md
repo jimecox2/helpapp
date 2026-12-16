@@ -753,10 +753,11 @@ touches:
 
 - Design and plan: tbcdn `markdown/Design Docs/Project Trends tbtrend Design and Plan.md` and `... Implementation Plan.md`.
 - Switch: `TREND_ENABLED=true` (`.env.local`, written by tbown from `TRENDS=yes`); no order or licence check. Store: the
-  trend Strapi 5 (`TREND_STRAPI_URL`, `TREND_STRAPI_TOKEN` server only), container `tbtrend-strapi` on tbnet, no public name.
+  trend Strapi 5 (`TREND_STRAPI_URL`, `TREND_STRAPI_TOKEN` server only), container `tbtrend-strapi` on tbnet (its admin
+  may have a public name, tbown `TREND_ADMIN_HOST`; Cloud never uses it).
 - `/api/ai/trend-capture` (app: `/ai/trend-capture`, tbrunp `scripts/tbTrendCapture.js`): reads the published pubset
-  (`tb`, `tbmdjoined`, `tbadminpanel`, `tbschema`) with the user's login, `lib/trend/transform.js` builds the star-schema
-  rows, `lib/trend/store.js` writes one `trend-snapshots` entry per pubset per report date (an unlabelled one is
+  (`tb`, `tbmdjoined`, `tbadminpanel`) with the user's login, `lib/trend/transform.js` builds the rows (field version 2,
+  Jim 16 Dec 2026: `bars`, `projects`, wide `metadata`; columns named after the source field, `trendColumnName()`), `lib/trend/store.js` writes one `trend-snapshots` entry per pubset per report date (an unlabelled one is
   replaced, a labelled one kept). Contract: `lib/ai/contract.md`.
 - `lib/trend/fields.js` is the same file as tbrunp `scripts/config/trendFields.js`: change both, raise `TREND_FIELD_VERSION`.
 - Risks, issues and CRs are left out of trend bars; Re-Publish and Bulk Update never capture (Jim, 15 Dec 2026).
