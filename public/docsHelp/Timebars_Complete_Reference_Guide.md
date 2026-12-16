@@ -937,7 +937,7 @@ The Reports menu launches editable HTML reports that you can:
 
 #### **Project Trends (Timebars Cloud)**
 
-If your administrator has turned trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot of the project, taken against the report date. Download the snapshots from **Timebars Cloud → Trends** as one Excel workbook (bar, project and metadata history across report dates) to chart how dates, hours, cost and health changed over time. Re-Publish and Bulk Update never capture. Details: **[Cloud Publishing Guide – Project Trends](https://help.timebars.com/common-07-cloud-publishing-guide#14-project-trends)**.
+If your administrator has turned trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot of the project, taken against the report date. Download the snapshots from **Timebars Cloud → Trends** as one Excel workbook (bar, project and metadata history across report dates) to chart how dates, hours, cost and health changed over time. Re-Publish and Bulk Update never capture. Details: **[Cloud Publishing Guide – Project Trends](https://help.timebars.com/common-07-cloud-publishing-guide#14-project-trends)**. The **Earned Value** report (Trends → Earned Value) charts one Project's S curve, schedule and cost variance and projected finish across those report dates, in Hours (Cost switch). Earned Value: **[Cloud Publishing Guide – Earned Value Report](https://help.timebars.com/common-07-cloud-publishing-guide#earned-value-report)**.
 
 For detailed local reporting, see **[Forms, Reports and Graphs Guide](https://help.timebars.com/common-05-forms-reports-and-graphs-guide)**.
 
@@ -8976,7 +8976,7 @@ A message confirms how many bars were captured. Rules:
 
 #### Downloading Trends to Excel
 
-1. Sign in to **Timebars Cloud** and choose **Trends** in the top menu
+1. Sign in to **Timebars Cloud** and choose **Trends → Snapshots & Excel** in the top menu
 2. Pick a pubset (or all of them) and, if you like, a date range
 3. Tick the snapshots you want (all are ticked to start)
 4. Click **Download Excel**
@@ -9003,6 +9003,44 @@ Nobody ever sees another company's snapshots.
 Each row carries `report_date` and key columns (`snapshot_key`, `bar_key`, `pubset_key`) so you can build pivot tables, charts or Power BI / Excel data models across report dates. A bar keeps the same `tb_id` in every snapshot.
 
 > **Tip:** to see a project's trend, filter **Project history** on one project and chart a column such as percent complete or forecast cost against `report_date`.
+
+#### Earned Value Report
+
+**Timebars Cloud → Trends → Earned Value** shows how one Project is doing against its baseline across its snapshots, by the Earned Value rules (ANSI/PMI 19-006, EIA-748, ISO 21508), with the finish forecast by Earned Schedule.
+
+1. Pick a pubset, then a Project in it
+2. Switch between **Hours** and **Cost** if your product offers both
+
+Your licence decides the product: **Timebars** opens in Hours with a Cost switch, **Costbars** in Cost with an Hours switch, **Agilebars** shows Hours only. With more than one licence, the pubset's own product is used when you hold it. The same who-sees-what rule as the Excel download applies, and nothing ever mixes organisations.
+
+**What you see**
+
+- **Summary**: for example *3 work days behind (SPI(t) 0.80). Projected finish 06-Feb-2026 against baseline 30-Jan-2026. Forecast hours 13% over budget.* SPI, SPI(t) and CPI get the usual Green / Yellow / Red: **Green** 0.95 and over, **Yellow** 0.90 to 0.95, **Red** under 0.90.
+- **S curve**: PV (planned value) across the baseline, EV (earned value) and AC (actual) at each report date, and lines for BAC, the **Report Date**, the baseline finish, the projected finish (Earned Schedule) and the app's own forecast finish.
+- **Table**: one row per report date with BAC, PV, EV, AC, SV, SPI, CV, CPI, ES date, SV(t) in work days, SPI(t), projected finish, app forecast finish, baseline finish, EAC, VAC, TCPI, % planned and % earned. Hover over a heading for its meaning.
+- **Download Excel**: the table, coloured the same way, plus an About sheet.
+- The date the report was run is shown at the top right.
+
+**The Report Date** is the status date the pubset had when the snapshot was captured (the Report Date you set in the app, `apStatusDate`). Every figure is measured as of that date, not today. There is no "today" point: publish and capture again to add one.
+
+| Term | Meaning |
+|------|---------|
+| **BAC** | Budget at completion: the baseline of the bars below the Project |
+| **PV** | Planned value: baseline planned to be done by the report date (each bar's baseline spread evenly over its baseline work days) |
+| **EV** | Earned value: each bar's baseline x its % complete |
+| **AC** | Actual hours or cost of the same bars |
+| **SV, SPI** | Schedule variance EV - PV, schedule index EV / PV |
+| **CV, CPI** | Cost variance EV - AC, cost index EV / AC |
+| **ES, SV(t), SPI(t)** | Earned schedule: the date by which the plan expected the work earned so far; SV(t) = ES - time spent (work days, negative = behind); SPI(t) = ES / time spent |
+| **Projected finish** | Baseline start + planned duration / SPI(t), in work days |
+| **EAC, VAC, TCPI** | Estimate at completion BAC / CPI; variance at completion BAC - EAC; to-complete index (BAC - EV) / (BAC - AC) |
+
+**Good to know**
+
+- The Project needs a baseline (BL01). Without one the report says so. Bars added after the baseline have no baseline, so they are not measured; they are listed under the table.
+- The bars below the Project with no child of their own are measured. Allocations are left out, so every snapshot is measured the same way. Work days are Monday to Friday.
+- Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets. CPI therefore compares the forecast with the baseline.
+- When the baseline changed between two snapshots, the later one is marked **re-baselined**. The S curve shows the latest baseline.
 
 ---
 

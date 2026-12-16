@@ -1,0 +1,312 @@
+'use client'
+// The Earned Value report: pubset and Project pickers, the S curve, the summary and the table, and the Excel download.
+// Data: /api/trend/snapshots (the tenant's pubsets) and /api/trend/ev (the tenant rule and the licence are applied on
+// the server; customer_id is only used for a global admin).
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine,
+} from 'recharts'
+import { EV_COLUMNS, rateIndex, fmtDate, INDEX_GREEN, INDEX_RED } from '@/lib/trend/earnedValue'
+
+const input = 'rounded-md border border-gray-300 px-2 py-1.5 text-sm'
+// the Green / Yellow / Red of the other reports (components/Dashboard/Common/GreenYellowRedButtons.jsx)
+const LIGHT = { Green: 'bg-green-500', Yellow: 'bg-yellow-500', Red: 'bg-red-500' }
+const LIGHT_TEXT = {
+  Green: `Green: ${INDEX_GREEN.toFixed(2)} or better`,
+  Yellow: `Yellow: ${INDEX_RED.toFixed(2)} to ${INDEX_GREEN.toFixed(2)}, watch it`,
+  Red: `Red: under ${INDEX_RED.toFixed(2)}, needs attention`,
+}
+const REPORT_DATE_HELP = 'Report Date: the status date of the pubset when this snapshot was captured (apStatusDate in its '
+  + 'admin panel, set in the app as the Report Date). Every figure is measured as of that date, not today.'
+const UNIT_LABEL = { hours: 'Hours', cost: 'Cost' }
+const ts = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))
+const isoOf = (t) => new Date(t).toISOString().slice(0, 10)
+const when = (v) => {
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return ''
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${fmtDate(isoOf(d.getTime() - d.getTimezoneOffset() * 60000))} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function fmt(v, kind, unit) {
+  if (v === null || v === undefined || v === '') return ''
+  if (kind === 'date') return fmtDate(v)
+  if (kind === 'index') return Number(v).toFixed(2)
+  if (kind === 'pct') return `${Math.round(v)}%`
+  if (kind === 'days') return String(Math.round(v))
+  if (kind === 'amount') {
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: unit === 'cost' ? 2 : 0, maximumFractionDigits: unit === 'cost' ? 2 : 1 })
+  }
+  return String(v)
+}
+
+function Light({ name, value }) {
+  const colour = rateIndex(value)
+  if (!colour) return null
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-sm" title={`${name} ${value.toFixed(2)}. ${LIGHT_TEXT[colour]}`}>
+      <span className={`inline-block h-3 w-3 rounded-full ${LIGHT[colour]}`} />{name} {value.toFixed(2)}
+    </span>
+  )
+}
+
+// A marker label on the chart, with a hover text (SVG <title>)
+const markerLabel = (text, help, fill) => function MarkerLabel({ viewBox }) {
+  if (!viewBox) return null
+  return (
+    <g style={{ cursor: 'help' }}>
+      <title>{help}</title>
+      <text x={viewBox.x + 4} y={viewBox.y + 12} fill={fill} fontSize={11} fontWeight={600}>{text}</text>
+    </g>
+  )
+}
+
+export default function EarnedValueReport({ all }) {
+  const [orgs, setOrgs] = useState([])
+  const [customerId, setCustomerId] = useState('')
+  const [pubsets, setPubsets] = useState([])
+  const [pubset, setPubset] = useState('')
+  const [project, setProject] = useState('')
+  const [unit, setUnit] = useState('')
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [error, setError] = useState('')
+
+  const query = (o) => new URLSearchParams(Object.fromEntries(Object.entries(o).filter(([, v]) => v)))
+
+  const loadPubsets = useCallback(async (cid) => {
+    setError('')
+    try {
+      const res = await fetch(`/api/trend/snapshots?${query({ customer_id: cid })}`, { cache: 'no-store' })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
+      if (body.organisations) setOrgs(body.organisations)
+      setPubsets(body.pubsets || [])
+    } catch (e) {
+      setError(e.message)
+    }
+  }, [])
+
+  useEffect(() => { loadPubsets('') }, [loadPubsets])
+
+  const loadReport = useCallback(async (cid, pid, proj) => {
+    if (!pid) { setData(null); return }
+    setLoading(true); setError('')
+    try {
+      const res = await fetch(`/api/trend/ev?${query({ customer_id: cid, pubset: pid, project: proj })}`, { cache: 'no-store' })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
+      setData(body)
+      setProject(body.project?.id || '')
+      setUnit(u => (body.units.includes(u) ? u : body.units[0]))
+    } catch (e) {
+      setData(null)
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  const pickOrg = (cid) => { setCustomerId(cid); setPubset(''); setProject(''); setData(null); setPubsets([]); if (cid) loadPubsets(cid) }
+  const pickPubset = (pid) => { setPubset(pid); setProject(''); loadReport(customerId, pid, '') }
+  const pickProject = (proj) => { setProject(proj); loadReport(customerId, pubset, proj) }
+
+  const rep = data && unit ? data.series[unit] : null
+  const latest = rep?.latest || null
+
+  const chart = useMemo(() => {
+    if (!rep || rep.noBaseline) return null
+    const points = new Map()
+    const at = (d) => { if (!points.has(d)) points.set(d, { t: ts(d) }); return points.get(d) }
+    for (const p of rep.curve) at(p.date).pv = p.pv
+    for (const r of rep.rows) if (!r.noBaseline) { const p = at(r.reportDate); p.ev = r.ev; p.ac = r.ac }
+    const rows = [...points.values()].sort((a, b) => a.t - b.t)
+    const marks = [latest?.reportDate, latest?.baselineFinish, latest?.projectedFinish, latest?.forecastFinish].filter(Boolean).map(ts)
+    const min = Math.min(rows[0].t, ...marks)
+    const max = Math.max(rows[rows.length - 1].t, ...marks)
+    // ticks: the report dates and every marker, so the finish dates past the curve get a date too
+    const ticks = [...new Set([...rows.filter(p => p.ev !== undefined).map(p => p.t), rows[0].t, ...marks])].sort((a, b) => a - b)
+    return { rows, domain: [min, max], ticks }
+  }, [rep, latest])
+
+  const download = async () => {
+    setDownloading(true); setError('')
+    try {
+      const res = await fetch(`/api/trend/ev?${query({ customer_id: customerId, pubset, project, unit, format: 'xlsx' })}`, { cache: 'no-store' })
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.error || `The server answered ${res.status}`)
+      }
+      const blob = await res.blob()
+      const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'Timebars_EV.xlsx'
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  const needOrg = all && !customerId
+  const amount = (v) => fmt(v, 'amount', unit)
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+        {all && (
+          <label className="flex flex-col text-sm text-gray-700">Organisation
+            <select className={input} value={customerId} onChange={e => pickOrg(e.target.value)}>
+              <option value="">Pick one…</option>
+              {orgs.map(o => <option key={o.customerId} value={o.customerId}>{o.customerId || '(no Customer ID)'} ({o.snapshots})</option>)}
+            </select>
+          </label>
+        )}
+        <label className="flex flex-col text-sm text-gray-700">Pubset
+          <select className={input} value={pubset} disabled={needOrg} onChange={e => pickPubset(e.target.value)}>
+            <option value="">Pick a pubset…</option>
+            {pubsets.map(p => <option key={p.id} value={p.id}>{p.name || `Pubset ${p.id}`}</option>)}
+          </select>
+        </label>
+        <label className="flex flex-col text-sm text-gray-700">Project
+          <select className={input} value={project} disabled={!data} onChange={e => pickProject(e.target.value)}>
+            {!data && <option value="">—</option>}
+            {(data?.projects || []).map(p => <option key={p.id} value={p.id}>{p.name}{p.number ? ` (${p.number})` : ''}</option>)}
+          </select>
+        </label>
+        {data && data.units.length > 1 && (
+          <div className="flex flex-col text-sm text-gray-700">Measure in
+            <div className="mt-0.5 inline-flex overflow-hidden rounded-md border border-gray-300">
+              {data.units.map(u => (
+                <button key={u} type="button" onClick={() => setUnit(u)}
+                  className={`px-3 py-1.5 text-sm ${unit === u ? 'bg-tbBlue text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}>
+                  {UNIT_LABEL[u]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={download}
+          disabled={!rep || rep.noBaseline || downloading}
+          className="ml-auto rounded-md bg-tbBlue px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-800 disabled:opacity-50"
+        >
+          {downloading ? 'Making the workbook…' : 'Download Excel'}
+        </button>
+      </div>
+
+      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {loading && <p className="text-sm text-gray-500">Loading…</p>}
+      {!loading && needOrg && <p className="text-sm text-gray-500">Pick an organisation.</p>}
+      {!loading && !needOrg && !pubset && !error && (
+        <p className="text-sm text-gray-500">
+          {pubsets.length ? 'Pick a pubset.' : "No snapshots yet. Tick Trend on a pubset in the app's Publishing table, publish it and say Capture."}
+        </p>
+      )}
+
+      {data && rep && !loading && (
+        <>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+            <span><strong className="text-gray-900">{data.project?.name}</strong> in {data.pubset?.name}</span>
+            <span>{data.product}, {UNIT_LABEL[unit].toLowerCase()}</span>
+            <span>{data.snapshots} snapshot{data.snapshots === 1 ? '' : 's'}</span>
+            {latest && <span title={REPORT_DATE_HELP} className="cursor-help underline decoration-dotted">Report Date {fmtDate(latest.reportDate)}</span>}
+            <span className="ml-auto">Run on {when(data.runAt)}</span>
+          </div>
+
+          {rep.noBaseline ? (
+            <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              This Project has no baseline in its snapshots. Take a baseline (BL01) in the app, publish and capture again to see Earned Value.
+            </p>
+          ) : (
+            <>
+              <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                <p className="text-gray-900">{rep.summary}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Light name="SPI" value={latest.spi} />
+                  <Light name="SPI(t)" value={latest.spit} />
+                  <Light name="CPI" value={latest.cpi} />
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
+                  <div><dt className="text-gray-500">BAC</dt><dd>{amount(latest.bac)}</dd></div>
+                  <div><dt className="text-gray-500">EV / PV</dt><dd>{amount(latest.ev)} / {amount(latest.pv)}</dd></div>
+                  <div><dt className="text-gray-500">Schedule variance</dt><dd>{amount(latest.sv)}{latest.svt !== null ? `, ${Math.round(latest.svt)} work days` : ''}</dd></div>
+                  <div><dt className="text-gray-500">EAC</dt><dd>{amount(latest.eac)}</dd></div>
+                  <div><dt className="text-gray-500">Baseline finish</dt><dd>{fmtDate(latest.baselineFinish)}</dd></div>
+                  <div><dt className="text-gray-500">Projected finish (ES)</dt><dd>{fmtDate(latest.projectedFinish) || '—'}</dd></div>
+                  <div><dt className="text-gray-500">App forecast finish</dt><dd>{fmtDate(latest.forecastFinish) || '—'}</dd></div>
+                  <div><dt className="text-gray-500">% planned / earned</dt><dd>{fmt(latest.pctPlanned, 'pct')} / {fmt(latest.pctEarned, 'pct')}</dd></div>
+                </dl>
+              </div>
+
+              <div className="h-[420px] rounded-lg border border-gray-200 bg-white p-4 shadow-sm" data-testid="ev-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={chart.rows} margin={{ top: 20, right: 90, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    <XAxis dataKey="t" type="number" scale="time" domain={chart.domain} ticks={chart.ticks} interval="preserveStartEnd" tickFormatter={t => fmtDate(isoOf(t))} fontSize={12} />
+                    <YAxis fontSize={12} tickFormatter={v => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 })} />
+                    <Tooltip labelFormatter={t => fmtDate(isoOf(t))} formatter={(v, n) => [amount(v), n]} />
+                    <Legend />
+                    <Line name="PV (planned)" dataKey="pv" stroke="#2519cc" strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+                    <Line name="EV (earned)" dataKey="ev" stroke="#4fb258" strokeWidth={2} connectNulls isAnimationActive={false} />
+                    <Line name={unit === 'cost' ? 'AC (actual cost)' : 'AC (actual hours)'} dataKey="ac" stroke="#ffa726" strokeWidth={2} connectNulls isAnimationActive={false} />
+                    <ReferenceLine y={latest.bac} stroke="#9ca3af" strokeDasharray="4 4" label={markerLabel('BAC', 'Budget at completion', '#6b7280')} />
+                    <ReferenceLine x={ts(latest.reportDate)} stroke="#111827" strokeWidth={2} label={markerLabel('Report Date', REPORT_DATE_HELP, '#111827')} />
+                    <ReferenceLine x={ts(latest.baselineFinish)} stroke="#2519cc" strokeDasharray="4 4" label={markerLabel('Baseline finish', 'The last baseline finish of the bars below the Project', '#2519cc')} />
+                    {latest.projectedFinish && <ReferenceLine x={ts(latest.projectedFinish)} stroke="#ef4444" strokeDasharray="4 4" label={markerLabel('Projected (ES)', 'Earned Schedule forecast: baseline start + planned duration / SPI(t)', '#ef4444')} />}
+                    {latest.forecastFinish && <ReferenceLine x={ts(latest.forecastFinish)} stroke="#5C4033" strokeDasharray="2 4" label={markerLabel('App forecast', "The Project bar's own forecast finish in the app", '#5C4033')} />}
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            </>
+          )}
+
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+            <table className="min-w-full text-sm">
+              <thead className="bg-gray-50 text-left text-gray-700">
+                <tr>
+                  {EV_COLUMNS.map(([key, heading, kind, help]) => (
+                    <th key={key} title={key === 'reportDate' ? REPORT_DATE_HELP : help}
+                      className={`cursor-help whitespace-nowrap px-3 py-2 ${kind === 'text' || kind === 'date' ? '' : 'text-right'}`}>{heading}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {[...rep.rows].reverse().map(r => (
+                  <tr key={r.snapshotId || r.reportDate}>
+                    {EV_COLUMNS.map(([key, , kind]) => {
+                      const colour = kind === 'index' && key !== 'tcpi' ? rateIndex(r[key]) : null
+                      return (
+                        <td key={key} className={`whitespace-nowrap px-3 py-2 ${kind === 'text' || kind === 'date' ? '' : 'text-right'} ${colour ? `${LIGHT[colour]} text-white font-semibold` : ''}`}
+                          title={colour ? LIGHT_TEXT[colour] : undefined}>
+                          {key === 'label' && r.noBaseline ? `${r.label ? `${r.label} - ` : ''}no baseline` : fmt(r[key], kind, unit)}
+                          {key === 'reportDate' && r.rebaselined ? <span className="ml-1 text-xs text-amber-700" title="The baseline changed since the previous snapshot">re-baselined</span> : null}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {rep.unbaselined.length > 0 && (
+            <p className="text-sm text-gray-600">
+              Not measured (no baseline, e.g. added after the baseline was taken): {rep.unbaselined.map(b => b.name).join(', ')}.
+            </p>
+          )}
+          <p className="text-xs text-gray-500">
+            Work days are Monday to Friday. Allocations are left out; the bars below the Project with no child are measured.
+            Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets,
+            so CPI compares the forecast with the baseline. Colours: Green {INDEX_GREEN.toFixed(2)} and over, Yellow {INDEX_RED.toFixed(2)} to {INDEX_GREEN.toFixed(2)}, Red under {INDEX_RED.toFixed(2)}.
+            {data.older ? ` ${data.older} older snapshots are left out (limit 200).` : ''}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}

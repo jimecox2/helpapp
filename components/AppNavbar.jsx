@@ -48,7 +48,14 @@ const NAV = [
   // Administrators and Project Managers (own organisation) and GLOBAL_ADMIN staff (every one)
   { label: 'Activity', href: '/admin/activity', activityOnly: true },
   // Project trends (TREND_ENABLED=true on the server; every signed-in user, the page applies the tenant rule)
-  { label: 'Trends', href: '/trends', trendsOnly: true },
+  {
+    label: 'Trends',
+    trendsOnly: true,
+    children: [
+      { label: 'Snapshots & Excel', href: '/trends', title: 'Download trend snapshots as one Excel workbook' },
+      { label: 'Earned Value', href: '/trends/ev', title: "One Project's S curve, variances and projected finish across its report dates" },
+    ],
+  },
 ]
 
 

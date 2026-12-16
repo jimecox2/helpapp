@@ -715,6 +715,10 @@ Understanding how to read the burndown chart is essential for making informed de
 
 ---
 
+### Earned Value Across Report Dates (Timebars Cloud)
+
+If your administrator has turned project trends on, every Publish of a pubset with the **Trend** box ticked can keep a dated snapshot, taken against the report date. **Timebars Cloud → Trends → Earned Value** then charts one Project's planned and earned hours across those report dates (an S curve), with the schedule variance in work days, SPI and the projected finish by Earned Schedule. Agilebars shows hours only. The Project needs a baseline. Details: **[Cloud Publishing Guide – Earned Value Report](Common_07_Cloud_Publishing_Guide.md#earned-value-report)**.
+
 ### Best Practices for Burndown Charts
 
 1. **Size Tasks Accurately**:

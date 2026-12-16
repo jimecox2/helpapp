@@ -1,0 +1,136 @@
+// GET /api/trend/ev — Earned Value of one Project from its pubset's trend snapshots (Jim, 16 Dec 2026).
+// One tenant only (lib/trend/access.js): the snapshots are listed with the tenant filter and each is checked again.
+// The product (and so the units) comes from the caller's licence (lib/trend/earnedValue.js evProduct).
+// No live point: each point is a snapshot at its report date (the pubset's apStatusDate when captured).
+// Query: customer_id (global admin only), pubset (required), project (a Project tb_id; default the first),
+//        format=xlsx&unit=hours|cost for the Excel download of the table.
+import ExcelJS from 'exceljs'
+import { trendRequest } from '@/lib/trend/request'
+import { snapshotInTenant } from '@/lib/trend/access'
+import { listSnapshots, getSnapshot, TrendStoreError } from '@/lib/trend/store'
+import { TREND_FIELD_VERSION } from '@/lib/trend/fields'
+import { getActiveProductCodes } from '@/lib/license/tier'
+import {
+  earnedValueReport, evProduct, productsFromCodes, UNITS_OF, EV_COLUMNS, rateIndex, fmtDate, INDEX_GREEN, INDEX_RED,
+} from '@/lib/trend/earnedValue'
+
+export const dynamic = 'force-dynamic'
+export const maxDuration = 300
+
+const MAX_EV_SNAPSHOTS = 200
+
+const safe = (s) => String(s || '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40)
+
+async function loadAll(cfg, filter, list) {
+  const out = []
+  for (let i = 0; i < list.length; i += 4) {
+    const got = await Promise.all(list.slice(i, i + 4).map(s => getSnapshot(cfg, s.documentId)))
+    for (const snap of got) if (snap && snapshotInTenant(filter, snap) && Number(snap.field_version) === TREND_FIELD_VERSION) out.push(snap)
+  }
+  return out
+}
+
+export async function GET(request) {
+  const r = await trendRequest(request)
+  if (r.fail) return r.fail
+  const { cfg, filter, user, params, jwt } = r
+  const pubsetId = Number(params.get('pubset')) || 0
+  if (!pubsetId) return Response.json({ error: 'Pick a pubset' }, { status: 400 })
+
+  let snapshots
+  let older = 0
+  try {
+    const list = await listSnapshots(cfg, filter, { pubsetId })
+    if (!list.length) return Response.json({ error: 'That pubset has no snapshots you can see' }, { status: 404 })
+    older = Math.max(0, list.length - MAX_EV_SNAPSHOTS)
+    snapshots = await loadAll(cfg, filter, list.slice(0, MAX_EV_SNAPSHOTS))
+  } catch (e) {
+    const status = e instanceof TrendStoreError ? e.status : 500
+    return Response.json({ error: e.message || 'The trend store could not be read' }, { status })
+  }
+  if (!snapshots.length) {
+    return Response.json({ error: 'That pubset has only snapshots of an older layout. Publish it again and capture a new snapshot.' }, { status: 404 })
+  }
+
+  const newest = [...snapshots].sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)))[0]
+  const projects = (newest.projects || []).map(p => ({ id: p.tb_id, name: p.project_name, number: p.project_number || '' }))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+  if (!projects.length) return Response.json({ error: 'The latest snapshot of that pubset has no Project' }, { status: 404 })
+  const projectId = projects.some(p => p.id === params.get('project')) ? params.get('project') : projects[0].id
+
+  const codes = user?.email && jwt ? await getActiveProductCodes(user.email, jwt) : null
+  const product = evProduct(productsFromCodes(codes || []), newest.source_product)
+  const units = UNITS_OF[product]
+  const runAt = new Date().toISOString()
+  const pubset = { id: pubsetId, name: newest.pubset_name || '' }
+  const project = projects.find(p => p.id === projectId)
+
+  if (params.get('format') === 'xlsx') {
+    const unit = units.includes(params.get('unit')) ? params.get('unit') : units[0]
+    const rep = earnedValueReport(snapshots, projectId, unit)
+    return excel({ rep, unit, product, pubset, project, runAt, by: user?.email, older })
+  }
+
+  const series = {}
+  for (const u of units) series[u] = earnedValueReport(snapshots, projectId, u)
+  return Response.json({ product, units, pubset, projects, project, runAt, snapshots: snapshots.length, older, series })
+}
+
+const FILL = { Green: 'FF22C55E', Yellow: 'FFEAB308', Red: 'FFEF4444' }
+
+async function excel({ rep, unit, product, pubset, project, runAt, by, older }) {
+  const book = new ExcelJS.Workbook()
+  book.created = new Date()
+  const sh = book.addWorksheet('Earned Value')
+  sh.columns = EV_COLUMNS.map(([key, heading, kind]) => ({
+    key, header: heading, width: kind === 'text' ? 22 : kind === 'date' ? 14 : 12,
+    style: kind === 'date' ? { numFmt: 'dd-mmm-yyyy' } : kind === 'index' ? { numFmt: '0.00' } : kind === 'amount' ? { numFmt: '#,##0.00' } : {},
+  }))
+  sh.getRow(1).font = { bold: true }
+  sh.views = [{ state: 'frozen', ySplit: 1 }]
+  for (const row of rep.rows) {
+    const values = {}
+    for (const [key, , kind] of EV_COLUMNS) {
+      const v = row[key]
+      values[key] = v === null || v === undefined || v === '' ? null
+        : kind === 'date' ? new Date(`${v}T00:00:00Z`) : v
+    }
+    if (row.noBaseline) values.label = `${row.label ? `${row.label} - ` : ''}no baseline`
+    const added = sh.addRow(values)
+    for (const key of ['spi', 'cpi', 'spit']) {
+      const colour = rateIndex(row[key])
+      if (colour) added.getCell(key).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: FILL[colour] } }
+    }
+  }
+  const about = book.addWorksheet('About')
+  about.addRows([
+    ['Timebars Earned Value', ''],
+    ['Pubset', pubset.name],
+    ['Project', `${project?.name || ''}${project?.number ? ` (${project.number})` : ''}`],
+    ['Product', product],
+    ['Unit', unit === 'cost' ? 'Cost' : 'Hours'],
+    ['Run on', `${runAt.replace('T', ' ').slice(0, 16)} UTC${by ? `, by ${by}` : ''}`],
+    ['Summary', rep.summary || (rep.noBaseline ? 'No baseline: take a baseline (BL01) to see Earned Value.' : '')],
+    ['Report Date', 'The status date of the pubset when the snapshot was captured (apStatusDate in its admin panel).'],
+    ['Colours', `SPI, SPI(t) and CPI: Green ${INDEX_GREEN.toFixed(2)} and over, Yellow ${INDEX_RED.toFixed(2)} to ${INDEX_GREEN.toFixed(2)}, Red under ${INDEX_RED.toFixed(2)}.`],
+    ['Actuals', 'Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets: CPI shows the forecast against the baseline.'],
+    ['Work days', 'Monday to Friday. Allocations (L5) are left out; the bars below the Project with no child of their own are measured.'],
+    ...(older ? [['Left out', `${older} older snapshots, past the limit of ${MAX_EV_SNAPSHOTS}`]] : []),
+    ...(rep.unbaselined.length ? [['No baseline', rep.unbaselined.map(b => b.name).join(', ')]] : []),
+    [''],
+    ['Column', 'Meaning'],
+    ...EV_COLUMNS.map(([, heading, , hover]) => [heading, hover]),
+  ])
+  about.getColumn(1).width = 20
+  about.getColumn(2).width = 100
+  about.getRow(1).font = { bold: true, size: 14 }
+  const buffer = await book.xlsx.writeBuffer()
+  const name = `Timebars_EV_${safe(pubset.name) || pubset.id}_${safe(project?.name) || 'project'}_${fmtDate(runAt.slice(0, 10))}.xlsx`
+  return new Response(buffer, {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="${name}"`,
+      'Cache-Control': 'no-store',
+    },
+  })
+}

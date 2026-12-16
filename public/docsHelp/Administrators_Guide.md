@@ -990,7 +990,8 @@ Strapi 5 keeps every relation in a separate link table (`*_lnk`). The script fin
 ### 17.11 Project trends (optional)
 
 Project trends keep a snapshot of a pubset at each report date, taken after a Publish, and let users download them
-from Timebars Cloud (**Trends** page) as an Excel workbook. User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
+from Timebars Cloud (**Trends** page) as an Excel workbook, and see one Project's **Earned Value** across its report
+dates (Trends → Earned Value; the user's licence picks Hours or Cost; nothing to set up). User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
 Full server steps: tbown guide, section 20.
 
 **How it fits together**

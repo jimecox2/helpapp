@@ -767,5 +767,11 @@ touches:
   organisation at a time, Administrator / Project Manager their `customer_id`, others pubsets they own; snapshot ids from
   the browser are kept only if they are in the tenant's list. Request checks `lib/trend/request.js`. Limits 200 snapshots,
   200 000 bar rows. User help: Cloud Publishing Guide section 14; admin: Administrators Guide 17.11.
-- Earned Value trend report: plan only (tbcdn `Project Trends Earned Value Report Plan.md`), no code until Jim approves.
+- **Earned Value** `/trends/ev` (Jim, 16 Dec 2026; plan and his answers: tbcdn `Project Trends Earned Value Report Plan.md`):
+  `/api/trend/ev?pubset=&project=` (JSON; `&format=xlsx&unit=` for the Excel), rules in `lib/trend/earnedValue.js` (pure:
+  PV spread by work day over the leaf bars' baselines, EV = baseline x %, ES / SV(t) / SPI(t) / projected finish by Earned
+  Schedule, EAC, VAC, TCPI; L5 left out). The licence picks the product (`getActiveProductCodes`, `evProduct`): Timebars
+  hours + cost, Costbars cost + hours, Agilebars hours only. SPI / SPI(t) / CPI: Green >= 0.95, Yellow >= 0.90, Red below.
+  No live point: the chart's Report Date line is the snapshot's `report_date` (apStatusDate); the run date is shown.
+  Tests: `tests/trend-ev.mjs` (in `test:trend`), `tests/trend-ev-app.mjs` (in `test:trend:app`). Help: Cloud Publishing Guide 14.
 - Tests: `npm run test:trend` (no network); after a build `npm run test:trend:app` (both Strapis stubbed).
