@@ -1035,8 +1035,8 @@ Your licence decides the product: **Timebars** opens in Hours with a Cost switch
 | **BAC** (budget at completion) | The Project's own baseline hours or cost: its active baseline (BL01) when the snapshot was captured |
 | **EV** (earned value) | BAC x the Project's % complete |
 | **AC** (actual) | The Project's actual hours or cost |
-| **PV** (planned value) | The PV curve at the report date |
-| **The PV curve (the "S")** | The baselines of the bars below the Project (the lowest ones, usually Tasks), each spread evenly over its own baseline work days and added up. The curve is then scaled so it runs from the Project's baseline start to its baseline finish and ends exactly at BAC. If no bar below the Project has a baseline, it is a straight line. |
+| **PV** (planned value) | The PV curve at the report date, counted the way the app's scheduling engine counts progress: a bar that crosses the report date has done that day, a bar that starts on the report date has not started yet. So a project updated exactly on plan shows PV = EV. |
+| **The PV curve (the "S")** | The baselines of the bars below the Project (the lowest ones, usually Tasks), each spread evenly over its own baseline work days (Monday to Friday; a bar on a weekend only counts on the next Monday) and added up. The curve is then scaled so it runs from the Project's baseline start to its baseline finish and ends exactly at BAC. If no bar below the Project has a baseline, it is a straight line. |
 
 The Project's figures are the ones the app rolls up from its tasks and allocations, so the report matches what you see in Timebars. The bars below only give the curve its shape: a project that plans most of its work early has a curve that rises early.
 

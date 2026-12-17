@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { projectsOfList, pickProjectSnapshots, projectByNumber } from '@/lib/trend/projects'
 const r = (n) => Math.round(n * 100) / 100
 import {
-  workDayList, workDayNumber, rateIndex, productsFromCodes, evProduct, UNITS_OF, projectLeaves, planOf, daysElapsed,
+  workDayList, workDayNumber, rateIndex, productsFromCodes, evProduct, UNITS_OF, projectLeaves, planOf, daysElapsed, pvAt, timeAt,
   earnedSchedule, pvCurve, earnedValueReport, summaryLine, EV_COLUMNS,
 } from '@/lib/trend/earnedValue'
 
@@ -239,4 +239,18 @@ assert.equal(projectByNumber({ projects: [{ tb_id: 'X', project_number: 'PNX001'
   assert.ok(EV_COLUMNS.some(([k]) => k === 'finishSource'))
 }
 
+// The report date by the app's engine rules (Jim, 17 Dec 2026): Monday 11 Jan. A bar running 5-15 Jan (50 h, 5 h a day)
+// has done the 11th (35 h); a bar starting on the 11th (8 h) has not started; a Saturday bar (9 Jan, 8 h) is done.
+{
+  const p = planOf([
+    { start: '2026-01-05', finish: '2026-01-16', value: 50 },
+    { start: '2026-01-11', finish: '2026-01-11', value: 8 },   // Sunday: planned Monday, but it started before the date
+    { start: '2026-01-12', finish: '2026-01-12', value: 8 },   // starts on the report date (Monday 12th)
+  ])
+  assert.equal(pvAt(p, '2026-01-12'), 6 * 5 + 8, 'straddler counts the report date, the Sunday bar counts, the starter does not')
+  assert.equal(p.cum[daysElapsed(p, '2026-01-12')], 6 * 5 + 8 + 8, 'the curve itself keeps the whole day')
+  assert.equal(pvAt(p, '2026-01-13'), 7 * 5 + 16, 'a date with no starters is the whole day')
+  const t = timeAt(p, '2026-01-12')
+  assert.ok(t > 5 && t < 6, 'time at the report date is part of its day')
+}
 console.log('trend-ev: all passed')
