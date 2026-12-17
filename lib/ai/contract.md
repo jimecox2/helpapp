@@ -140,7 +140,9 @@ Request:
 (100 characters). Cloud reads the published `tb`, `tbmdjoined`, `tbadminpanel` and `tbbaseline` (field version 3: each
 Project's baseline history, BL01 to BLnn: set on, by, note, dates, totals). Field version 4 (Jim, 16 Dec 2026): each
 Project is keyed by its Project Number (`tbMDProjectNumber`, trimmed, upper case); a Project with no number, or with a
-number used twice in the pubset, is left out with its bars (`skipped`).
+number used twice in the pubset, is left out with its bars (`skipped`). Field version 5 (Jim, 17 Dec 2026): each Project
+row adds `finish_milestone_id`, `_name`, `_date`, `_baseline`, `_variance_days` and `bars_after_finish` (the latest
+milestone under the Project named with "project" or "contract" and "finish"; empty when there is none).
 Answer:
 
 ```json

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { buildSnapshot, reportDateOf, healthScore, toNumber, isRiskIssueOrCr, plainText } from '@/lib/trend/transform'
 import { toIsoDate, workDaysBetween, dimDateRow } from '@/lib/trend/dates'
 import {
-  TREND_MD_FIELDS, TREND_FIELD_VERSION, TREND_METADATA_FIELDS, TREND_PROJECT_NUMBER_MD, trendColumnName,
+  TREND_MD_FIELDS, TREND_FIELD_VERSION, findFinishMilestone, isFinishMilestoneName, TREND_METADATA_FIELDS, TREND_PROJECT_NUMBER_MD, trendColumnName,
   normalizeProjectNumber, checkProjectNumbers, projectNumbersKey,
 } from '@/lib/trend/fields'
 
@@ -51,7 +51,7 @@ assert.ok(!isRiskIssueOrCr({ tbType: 'Task', tbSubType: 'Task' }))
 assert.equal(reportDateOf(tbadminpanel), '2026-09-21')
 assert.equal(reportDateOf([]), null)
 assert.equal(TREND_MD_FIELDS.length, 133)
-assert.equal(TREND_FIELD_VERSION, 4)
+assert.equal(TREND_FIELD_VERSION, 5)
 assert.equal(normalizeProjectNumber(' pnx001 '), 'PNX001')
 assert.equal(normalizeProjectNumber('pn  x 1'), 'PN X 1')
 assert.equal(normalizeProjectNumber(null), '')
@@ -204,6 +204,35 @@ assert.equal(p1.product, plainText(jp.tbMDProduct))
 for (const [, c] of TREND_PROJECT_NUMBER_MD) assert.ok(c in p1 && (p1[c] === null || typeof p1[c] === 'number'), c)
 assert.ok(!('risk_score' in p1) && !('score' in p1))
 assert.ok(!('executive_sponsor' in task), 'project-only columns are not on bars')
+
+// the Project Finish milestone (field version 5): none in the demo (its milestones are "Upgrades Finished", "Project Complete")
+assert.equal(p1.finish_milestone_id, ''); assert.equal(p1.finish_milestone_date, null); assert.equal(p1.bars_after_finish, 0)
+{
+  const tb2 = tb.map(r => (r.tbID === '3964' ? { ...r, tbName: 'Project Finish' } : r.tbID === '3955' ? { ...r, tbFinish: '30-Jun-2027' } : r))
+  const md2 = tbmdjoined.map(r => (r.tbID === '3964' ? { ...r, blStart: '18-Jun-2027', blFinish: '18-Jun-2027' } : r))
+  const f = buildSnapshot({ ...args, tb: tb2, tbmdjoined: md2 }).projects.find(p => p.tb_id === 'A012')
+  assert.equal(f.finish_milestone_id, '3964')
+  assert.equal(f.finish_milestone_name, 'Project Finish')
+  assert.equal(f.finish_milestone_date, '2027-06-26', "a milestone's date is its start")
+  assert.equal(f.finish_milestone_baseline, '2027-06-18')
+  assert.equal(f.finish_milestone_variance_days, 5)
+  assert.equal(f.bars_after_finish, 1, 'task 3955 now finishes after it')
+}
+{
+  const bars = [
+    { tbId: 'P', name: 'P', type: 'Project', order: '01.01.00.00.00', date: '2027-01-01', finish: '2027-06-30' },
+    { tbId: 'M1', name: 'Contract finish', type: 'Milestone', order: '01.01.02.00.00', date: '2027-05-01', finish: '2027-09-01', baselined: true },
+    { tbId: 'M2', name: 'project FINISH date', type: 'Milestone', order: '01.01.03.01.00', date: '2027-06-01', finish: '2027-06-01', baselined: false },
+    { tbId: 'X', name: 'Project Finish', type: 'Milestone', order: '01.02.03.00.00', date: '2028-01-01', baselined: true },  // another project
+    { tbId: 'T', name: 'Task', type: 'Task', order: '01.01.04.00.00', date: '2027-05-01', finish: '2027-06-15' },
+  ]
+  const r = findFinishMilestone('01.01.00.00.00', bars)
+  assert.equal(r.milestone.tbId, 'M2', 'the latest one wins, inside a Sub-Project too')
+  assert.equal(r.problem, 'not-baselined')
+  assert.deepEqual(r.later.map(b => b.tbId), ['T'], "M1's odd finish date is not read: a milestone's date is its start")
+  assert.equal(findFinishMilestone('01.02.00.00.00', bars.slice(0, 3)).problem, 'missing')
+  assert.ok(isFinishMilestoneName('Contract Finish') && !isFinishMilestoneName('Project Complete') && !isFinishMilestoneName('Finish line'))
+}
 
 // baseline history (field version 3): no tbbaseline -> empty header and list
 assert.deepEqual(p1.baselines, [])

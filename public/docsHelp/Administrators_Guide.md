@@ -996,7 +996,9 @@ capture also keeps each Project's baseline history (BL01 and earlier: set on, by
 `tbbaseline` store; nothing to set up either. From layout 4 a Project's history follows its **Project Number**
 (`tbMDProjectNumber`, e.g. PNX001), not the pubset: behind the scenes the key is Customer ID + Project Number. With
 Trend ticked, the app stops a Publish while a Project has no number or two share one, and locks the numbers on the
-forms (an Administrator unlocks one on the Publishing page). User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
+forms (an Administrator unlocks one on the Publishing page). From layout 5 each Project also needs a **Project Finish
+milestone** (a milestone named with "project" or "contract" and "finish", in the baseline); the app stops a Publish
+without one, and each snapshot keeps its date, baseline date and slip. User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
 Full server steps: tbown guide, section 20.
 
 **How it fits together**
@@ -1036,8 +1038,9 @@ Full server steps: tbown guide, section 20.
 
 **Snapshot layout**
 
-Each snapshot carries a `field_version` (now 4: Projects keyed by Project Number, with the `project_numbers` and
-`project_list` fields of the trend Strapi; rebuild and deploy `tbtrend-strapi` from its repo before Cloud). Older versions
+Each snapshot carries a `field_version` (now 5: Projects keyed by Project Number, with the `project_numbers` and
+`project_list` fields of the trend Strapi; rebuild and deploy `tbtrend-strapi` from its repo before Cloud; 5 adds the
+Project Finish milestone columns on the Project rows, no Strapi change). Versions before 4
 are skipped and not listed; delete old ones in the trend Strapi admin (Content Manager → Trend snapshot) if you no longer need them.
 Columns are named after the source field (`tbMDProjectNumber` → `project_number`); the list is
 `lib/trend/fields.js` in helpapp, kept identical to tbrunp `scripts/config/trendFields.js`.

@@ -8960,6 +8960,14 @@ A project's trend history follows its **Project Number** (the Project Number fie
 - Once Trend is ticked, the Project Number is **locked**: read-only on the Project form and in the grids, with a note saying why. **Project Numbers** (a link in the Trend column header) lists the locked numbers; an **Administrator** can unlock one to fix a mistake. The history captured so far stays under the old number.
 - Your company is told apart from every other one behind the scenes (by its Customer ID), so you never need to type it.
 
+#### The Project Finish Milestone
+
+Every Project you trend also needs a **Project Finish milestone**: a milestone (L4) anywhere under the Project whose name holds *Project* or *Contract* and *Finish*, for example *Project Finish* or *Contract Finish*. Put it on the last date of the Project and **include it in the baseline** (baseline the Project after adding it).
+
+- If a Project has no such milestone, or it is not in the active baseline (BL01), **Publish stops** and the message says what to add. Nothing is published until it is fixed.
+- The milestone is not locked: move it like any other milestone as the plan changes. Each snapshot keeps its date, its baseline date and how many work days it has slipped.
+- If several milestones match, the latest one counts. No bar should finish after it; the capture popup shows the finish date and counts any bars that do.
+
 #### Turning Capture On for a Pubset
 
 1. Open the **Pubsets** tab of the Publishing page
@@ -8969,7 +8977,7 @@ The tick is saved on the pubset itself, so it follows the pubset to any computer
 
 #### Capturing a Snapshot
 
-After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend snapshot?** It lists each Project with its Project Number.
+After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend snapshot?** It lists each Project with its Project Number and the date of its Project Finish milestone.
 
 - A **yellow** row means that number was trended before under another project name (for example a copied project that kept its number). Tick **Yes, the yellow rows are the same projects as before** to capture, or Skip and fix the number.
 
@@ -9007,7 +9015,7 @@ Nobody ever sees another company's snapshots.
 |-------|-------------|-------|
 | **About** | column | What each column means and where it comes from |
 | **Bar history** | bar, per snapshot | Hierarchy ID, type, parent bar, project, owner, dates, hours, cost, percent complete, baseline and variances, health scores |
-| **Project history** | project, per snapshot | The project's totals plus project fields such as project manager, executive sponsor, product, the scoring numbers and bar counts |
+| **Project history** | project, per snapshot | The project's totals plus project fields such as project manager, executive sponsor, product, the scoring numbers, bar counts and the Project Finish milestone (date, baseline date, slip in work days, bars finishing after it) |
 | **Metadata** | bar, per snapshot | Every metadata field, one column each (many columns stay empty, so the layout is the same every time) |
 | **Snapshots** | snapshot | Project Numbers, pubset, report date, label, who captured it and when, bar count |
 

@@ -770,6 +770,10 @@ touches:
   wins). `/api/ai/trend-numbers` (GET) answers the tenant's numbers for the app's lock and copy guard.
   `TREND_MIN_FIELD_VERSION` = 4 (older snapshots were test data). The app stops a Publish of a Trend-ticked pubset while
   a number is missing or repeated and locks the numbers (tbrunp `scripts/tbTrendLock.js`, admin panel `apTrendNumbers`).
+- **Project Finish milestone** (field version 5, Jim 17 Dec 2026): a milestone under each trended Project named with
+  "project" or "contract" and "finish", in the baseline (BL01). The app stops a Publish without it (tbrunp
+  `trendPublishGate`); nothing locks it. Capture adds `finish_milestone_*` and `bars_after_finish` to each Project row
+  (`findFinishMilestone` in `lib/trend/fields.js`; the latest one wins; a milestone's date is its start).
 - Risks, issues and CRs are left out of trend bars; Re-Publish and Bulk Update never capture (Jim, 15 Dec 2026).
 - **Trends page** `/trends` (Jim, 16 Dec 2026; nav item only when `session.user.trendEnabled`): pick snapshots, Download
   Excel. `/api/trend/snapshots` (list) and `/api/trend/export` (exceljs, server side; About, Bar history, Project history,

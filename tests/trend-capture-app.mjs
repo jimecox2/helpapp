@@ -118,7 +118,7 @@ try {
   assert.deepEqual(a.projects, [{ number: 'PNX001', name: 'Technology Upgrades' }, { number: 'PNX002', name: 'Replace Windows with Linux Mint' }])
   assert.deepEqual(a.skipped, [{ tbId: 'B007', name: 'Cloud Document Storage', number: '', reason: 'missing' }])
   assert.equal(snapshots[0].project_numbers, '|PNX001|PNX002|')
-  assert.equal(snapshots[0].field_version, 4)
+  assert.equal(snapshots[0].field_version, 5)
   assert.equal(snapshots.length, 1)
   assert.equal(snapshots[0].owner, 'pm@example.com')
   assert.equal(snapshots[0].Customer_id, 'TB-TEST000001')
