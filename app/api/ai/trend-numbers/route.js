@@ -42,7 +42,7 @@ export async function GET(request) {
   if (!tenant) return json(request, { error: 'Could not check your login right now.' }, 503)
   try {
     const numbers = projectsOfList(await listSnapshots(store, tenant, { max: 2000 }))
-      .map(({ number, name, lastReportDate }) => ({ number, name, lastReportDate }))
+      .map(({ number, name, lastReportDate, pubset }) => ({ number, name, lastReportDate, pubset }))
     return json(request, { numbers })
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500

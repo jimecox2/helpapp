@@ -156,8 +156,8 @@ try {
   const behind = await capture(onBase, { pubsetId: 7 })
   assert.equal(behind.status, 409)
   const why = await behind.json()
-  assert.deepEqual(why.reportDateBehind, [{ number: 'PNX001', name: 'Technology Upgrades', lastReportDate: '2026-10-05' }])
-  assert.match(why.error, /Report date 21-Sep-2026 is before the last snapshot of PNX001 \(05-Oct-2026\)/)
+  assert.deepEqual(why.reportDateBehind, [{ number: 'PNX001', name: 'Technology Upgrades', lastReportDate: '2026-10-05', pubset: 'Other' }])
+  assert.match(why.error, /Report date 21-Sep-2026 is before the last snapshot of PNX001 \(05-Oct-2026, pubset "Other"\)/)
   assert.equal(snapshots.length, 3, 'nothing saved')
   snapshots.pop()
 

@@ -52,12 +52,12 @@ const back = toSnapshotData({ ...a, documentId: 'arch', id: 3 })
 assert.deepEqual(Object.keys(back).sort(), SNAPSHOT_FIELDS.filter(f => snap[f] !== undefined).sort())
 
 // --- report date rule ------------------------------------------------------------------------------------
-const latest = [{ number: 'PNX001', lastReportDate: '2026-10-05' }, { number: 'PNX002', lastReportDate: '2026-09-01' }]
+const latest = [{ number: 'PNX001', lastReportDate: '2026-10-05', pubset: 'Old plan' }, { number: 'PNX002', lastReportDate: '2026-09-01' }]
 const list = [{ number: 'pnx001', name: 'Upgrade' }, { number: 'PNX002', name: 'Mint' }, { number: 'PNX003', name: 'New' }]
 assert.deepEqual(reportDateProblems(list, '2026-10-05', latest), [], 'the same date is allowed')
-assert.deepEqual(reportDateProblems(list, '2026-09-21', latest), [{ number: 'PNX001', name: 'Upgrade', lastReportDate: '2026-10-05' }])
-assert.equal(reportDateMessage([{ number: 'PNX001', lastReportDate: '2027-01-17' }], '2027-01-10'),
-  'Report date 10-Jan-2027 is before the last snapshot of PNX001 (17-Jan-2027). A trend only moves forward: each snapshot is a '
+assert.deepEqual(reportDateProblems(list, '2026-09-21', latest), [{ number: 'PNX001', name: 'Upgrade', lastReportDate: '2026-10-05', pubset: 'Old plan' }])
+assert.equal(reportDateMessage([{ number: 'PNX001', lastReportDate: '2027-01-17', pubset: 'Old plan' }], '2027-01-10'),
+  'Report date 10-Jan-2027 is before the last snapshot of PNX001 (17-Jan-2027, pubset "Old plan"). A trend only moves forward: each snapshot is a '
   + 'point in time, and an earlier one would break the Earned Value line and the history. Set the report date to 17-Jan-2027 '
   + 'or later, publish, and capture again. If that snapshot was wrong, delete it on the Trends page first.')
 
