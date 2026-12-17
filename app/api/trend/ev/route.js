@@ -9,6 +9,7 @@ import ExcelJS from 'exceljs'
 import { trendRequest } from '@/lib/trend/request'
 import { snapshotInTenant } from '@/lib/trend/access'
 import { listSnapshots, getSnapshot, TrendStoreError } from '@/lib/trend/store'
+import { listArchive } from '@/lib/trend/archive'
 import { normalizeProjectNumber } from '@/lib/trend/fields'
 import { projectsOfList, pickProjectSnapshots, usableVersion } from '@/lib/trend/projects'
 import { getActiveProductCodes } from '@/lib/license/tier'
@@ -22,6 +23,16 @@ export const maxDuration = 300
 const MAX_EV_SNAPSHOTS = 200
 
 const safe = (s) => String(s || '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40)
+
+/** How many of the Project's snapshots sit in the archive or the recycle bin (a gap in the chart). Never fails the report. */
+async function missingOf(cfg, filter, number) {
+  try {
+    const rows = await listArchive(cfg, filter, { projectNumber: number, max: 500 })
+    return { archived: rows.filter(s => s.state === 'archived').length, deleted: rows.filter(s => s.state === 'deleted').length }
+  } catch {
+    return { archived: 0, deleted: 0 }
+  }
+}
 
 async function loadAll(cfg, filter, list) {
   const out = []
@@ -72,7 +83,8 @@ export async function GET(request) {
 
   const series = {}
   for (const u of units) series[u] = earnedValueReport(snapshots, project.number, u)
-  return Response.json({ product, units, pubsets, projects, project, runAt, snapshots: snapshots.length, older, series })
+  const missing = await missingOf(cfg, filter, project.number)
+  return Response.json({ product, units, pubsets, projects, project, runAt, snapshots: snapshots.length, older, missing, series })
 }
 
 const FILL = { Green: 'FF22C55E', Yellow: 'FFEAB308', Red: 'FFEF4444' }

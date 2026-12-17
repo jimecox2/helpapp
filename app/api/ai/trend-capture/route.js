@@ -10,7 +10,9 @@ import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
 import { API_URL } from '@/config/site'
 import { buildSnapshot, reportDateOf } from '@/lib/trend/transform'
 import { toIsoDate } from '@/lib/trend/dates'
-import { trendEnabled, trendStoreConfig, upsertSnapshot, TrendStoreError } from '@/lib/trend/store'
+import { trendEnabled, trendStoreConfig, upsertSnapshot, listSnapshots, TrendStoreError } from '@/lib/trend/store'
+import { projectsOfList } from '@/lib/trend/projects'
+import { reportDateProblems, reportDateMessage } from '@/lib/trend/archiveRules'
 
 export const dynamic = 'force-dynamic'
 
@@ -98,6 +100,16 @@ export async function POST(request) {
     }, 422)
   }
   try {
+    // A trend only moves forward (Jim, 17 Dec 2026): refused when a Project in it already has a live snapshot with a
+    // later report date. Per Project Number, in the snapshot's own tenant; archived and deleted ones do not count.
+    const tenant = attrs.Customer_id ? { customerId: String(attrs.Customer_id) } : { owner: String(attrs.owner || user.email).trim().toLowerCase() }
+    const later = []
+    for (const p of snapshot.meta.project_list || []) {
+      later.push(...reportDateProblems([p], reportDate, projectsOfList(await listSnapshots(store, tenant, { projectNumber: p.number, max: 500 }))))
+    }
+    if (later.length) {
+      return json(request, { error: reportDateMessage(later, reportDate), reportDateBehind: later, reportDate }, 409)
+    }
     const saved = await upsertSnapshot(store, snapshot)
     const bytes = Buffer.byteLength(JSON.stringify(snapshot))
     console.log(`trend-capture: ${saved.status} pubset ${pubsetId} ${reportDate} by ${user.email}: ${snapshot.meta.bar_count} bars, ${bytes} bytes`)

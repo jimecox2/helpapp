@@ -19,6 +19,12 @@ const LIGHT_TEXT = {
 const REPORT_DATE_HELP = 'Report Date: the status date of the pubset when this snapshot was captured (apStatusDate in its '
   + 'admin panel, set in the app as the Report Date). Every figure is measured as of that date, not today.'
 const UNIT_LABEL = { hours: 'Hours', cost: 'Cost' }
+// A snapshot taken out on the Trends page leaves a gap: the lines join the points on either side (Jim, 17 Dec 2026).
+const missingNote = ({ archived = 0, deleted = 0 } = {}) => {
+  const n = archived + deleted
+  const where = archived && deleted ? 'the archive or the recycle bin' : archived ? 'the archive' : 'the recycle bin'
+  return `${n} snapshot${n === 1 ? '' : 's'} of this Project ${n === 1 ? 'is' : 'are'} in ${where} on the Trends page, so ${n === 1 ? 'that report date is' : 'those report dates are'} not on the chart: the lines join the points on either side.`
+}
 const ts = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))
 const isoOf = (t) => new Date(t).toISOString().slice(0, 10)
 const when = (v) => {
@@ -358,6 +364,11 @@ export default function EarnedValueReport({ all }) {
           {rep.unbaselined.length > 0 && (
             <p className="text-sm text-gray-600">
               Bars below the Project with no baseline (e.g. added after the baseline was taken; they do not shape the PV curve): {rep.unbaselined.map(b => b.name).join(', ')}.
+            </p>
+          )}
+          {(data.missing?.archived || 0) + (data.missing?.deleted || 0) > 0 && (
+            <p className="text-sm text-gray-600" data-testid="ev-missing-note">
+              {missingNote(data.missing)}
             </p>
           )}
           <p className="text-xs text-gray-500">

@@ -1013,6 +1013,13 @@ Full server steps: tbown guide, section 20.
 - Downloads follow the tenant rule: Administrators and Project Managers get every pubset of their Customer ID, other
   users the pubsets they own. Staff listed in `GLOBAL_ADMIN` pick one organisation at a time. No request crosses tenants.
 - If the container is stopped, the apps and Cloud keep working; only capture and the Trends page stop.
+- **Archive and recycle bin** (Jim, 17 Dec 2026): a second collection, **Trend archive** (`trend-archives`), holds
+  archived and deleted snapshots with the same fields plus `state` (archived / deleted), `moved_at`, `moved_by`,
+  `original_id` and `reason`. Archive, Delete and Restore on the Trends page copy a snapshot between the two
+  collections, then remove the original. Deleted ones can be restored for 7 days; **Empty recycle bin** removes only
+  older ones (no timer job). The same Full access token covers it. Who may act: the person who captured the snapshot,
+  the pubset owner, the company's Administrators and `GLOBAL_ADMIN`.
+- A capture is refused when a Project already has a live snapshot with a later report date (per Project Number).
 
 **Turn it on**
 
@@ -1040,7 +1047,9 @@ Full server steps: tbown guide, section 20.
 
 Each snapshot carries a `field_version` (now 5: Projects keyed by Project Number, with the `project_numbers` and
 `project_list` fields of the trend Strapi; rebuild and deploy `tbtrend-strapi` from its repo before Cloud; 5 adds the
-Project Finish milestone columns on the Project rows, no Strapi change). Versions before 4
+Project Finish milestone columns on the Project rows, no Strapi change). The **Trend archive** collection came after layout 5:
+rebuild and deploy `tbtrend-strapi` before the Cloud version that has the Archive and Recycle bin tabs; until then those
+tabs say the archive is not there yet, and everything else works. Versions before 4
 are skipped and not listed; delete old ones in the trend Strapi admin (Content Manager → Trend snapshot) if you no longer need them.
 Columns are named after the source field (`tbMDProjectNumber` → `project_number`); the list is
 `lib/trend/fields.js` in helpapp, kept identical to tbrunp `scripts/config/trendFields.js`.

@@ -153,7 +153,10 @@ Answer:
 
 `status` is `captured` (new) or `replaced` (an unlabelled snapshot of the same pubset and report date was
 replaced; labelled ones are kept, `keptLabelled` counts them). Errors `{ error }`: 400 bad body, 403 the pubset
-cannot be read with this login, 409 Trend not ticked on the pubset (or Strapi lacks `trend_capture`), 422 no report
+cannot be read with this login, 409 Trend not ticked on the pubset (or Strapi lacks `trend_capture`), 409 with
+`reportDateBehind: [{ number, name, lastReportDate }]` and `reportDate` when a Project already has a live snapshot with a
+later report date (Jim, 17 Dec 2026; per Project Number, nothing saved; `lastReportDate` of `trend-numbers` lets the app
+show it before Capture), 422 no report
 date, no bars, or no Project with its own Project Number (with `skipped`), 502 / 503 Strapi or the trend store.
 
 ## `trend-numbers`

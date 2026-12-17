@@ -792,4 +792,14 @@ touches:
   hours + cost, Costbars cost + hours, Agilebars hours only. SPI / SPI(t) / CPI: Green >= 0.95, Yellow >= 0.90, Red below.
   No live point: the chart's Report Date line is the snapshot's `report_date` (apStatusDate); the run date is shown.
   Tests: `tests/trend-ev.mjs` (in `test:trend`), `tests/trend-ev-app.mjs` (in `test:trend:app`). Help: Cloud Publishing Guide 14.
+- **Archive and recycle bin** (Jim, 17 Dec 2026; plan: tbcdn `Project Trends Delete Archive and Recycle Bin Plan.md`): trend
+  Strapi collection `trend-archives` (snapshot fields + `state` archived|deleted, `moved_at`, `moved_by`, `original_id`,
+  `reason`). `/trends` tabs Snapshots / Archive / Recycle bin (`TrendArchiveTabs.jsx`); `/api/trend/archive` (GET list, POST
+  archive|delete), `/api/trend/restore`, `/api/trend/recycle-bin/empty`. Store calls `lib/trend/archive.js` (copy, then
+  delete the original, the copy is removed again if that fails); pure rules `lib/trend/archiveRules.js`: `canActOn` =
+  GLOBAL_ADMIN, `captured_by`, pubset `owner`, Administrator of the snapshot's Customer ID; deleted = restorable 7 days;
+  Empty removes only rows deleted more than 7 days ago (GLOBAL_ADMIN too, `everywhere` for all organisations). Excel
+  `archived=1` (Include archived tick; column `snapshot_state`); EV answers `missing` (a note under the chart).
+- **Report date only moves forward** (Jim, 17 Dec 2026): `trend-capture` answers 409 (`reportDateBehind`) when a Project
+  Number already has a live snapshot with a later report date (`reportDateProblems`); the app's popup shows it first.
 - Tests: `npm run test:trend` (no network); after a build `npm run test:trend:app` (both Strapis stubbed).

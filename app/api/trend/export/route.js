@@ -2,11 +2,13 @@
 // (lib/trend/access.js): every snapshot is checked against it again before a row is written. Sheets: About,
 // Bar history, Project history, Metadata, Snapshots (lib/trend/workbook.js).
 // Query: customer_id (global admin only), project (a Project Number: only its rows, from any pubset),
-// ids (comma list of snapshot ids), from / to.
+// ids (comma list of snapshot ids), from / to, archived=1 (also the archived snapshots, Jim 17 Dec 2026; never the
+// recycle bin).
 import ExcelJS from 'exceljs'
 import { trendRequest, isoParam } from '@/lib/trend/request'
 import { snapshotInTenant } from '@/lib/trend/access'
 import { listSnapshots, getSnapshot, TrendStoreError } from '@/lib/trend/store'
+import { listArchive, getArchive } from '@/lib/trend/archive'
 import { normalizeProjectNumber } from '@/lib/trend/fields'
 import { pickProjectSnapshots, usableVersion } from '@/lib/trend/projects'
 import { newTrendWorkbook, addSnapshot, aboutRows, cellValue, isDateColumn, MAX_SNAPSHOTS } from '@/lib/trend/workbook'
@@ -25,12 +27,19 @@ export async function GET(request) {
   const to = isoParam(params.get('to'))
   const wb = newTrendWorkbook()
   const project = normalizeProjectNumber(params.get('project'))
+  const includeArchived = params.get('archived') === '1'
   try {
     // the tenant's list is the only source of ids: an id from the browser that is not in it is ignored
     const listed = await listSnapshots(cfg, filter, { projectNumber: project || undefined, from, to })
+    if (includeArchived) {
+      const inRange = (a) => (!from || String(a.report_date) >= from) && (!to || String(a.report_date) <= to)
+      const archived = (await listArchive(cfg, filter, { state: 'archived', projectNumber: project || undefined })).filter(inRange)
+      listed.push(...archived.map(a => ({ ...a, archived: true })))
+      listed.sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)) || String(b.captured_at).localeCompare(String(a.captured_at)))
+    }
     const list = project ? pickProjectSnapshots(listed) : listed.filter(s => usableVersion(s.field_version))
     const wanted = new Set(String(params.get('ids') || '').split(',').map(s => s.trim()).filter(Boolean))
-    let picked = wanted.size ? list.filter(s => wanted.has(s.documentId)) : list
+    let picked = wanted.size ? list.filter(s => wanted.has(s.documentId) || s.archived) : list
     if (!picked.length) return Response.json({ error: 'No snapshots to download for that choice' }, { status: 404 })
     if (picked.length > MAX_SNAPSHOTS) {
       wb.skipped.push(`${picked.length - MAX_SNAPSHOTS} older snapshots: past the limit of ${MAX_SNAPSHOTS} per download`)
@@ -38,9 +47,9 @@ export async function GET(request) {
     }
     // oldest first in the sheets
     for (const s of [...picked].reverse()) {
-      const snap = await getSnapshot(cfg, s.documentId)
+      const snap = s.archived ? await getArchive(cfg, s.documentId) : await getSnapshot(cfg, s.documentId)
       if (!snapshotInTenant(filter, snap)) continue
-      addSnapshot(wb, snap, { project })
+      addSnapshot(wb, snap, { project, state: s.archived ? 'archived' : 'live' })
     }
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500
@@ -52,7 +61,7 @@ export async function GET(request) {
   const about = book.addWorksheet('About')
   about.addRows(aboutRows(wb, {
     madeBy: user?.email, madeAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
-    tenant: filter.customerId || filter.owner, from, to, project,
+    tenant: filter.customerId || filter.owner, from, to, project, includeArchived,
   }))
   about.getColumn(1).width = 26
   about.getColumn(2).width = 90

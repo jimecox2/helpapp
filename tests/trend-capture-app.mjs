@@ -49,7 +49,8 @@ const trend = await new Promise(res => {
     for await (const c of req) body += c
     if (req.method === 'GET' && url.searchParams.get('filters[Customer_id][$eq]')) {
       const cid = url.searchParams.get('filters[Customer_id][$eq]')
-      const rows = snapshots.filter(x => x.Customer_id === cid)
+      const has = url.searchParams.get('filters[project_numbers][$contains]')
+      const rows = snapshots.filter(x => x.Customer_id === cid && (!has || String(x.project_numbers || '').includes(has)))
       return send(200, { data: rows.map(({ bars, metadata, projects, ...small }) => small), meta: { pagination: { page: 1, pageCount: 1 } } })
     }
     if (req.method === 'GET') {
@@ -148,6 +149,17 @@ try {
   assert.deepEqual((await nums.json()).numbers.map(n => [n.number, n.name]), [['PNX001', 'Technology Upgrades'], ['PNX002', 'Replace Windows with Linux Mint']])
   assert.equal((await fetch(`${onBase}/api/ai/trend-numbers`)).status, 401)
   assert.equal((await fetch(`${offBase}/api/ai/trend-numbers`, { headers: { Authorization: 'Bearer jwt-pm' } })).status, 404)
+
+  // A trend only moves forward (Jim, 17 Dec 2026): PNX001 already has a later live snapshot, so nothing is captured.
+  snapshots.push({ documentId: 'later1', Customer_id: 'TB-TEST000001', pubset_id: 99, pubset_name: 'Other', report_date: '2026-10-05',
+    field_version: 5, project_numbers: '|PNX001|', project_list: [{ number: 'PNX001', name: 'Technology Upgrades' }], captured_at: '2026-10-05T10:00:00Z' })
+  const behind = await capture(onBase, { pubsetId: 7 })
+  assert.equal(behind.status, 409)
+  const why = await behind.json()
+  assert.deepEqual(why.reportDateBehind, [{ number: 'PNX001', name: 'Technology Upgrades', lastReportDate: '2026-10-05' }])
+  assert.match(why.error, /Report date 21-Sep-2026 is before the last snapshot of PNX001 \(05-Oct-2026\)/)
+  assert.equal(snapshots.length, 3, 'nothing saved')
+  snapshots.pop()
 
   // No Project with a number: nothing stored, the app is told which ones.
   const keep = pubset.tbmdjoined

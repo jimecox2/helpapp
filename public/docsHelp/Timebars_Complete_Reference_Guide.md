@@ -8989,6 +8989,7 @@ After you **Publish** a pubset with Trend ticked, a popup asks **Capture a trend
 A message confirms the Project Numbers and how many bars were captured. Rules:
 
 - The snapshot is taken against the **report date** (status date) of the published data, not today's date.
+- **The report date only moves forward.** If a Project already has a snapshot with a later report date, its row turns red, **Capture** stays off and the popup says why: each snapshot is a point in time, and an earlier one would break the Earned Value line and the history. Set the report date back to that date or later, publish and capture again. If the later snapshot was wrong, delete it on the Trends page first (archived and deleted snapshots do not count). The Publish itself is never stopped by this.
 - One snapshot is kept per pubset per report date. Capturing again on the same report date **replaces** the earlier snapshot, unless that one has a label: labelled snapshots are always kept.
 - **Re-Publish** and **Bulk Update** never capture a snapshot. Only an ordinary Publish does.
 - Risks, issues and change requests are left out of the bar rows.
@@ -9018,11 +9019,35 @@ Nobody ever sees another company's snapshots.
 | **Bar history** | bar, per snapshot | Hierarchy ID, type, parent bar, project, owner, dates, hours, cost, percent complete, baseline and variances, health scores |
 | **Project history** | project, per snapshot | The project's totals plus project fields such as project manager, executive sponsor, product, the scoring numbers, bar counts and the Project Finish milestone (date, baseline date, slip in work days, bars finishing after it) |
 | **Metadata** | bar, per snapshot | Every metadata field, one column each (many columns stay empty, so the layout is the same every time) |
-| **Snapshots** | snapshot | Project Numbers, pubset, report date, label, who captured it and when, bar count |
+| **Snapshots** | snapshot | Project Numbers, pubset, report date, label, who captured it and when, bar count, and `snapshot_state` (live, or archived) |
 
 With one Project picked, the sheets hold only that Project's rows. Each row starts with `report_date` and `project_number` and carries key columns (`snapshot_key`, `bar_key`, `pubset_key`) so you can build pivot tables, charts or Power BI / Excel data models across report dates. A bar keeps the same `tb_id` in every snapshot.
 
 > **Tip:** to see a project's trend, filter **Project history** on one `project_number` and chart a column such as percent complete or forecast cost against `report_date`.
+
+#### Archive, Delete and the Recycle Bin
+
+The Trends page has three tabs: **Snapshots**, **Archive** and **Recycle bin**.
+
+- **Archive**: tick snapshots on the Snapshots tab and click **Archive**. They move to the Archive tab and stay there until someone restores them.
+- **Delete**: tick snapshots and click **Delete**. They move to the **Recycle bin** and can be restored for **7 days**.
+- **Restore**: on the Archive or Recycle bin tab, tick and click **Restore**. A snapshot cannot come back if the pubset already has another snapshot of the same report date and label; delete or archive that one first.
+- **Empty recycle bin** removes for good only the snapshots deleted more than 7 days ago. Nothing is removed on a timer: only this button does it, and it asks first.
+
+Who may archive, delete and restore a snapshot:
+
+| Who | Which snapshots |
+|-----|-----------------|
+| The person who captured it | Their own captures |
+| The pubset's owner | Snapshots of their pubsets |
+| An **Administrator** | Every snapshot of their company |
+| Timebars Ltd. staff (`GLOBAL_ADMIN`) | Any company, one at a time; they can also empty the recycle bin of every company at once (still only snapshots deleted more than 7 days ago) |
+
+Everyone else sees the Archive and Recycle bin tabs of their company read only.
+
+> **Warning: don't take snapshots out of a running Project.** Each snapshot is one point on the Project's Earned Value chart and one row of its history in Excel. Taking one out of the middle leaves a gap: the chart joins the points on either side, so the curves look smoother than what really happened, and the SPI / CPI trend loses that report date. Archive or delete only a snapshot that is wrong (for example captured with the wrong report date) or when the Project is closed. The confirm dialog shows, for each Project, whether you are taking out its latest point or one from the middle of its history.
+
+Archived and deleted snapshots are left out of the **Earned Value** report, which then shows a note such as *1 snapshot of this Project is in the recycle bin*. They are also left out of the Excel download, unless you tick **Include archived** next to **Download Excel** (archived only; the recycle bin is never included).
 
 #### Earned Value Report
 

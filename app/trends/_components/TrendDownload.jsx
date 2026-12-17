@@ -2,21 +2,12 @@
 // The Trends page's snapshot table and Excel download. Data: /api/trend/snapshots and /api/trend/export (the tenant
 // rule is applied on the server; customer_id is only used for a global admin). Trend history follows the Project
 // Number (Jim, 16 Dec 2026): pick a Project to see its snapshots from any pubset.
+// Archive, Delete (recycle bin, 7 days) and Restore (Jim, 17 Dec 2026): /api/trend/archive, /api/trend/restore,
+// /api/trend/recycle-bin/empty. The buttons only hide what the server would refuse; every check runs there again.
 import { useCallback, useEffect, useState } from 'react'
+import TrendArchiveTabs, { MoveDialog } from './TrendArchiveTabs'
+import { fmtDate, when } from './format'
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-// 'YYYY-MM-DD' -> '28-Sep-2026', the date format the apps use
-const fmtDate = (v) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''))
-  return m ? `${m[3]}-${MONTHS[Number(m[2]) - 1]}-${m[1]}` : ''
-}
-const when = (v) => {
-  if (!v) return ''
-  const d = new Date(v)
-  if (Number.isNaN(d.getTime())) return ''
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${pad(d.getDate())}-${MONTHS[d.getMonth()]}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 const input = 'rounded-md border border-gray-300 px-2 py-1.5 text-sm'
 
 export default function TrendDownload({ all }) {
@@ -27,6 +18,10 @@ export default function TrendDownload({ all }) {
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [tab, setTab] = useState('snapshots')
+  const [includeArchived, setIncludeArchived] = useState(false)
+  const [moving, setMoving] = useState('')   // 'archive' | 'delete' while the confirm dialog is open
 
   const query = (f, extra = {}) => new URLSearchParams(Object.fromEntries(Object.entries({ ...f, ...extra }).filter(([, v]) => v)))
 
@@ -63,7 +58,7 @@ export default function TrendDownload({ all }) {
   const download = async () => {
     setDownloading(true); setError('')
     try {
-      const res = await fetch(`/api/trend/export?${query(filters, { ids: [...ticked].join(',') })}`, { cache: 'no-store' })
+      const res = await fetch(`/api/trend/export?${query(filters, { ids: [...ticked].join(','), archived: includeArchived ? '1' : '' })}`, { cache: 'no-store' })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         throw new Error(body.error || `The server answered ${res.status}`)
@@ -82,6 +77,31 @@ export default function TrendDownload({ all }) {
   }
 
   const needOrg = all && !filters.customer_id
+  const tickedRows = rows.filter(r => ticked.has(r.id))
+  const mayMove = tickedRows.length > 0 && tickedRows.every(r => r.canAct)
+  const orgQuery = filters.customer_id ? `?customer_id=${encodeURIComponent(filters.customer_id)}` : ''
+
+  const move = async (action, reason) => {
+    setError(''); setNotice('')
+    try {
+      const res = await fetch(`/api/trend/archive${orgQuery}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [...ticked], action, reason }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (body.error) throw new Error(body.error)
+      const n = (body.done || []).length
+      const where = action === 'archive' ? 'the archive' : 'the recycle bin (restorable for 7 days)'
+      setNotice(`${n} snapshot${n === 1 ? '' : 's'} moved to ${where}.`)
+      if ((body.refused || []).length) setError(`Not moved: ${body.refused.map(x => x.why).join('; ')}`)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setMoving('')
+      load(filters)
+    }
+  }
+
+  const TABS = [['snapshots', 'Snapshots'], ['archived', 'Archive'], ['deleted', 'Recycle bin']]
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
@@ -105,19 +125,46 @@ export default function TrendDownload({ all }) {
         <label className="flex flex-col text-sm text-gray-700">to
           <input type="date" className={input} value={filters.to} disabled={needOrg} onChange={e => set('to', e.target.value)} />
         </label>
+        <label className="ml-auto flex items-center gap-2 text-sm text-gray-700" title="Archived snapshots are added to the workbook (Snapshots sheet: snapshot_state = archived). The recycle bin never is.">
+          <input type="checkbox" checked={includeArchived} onChange={e => setIncludeArchived(e.target.checked)} data-testid="include-archived" /> Include archived
+        </label>
         <button
           type="button"
           onClick={download}
           disabled={needOrg || downloading || !rows.length}
-          className="ml-auto rounded-md bg-tbBlue px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-800 disabled:opacity-50"
+          className="rounded-md bg-tbBlue px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-800 disabled:opacity-50"
         >
           {downloading ? 'Making the workbook…' : ticked.size ? `Download Excel (${ticked.size} ticked)` : `Download Excel (all ${rows.length})`}
         </button>
       </div>
 
       {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {notice && <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 border-b border-gray-200" role="tablist">
+        {TABS.map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setNotice(''); setError('') }}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === k ? 'border-tbBlue text-tbBlue' : 'border-transparent text-gray-600 hover:text-gray-900'}`}>
+            {label}
+          </button>
+        ))}
+        {tab === 'snapshots' && (
+          <div className="ml-auto flex gap-2 pb-1">
+            <button type="button" disabled={!mayMove} onClick={() => setMoving('archive')} data-testid="archive-ticked"
+              title={tickedRows.length && !mayMove ? 'Only the person who captured a snapshot, the pubset owner or an Administrator may archive it' : 'Move the ticked snapshots to the archive'}
+              className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50">Archive</button>
+            <button type="button" disabled={!mayMove} onClick={() => setMoving('delete')} data-testid="delete-ticked"
+              title={tickedRows.length && !mayMove ? 'Only the person who captured a snapshot, the pubset owner or an Administrator may delete it' : 'Move the ticked snapshots to the recycle bin (restorable for 7 days)'}
+              className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Delete</button>
+          </div>
+        )}
+      </div>
+
+      {moving && <MoveDialog action={moving} rows={tickedRows} projects={data.projects} onCancel={() => setMoving('')} onConfirm={(reason) => move(moving, reason)} />}
+
+      {tab !== 'snapshots' && <TrendArchiveTabs state={tab} all={all} customerId={filters.customer_id} needOrg={needOrg} onChanged={() => load(filters)} />}
+
+      {tab === 'snapshots' && <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
@@ -142,7 +189,7 @@ export default function TrendDownload({ all }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </div>
   )
 }
