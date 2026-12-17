@@ -299,9 +299,9 @@ export default function EarnedValueReport({ all }) {
                         label={markerLabel('⚑ Re-baselined', changeText(f, unit), '#b45309', -8)} />
                     ))}
                     <ReferenceLine x={ts(latest.reportDate)} stroke="#111827" strokeWidth={2} label={markerLabel('Report Date', REPORT_DATE_HELP, '#111827', 26)} />
-                    <ReferenceLine x={ts(latest.baselineFinish)} stroke="#2519cc" strokeDasharray="4 4" label={markerLabel(fromMs ? 'Finish milestone (baseline)' : 'Baseline finish', fromMs ? `"${rep.finishMilestone.name}" in the baseline: the planned finish, where PV reaches BAC` : "The Project's baseline finish (no baselined Project Finish milestone)", '#2519cc')} />
+                    <ReferenceLine x={ts(latest.baselineFinish)} stroke="#2519cc" strokeDasharray="4 4" label={markerLabel(fromMs ? 'Finish milestone (baseline)' : 'Baseline finish', fromMs ? `"${rep.finishMilestone.name}" in the baseline: the planned finish, where PV reaches BAC` : "The Project's baseline finish (no baselined Project Finish milestone)", '#2519cc', fromMs ? 112 : 12)} />
                     {latest.projectedFinish && <ReferenceLine x={ts(latest.projectedFinish)} stroke="#ef4444" strokeDasharray="4 4" label={markerLabel('Projected (ES)', 'Earned Schedule forecast: baseline start + planned duration / SPI(t)', '#ef4444')} />}
-                    {latest.forecastFinish && <ReferenceLine x={ts(latest.forecastFinish)} stroke="#5C4033" strokeDasharray="2 4" label={markerLabel(fromMs ? 'Finish milestone (now)' : 'App forecast', fromMs ? `"${rep.finishMilestone.name}" today: its current date in the app` : "The Project bar's own forecast finish in the app", '#5C4033')} />}
+                    {latest.forecastFinish && <ReferenceLine x={ts(latest.forecastFinish)} stroke="#5C4033" strokeDasharray="2 4" label={markerLabel(fromMs ? 'Finish milestone (now)' : 'App forecast', fromMs ? `"${rep.finishMilestone.name}": its current date in the app` : "The Project bar's own forecast finish in the app", '#5C4033', fromMs ? 112 : 12)} />}
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
