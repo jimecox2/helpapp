@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic'
 
 const json = (request, data, status = 200) => new Response(JSON.stringify(data), {
   status,
-  headers: { ...corsHeaders(request), 'Content-Type': 'application/json' },
+  headers: { ...corsHeaders(request), 'Content-Type': 'application/json', 'Cache-Control': 'no-store, private' },
 })
 
 const PUBSET_FIELDS = ['name', 'owner', 'Customer_id', 'source_product', 'trend_capture', 'tb', 'tbmdjoined', 'tbadminpanel', 'tbbaseline']

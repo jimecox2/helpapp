@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 
 const json = (request, data, status = 200) => new Response(JSON.stringify(data), {
   status,
-  headers: { ...corsHeaders(request), 'Content-Type': 'application/json' },
+  headers: { ...corsHeaders(request), 'Content-Type': 'application/json', 'Cache-Control': 'no-store, private' },
 })
 const strapiBase = () => (process.env.STRAPI_URL || API_URL || '').replace(/\/+$/, '')
 
