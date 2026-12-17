@@ -130,10 +130,13 @@ async function excel({ rep, unit, product, pubsets, project, runAt, by, older })
     ['Unit', unit === 'cost' ? 'Cost' : 'Hours'],
     ['Run on', `${runAt.replace('T', ' ').slice(0, 16)} UTC${by ? `, by ${by}` : ''}`],
     ['Summary', rep.summary || (rep.noBaseline ? 'No baseline: take a baseline (BL01) to see Earned Value.' : '')],
+    ['Finish', rep.finishSource === 'milestone' && rep.finishMilestone
+      ? `From the Project Finish milestone "${rep.finishMilestone.name}": its baseline date is the planned finish, its current date the forecast finish.`
+      : rep.finishWarning || "From the Project bar's own dates."],
     ['Report Date', 'The status date of the pubset when the snapshot was captured (apStatusDate in its admin panel).'],
     ['Colours', `SPI, SPI(t) and CPI: Green ${INDEX_GREEN.toFixed(2)} and over, Yellow ${INDEX_RED.toFixed(2)} to ${INDEX_GREEN.toFixed(2)}, Red under ${INDEX_RED.toFixed(2)}.`],
     ['Actuals', 'Actual hours and cost are calculated by the scheduling engine from the report date, not booked from timesheets: CPI shows the forecast against the baseline.'],
-    ['How it is made', "BAC, EV and AC come from the Project row (rolled up in the app): BAC = its baseline, EV = BAC x its % complete, AC = its actuals. The PV curve's shape comes from the baselines of the bars below the Project, scaled to end at BAC."],
+    ['How it is made', "BAC, EV and AC come from the Project row (rolled up in the app): BAC = its baseline, EV = BAC x its % complete, AC = its actuals. The PV curve's shape comes from the baselines of the bars below the Project, scaled to end at BAC on the Project Finish milestone's baseline date (the Project's baseline finish when there is none)."],
     ['Baseline changes', 'Each report date is measured against the baseline in effect on that date; past rows are never recalculated. See the Baselines sheet.'],
     ['Work days', 'Monday to Friday.'],
     ...(older ? [['Left out', `${older} older snapshots, past the limit of ${MAX_EV_SNAPSHOTS}`]] : []),

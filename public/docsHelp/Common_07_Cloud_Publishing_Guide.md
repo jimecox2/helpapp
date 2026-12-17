@@ -925,6 +925,7 @@ Every Project you trend also needs a **Project Finish milestone**: a milestone (
 - If a Project has no such milestone, or it is not in the active baseline (BL01), **Publish stops** and the message says what to add. Nothing is published until it is fixed.
 - The milestone is not locked: move it like any other milestone as the plan changes. Each snapshot keeps its date, its baseline date and how many work days it has slipped.
 - If several milestones match, the latest one counts. No bar should finish after it; the capture popup shows the finish date and counts any bars that do.
+- It is the Project's finish everywhere: the **Earned Value** report plans to its baseline date and shows its current date as the forecast finish, and **Critical Path Analysis** (in the app, Report Menu → Project) measures float against it and walks the longest path back from it. Without it, both use the Project bar's finish and show a warning.
 
 ### Turning Capture On for a Pubset
 
@@ -993,7 +994,7 @@ Your licence decides the product: **Timebars** opens in Hours with a Cost switch
 #### What you see
 
 - **Summary**: for example *3 work days behind (SPI(t) 0.80). Projected finish 06-Feb-2026 against baseline 30-Jan-2026. Forecast hours 13% over budget.* After a baseline change it adds *Re-baselined 1 time (latest 28-Jan-2026): BAC +120 h, finish +10 work days.* SPI, SPI(t) and CPI get the usual Green / Yellow / Red: **Green** 0.95 and over, **Yellow** 0.90 to 0.95, **Red** under 0.90.
-- **S curve**: PV (planned value, the solid blue curve), EV (earned value) and AC (actual) at each report date, BAC as a dashed step line, and lines for the **Report Date**, the baseline finish, the projected finish (Earned Schedule) and the app's own forecast finish. Hover over any label for what it means.
+- **S curve**: PV (planned value, the solid blue curve), EV (earned value) and AC (actual) at each report date, BAC as a dashed step line, and lines for the **Report Date**, the **Project Finish milestone** in the baseline (the planned finish, where PV reaches BAC) and today (its current date), and the projected finish (Earned Schedule). These dates set the length of the chart. A Project with no baselined Project Finish milestone uses the Project bar's baseline and forecast finish instead, and the report says so in a yellow note. Hover over any label for what it means.
 - **Earlier baselines** (after a baseline change): each earlier plan's PV curve dashed and grey, drawn up to the day it was replaced, and an orange **⚑ Re-baselined** flag at each change. Hover over the flag for when, who, the note, and BAC and finish before and after. The **Show earlier baselines** tick hides the grey curves.
 - **Baseline history**: every baseline the Project has had (BL01 in effect, BL02 and up earlier) with when it was set, by whom, its note, its finish and its BAC.
 - **Table**: one row per report date with the Baseline set date, BAC and BAC change, PV, EV, AC, SV, SPI, CV, CPI, ES date, SV(t) in work days, SPI(t), projected finish, app forecast finish, baseline finish and finish change, EAC, VAC, TCPI, % planned and % earned. A row where the baseline changed is marked **⚑ re-baselined**. Hover over a heading for its meaning.

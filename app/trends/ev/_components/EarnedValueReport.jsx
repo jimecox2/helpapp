@@ -130,6 +130,7 @@ export default function EarnedValueReport({ all }) {
 
   const rep = data && unit ? data.series[unit] : null
   const latest = rep?.latest || null
+  const fromMs = rep?.finishSource === 'milestone' && !!rep?.finishMilestone
 
   const chart = useMemo(() => {
     if (!rep || rep.noBaseline) return null
@@ -241,6 +242,11 @@ export default function EarnedValueReport({ all }) {
             </p>
           ) : (
             <>
+              {rep.finishWarning && (
+                <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert" data-testid="ev-finish-warning">
+                  {rep.finishWarning}
+                </p>
+              )}
               <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
                 <p className="text-gray-900">{rep.summary}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -253,9 +259,9 @@ export default function EarnedValueReport({ all }) {
                   <div><dt className="text-gray-500">EV / PV</dt><dd>{amount(latest.ev)} / {amount(latest.pv)}</dd></div>
                   <div><dt className="text-gray-500">Schedule variance</dt><dd>{amount(latest.sv)}{latest.svt !== null ? `, ${Math.round(latest.svt)} work days` : ''}</dd></div>
                   <div><dt className="text-gray-500">EAC</dt><dd>{amount(latest.eac)}</dd></div>
-                  <div><dt className="text-gray-500">Baseline finish</dt><dd>{fmtDate(latest.baselineFinish)}</dd></div>
+                  <div><dt className="text-gray-500">{fromMs ? 'Finish milestone, baseline' : 'Baseline finish'}</dt><dd>{fmtDate(latest.baselineFinish)}</dd></div>
                   <div><dt className="text-gray-500">Projected finish (ES)</dt><dd>{fmtDate(latest.projectedFinish) || '—'}</dd></div>
-                  <div><dt className="text-gray-500">App forecast finish</dt><dd>{fmtDate(latest.forecastFinish) || '—'}</dd></div>
+                  <div><dt className="text-gray-500">{fromMs ? 'Finish milestone, forecast' : 'App forecast finish'}</dt><dd>{fmtDate(latest.forecastFinish) || '—'}</dd></div>
                   <div><dt className="text-gray-500">% planned / earned</dt><dd>{fmt(latest.pctPlanned, 'pct')} / {fmt(latest.pctEarned, 'pct')}</dd></div>
                 </dl>
               </div>
@@ -287,9 +293,9 @@ export default function EarnedValueReport({ all }) {
                         label={markerLabel('⚑ Re-baselined', changeText(f, unit), '#b45309', -8)} />
                     ))}
                     <ReferenceLine x={ts(latest.reportDate)} stroke="#111827" strokeWidth={2} label={markerLabel('Report Date', REPORT_DATE_HELP, '#111827', 26)} />
-                    <ReferenceLine x={ts(latest.baselineFinish)} stroke="#2519cc" strokeDasharray="4 4" label={markerLabel('Baseline finish', 'The last baseline finish of the bars below the Project', '#2519cc')} />
+                    <ReferenceLine x={ts(latest.baselineFinish)} stroke="#2519cc" strokeDasharray="4 4" label={markerLabel(fromMs ? 'Finish milestone (baseline)' : 'Baseline finish', fromMs ? `"${rep.finishMilestone.name}" in the baseline: the planned finish, where PV reaches BAC` : "The Project's baseline finish (no baselined Project Finish milestone)", '#2519cc')} />
                     {latest.projectedFinish && <ReferenceLine x={ts(latest.projectedFinish)} stroke="#ef4444" strokeDasharray="4 4" label={markerLabel('Projected (ES)', 'Earned Schedule forecast: baseline start + planned duration / SPI(t)', '#ef4444')} />}
-                    {latest.forecastFinish && <ReferenceLine x={ts(latest.forecastFinish)} stroke="#5C4033" strokeDasharray="2 4" label={markerLabel('App forecast', "The Project bar's own forecast finish in the app", '#5C4033')} />}
+                    {latest.forecastFinish && <ReferenceLine x={ts(latest.forecastFinish)} stroke="#5C4033" strokeDasharray="2 4" label={markerLabel(fromMs ? 'Finish milestone (now)' : 'App forecast', fromMs ? `"${rep.finishMilestone.name}" today: its current date in the app` : "The Project bar's own forecast finish in the app", '#5C4033')} />}
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -356,7 +362,7 @@ export default function EarnedValueReport({ all }) {
           )}
           <p className="text-xs text-gray-500">
             BAC, EV and AC come from the Project row as rolled up in the app (EV = BAC x the Project&apos;s % complete); the
-            bars below the Project only shape the PV curve, scaled to end at BAC. Each report date is measured against the
+            bars below the Project only shape the PV curve, scaled to end at BAC on the Project Finish milestone&apos;s baseline date. Each report date is measured against the
             baseline in effect on that date. Work days are Monday to Friday. Actual hours and cost are calculated by the
             scheduling engine from the report date, not booked from timesheets, so CPI compares the forecast with the baseline. Colours: Green {INDEX_GREEN.toFixed(2)} and over, Yellow {INDEX_RED.toFixed(2)} to {INDEX_GREEN.toFixed(2)}, Red under {INDEX_RED.toFixed(2)}.
             {data.older ? ` ${data.older} older snapshots are left out (limit 200).` : ''}

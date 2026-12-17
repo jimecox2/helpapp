@@ -222,4 +222,21 @@ assert.deepEqual(pickProjectSnapshots(list).map(x => x.documentId), ['c', 'd', '
   'one per report date and label: the one captured last wins; the labelled one is kept')
 assert.equal(projectByNumber({ projects: [{ tb_id: 'X', project_number: 'PNX001' }] }, 'pnx001').tb_id, 'X')
 
+// The Project Finish milestone (field version 5) sets the finish: its baseline date ends the plan, its date is the forecast
+{
+  const ms = { finish_milestone_id: 'M', finish_milestone_name: 'Project Finish', finish_milestone_date: '2026-02-13', finish_milestone_baseline: '2026-02-06' }
+  const withMs = earnedValueReport([snap('2026-01-16', [project({ percent_complete: 50 }), t1(), t2()], '', ms)], 'P', 'hours')
+  assert.equal(withMs.finishSource, 'milestone'); assert.equal(withMs.finishWarning, '')
+  assert.equal(withMs.latest.baselineFinish, '2026-02-06', "the milestone's baseline date, not the Project's 30-Jan")
+  assert.equal(withMs.latest.forecastFinish, '2026-02-13', "the milestone's date, not the Project bar's 20-Feb")
+  assert.equal(withMs.latest.plannedDays, 25, 'the plan runs to the milestone: 5 Jan to 6 Feb')
+  assert.equal(withMs.curve[withMs.curve.length - 1].date, '2026-02-06'); assert.equal(withMs.curve[withMs.curve.length - 1].pv, 200)
+  const none = earnedValueReport([snap('2026-01-16', [project({ percent_complete: 50 }), t1(), t2()])], 'P', 'hours')
+  assert.equal(none.finishSource, 'project'); assert.match(none.finishWarning, /milestone is missing/)
+  assert.equal(none.latest.baselineFinish, '2026-01-30'); assert.equal(none.latest.forecastFinish, '2026-02-20')
+  const notBl = earnedValueReport([snap('2026-01-16', [project({ percent_complete: 50 }), t1(), t2()], '', { ...ms, finish_milestone_baseline: null })], 'P', 'hours')
+  assert.equal(notBl.finishSource, 'project'); assert.match(notBl.finishWarning, /"Project Finish" is not in the baseline/)
+  assert.ok(EV_COLUMNS.some(([k]) => k === 'finishSource'))
+}
+
 console.log('trend-ev: all passed')

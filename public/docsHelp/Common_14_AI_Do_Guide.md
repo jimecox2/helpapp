@@ -145,7 +145,7 @@ After a Run that changes the schedule, AI Do lists what changed:
 - **links broken**: a task that now starts before its predecessor finishes;
 - tasks newly on **negative float**;
 - a **longest path** that got longer, and the date it now ends;
-- **work past the project finish**: work that now ends after the Project bar.
+- **work past the project finish**: work that now ends after the Project Finish milestone (a milestone named, for example, *Project Finish* or *Contract Finish*), or after the Project bar when there is none.
 
 The float of every activity in the projects the Run touched is saved, so the Critical Path Analysis
 report (Report Menu → Project) and the grids show the new numbers.
