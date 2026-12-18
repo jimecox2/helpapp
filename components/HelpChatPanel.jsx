@@ -115,6 +115,13 @@ const HELP_DOCS = {
     path: '/docsHelp/Common_07_Cloud_Publishing_Guide.md',
     priority: 16,
   },
+  'earned-value.md': {
+    title: 'Earned Value with Timebars Ltd. Products',
+    category: 'Common Help Files',
+    products: ['TB', 'AB', 'CB'],
+    path: '/docsHelp/Earned_Value_With_TimebarsLtd_Products.md',
+    priority: 16,
+  },
   'personal-dashboard-guide.md': {
     title: 'Cloud Reports & Dashboard',
     category: 'Common Help Files',
