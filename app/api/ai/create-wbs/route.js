@@ -220,6 +220,7 @@ The user is not technical - interpret their ask with the judgment of a seasoned 
 
 PARENT CONTEXT (new rows go under this item):
 ${parentSummary}
+${charterFieldsBlock(parent)}
 
 EXISTING CHILDREN OF THE PARENT (do not duplicate these names):
 ${existingChildren}
@@ -272,6 +273,34 @@ IMPORTANT:
   child's tbSelfKey2 to say which new row is its parent.
 - All numeric fields plain numbers (no $ signs, no commas).
 - tbMDWBS is TEXT, not a number - quote it and keep every dot.`;
+}
+
+// Charter fields of the parent that the user has filled in (Jim, 18 Dec 2026): the WBS build
+// judges the work from any of them, not only Description and Objectives & Scope. Empty fields
+// are left out; each is capped so a long charter cannot crowd out the user's ask.
+const CHARTER_FIELDS = [
+  ['tbMDExecutiveSummary', 'Executive Summary'],
+  ['tbMDBackgroundInfo', 'Background'],
+  ['tbMDProblemOpportunity', 'Problem / Opportunity'],
+  ['tbMDSuccessCriteria', 'Success Criteria'],
+  ['tbMDKeyProjectMetrics', 'Key Project Metrics'],
+  ['tbMDOptionsAnalysis', 'Options Analysis'],
+];
+const CHARTER_FIELD_MAX_CHARS = 1500;
+
+function charterFieldsBlock(parent) {
+  const lines = CHARTER_FIELDS
+    .map(([field, label]) => {
+      const text = stripHtml(parent[field] || '').replace(/\s+/g, ' ');
+      if (!text) return '';
+      return `- ${label}: ${text.length > CHARTER_FIELD_MAX_CHARS ? text.slice(0, CHARTER_FIELD_MAX_CHARS) + '...' : text}`;
+    })
+    .filter(Boolean);
+  if (!lines.length) return '';
+  return `
+OTHER FILLED-IN FIELDS OF THE PARENT (use them to judge what work is needed; the
+user's ask below still wins where they differ):
+${lines.join('\n')}`;
 }
 
 // --- Helper: strip HTML tags ---
