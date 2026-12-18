@@ -96,6 +96,13 @@ This is where most people begin, using the **Get Started** bar.
 
 **Result:** new **Work Packages (Sub-Projects, L3)** are created under the Project, each containing the **Tasks (L4)** and **Milestones** needed.
 
+**What the AI reads from the Project:** fill these in first for a better breakdown.
+- **Main fields:** Description, Objectives and Scope, Implementation Approach and Capabilities Needed. The breakdown is based on these.
+- **More about the work** (each can add work the AI would otherwise miss): Constraints / Assumptions, Key Dependencies, Success Criteria, Prerequisites Checklist, Next Steps, Compliance Requirement, Regulatory Approvals, External Integrations, Vendor Dependencies, Scope Commentary, WBS Description and Stakeholder Description. In Agilebars, also Acceptance Criteria and Definition of Ready.
+- **Size:** Budget Hours and Budget Cost (the Tasks' hours aim to add up to roughly the Budget Hours), Size, Estimation Class, ROM Estimate, Team Size, Project Type and Initiative Type.
+
+Fields that say *why* the project exists (Executive Summary, Background, Problem / Opportunity, Options Analysis, benefits and financials) are not used for the breakdown. Your own text in the box always wins.
+
 **Also on the Project status form:** a **Resource Plan** button. Click it any time to generate the generic-role Resource Plan on demand (handy if you didn't tick the box when the project was first created).
 
 ---
@@ -109,6 +116,8 @@ This is where most people begin, using the **Get Started** bar.
 4. Click **Create**.
 
 **Result:** **Tasks (L4)** and **Milestones** are created under the Work Package (up to six tasks per package), optionally staffed with people.
+
+The AI reads the same fields from the Work Package as it does from a Project (see above), plus the **main fields of its Project** (Description, Objectives and Scope, Implementation Approach, Capabilities Needed). That way, a Work Package with little text of its own still gets Tasks that fit the Project.
 
 **Also on the Work Package status form:** a **Create Allocations** button. Click it to staff the Work Package's **existing** Tasks with people — useful when you created the tasks earlier without ticking the "assign people" box. (If the Work Package has no tasks yet, the assistant will tell you to create tasks first.)
 

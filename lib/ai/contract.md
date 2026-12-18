@@ -13,7 +13,7 @@ Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by
 | `do` | `scripts/aido/aiDoBar.js` | AI Do: plan actions from the user's words (below) |
 | `help` | `scripts/ai/askHelp.js` | AI Help Assistant: answer from the help files |
 | `create-project` | `scripts/ai/aiCreateProject.js`, `aiCreateUpdateFields.js` | Projects under a Portfolio; Project charter fields |
-| `create-wbs` | `scripts/ai/aiCreateWbs.js` | Work Packages, Tasks, Milestones, Risks |
+| `create-wbs` | `scripts/ai/aiCreateWbs.js` | Work Packages, Tasks, Milestones, Risks. `contextData.wbsFields` `{ core, supporting, sizing }` and, for `taskChildren`, `contextData.projectFields` `{ tbID, tbName, core }`: the bar's fields as plain text, picked by tbrunp `scripts/ai/aiCreateWbsFields.js`, labelled in `lib/ai/prompts/wbsFields.js` (Jim, 18 Dec 2026). Without them (an older app) the prompt uses `parentData` Description and Objectives and Scope |
 | `staff-tasks` | `scripts/ai/aiCreateStaffing.js` | People on Tasks |
 | `resource-plan` | `scripts/ai/aiCreateResourcePlan.js` | Generic-role resource plan under a Project (L2) or Work Package (L3). Request: `projectData`, `resourcePool`, `level` (`Project` or `Sub-Project`), `userAsk` (what the plan should lean on; the app waits for it), `keyText` (the row's text fields, plain, each capped) |
 | `bcase` | `scripts/ai/timebars-gemini-bcase.js` | Business case fill |
