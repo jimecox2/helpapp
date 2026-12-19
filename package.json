@@ -25,6 +25,9 @@
     "test:trend:app": "node --no-warnings tests/trend-capture-app.mjs && node --no-warnings --import ./tests/aliasLoader.mjs tests/trend-export-app.mjs && node --no-warnings tests/trend-ev-app.mjs",
     "test:aido-eval": "node --no-warnings tests/aido-eval-offline.mjs",
     "test:aido-charter": "node --no-warnings tests/aido-charter-prompt.mjs",
+    "test:wbs-fields": "node --no-warnings tests/wbs-fields-prompt.mjs",
+    "test:staff-generic": "node --no-warnings tests/staff-generic-prompt.mjs",
+    "test:wbs-file": "node --no-warnings tests/wbs-file-prompt.mjs",
     "eval:aido": "node --no-warnings tools/aiDoEval.mjs"
   },
   "dependencies": {

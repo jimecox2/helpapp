@@ -1,0 +1,69 @@
+# AI Guide: Running Notes (for the combined AI help file)
+
+Developer notes, not a help guide (not in `public/docsHelp/`, not in the registry). Kept up to date while
+AI features change, so the combined user guide can be written from them. Started 19 Dec 2026.
+
+## Plan for the combined guide (at the end of the AI Create thread)
+
+- Rename `public/docsHelp/Common_14_AI_Do_Guide.md` to one AI guide (working name
+  `Common_14_AI_Guide.md`, "AI in Timebars: AI Do, AI Create and AI Help") with three parts:
+  1. **AI Do**: today's Common_14 sections 1-10.
+  2. **AI Create**: today's Common_06 sections "Getting Started" to "Tips" (levels L1-L4, staffing, files).
+  3. **AI Help**: Common_06 "The Ask AI Help Assistant" and troubleshooting.
+  Plus one shared part: where to open each (bar menu, top nav), login, limits, Undo, troubleshooting.
+- Common_06 then goes (or becomes a short pointer). Steps: registry `lib/help/helpDocs.js` (Common_06 and
+  Common_14 rows), `HelpChatPanel.jsx` list if listed there, tbrunp `scripts/ai/helpDocsLoader.js`,
+  links from other guides (`npm run check:help` finds them), `npm run toc`, Complete Reference Guide
+  recipes (`tools/buildCompleteGuides.py`) and PDFs.
+
+## Where each feature opens
+
+- Bar right-click menu (tbrunp `scripts/aido/barMenu.js`): AI Do, AI Help Assistant, AI Create Assistant,
+  Create Resource Plan (L2), Create Allocations… (L3, opens the AI Create popup set to Allocations).
+- AI Help is also on the top nav.
+
+## AI Create (tbrunp `scripts/ai/askAiCreate.js`, helpapp `/api/ai/create-*`, `staff-tasks`)
+
+- **L1 Portfolio**: "Create the Project Bar" or "Create the whole Project" (WPs, Tasks, Milestones, no
+  Allocations: add them later with Create Allocations). "Project from a document" (`/api/ai/generate`).
+- **L2 Project, Build the WBS**: the AI reads the Project's fields, grouped:
+  core (Description, Objectives & Scope, Implementation Approach, Capabilities Needed), supporting
+  (constraints, dependencies, criteria, compliance, vendors, stakeholders; Agile fields in Agilebars only),
+  sizing (Budget Hours, Budget Cost and the like). Not sent: Options Analysis, Executive Summary,
+  Background, Problem / Opportunity, Key Project Metrics. Add file / Insert sample are hidden here.
+  Tick-box "Write the AI-drafted scope" (always ticked at start): the AI also writes a scope summary into
+  Objectives & Scope; the old text is kept under "Previous Text <date>", the new one under
+  "AI-drafted scope, <date>, please review". Undo on the toast.
+- **L2 Project, Build the WBS from a file**: the file is the only source of bars (the Project's fields are
+  not used to make bars). Files: .docx, .xlsx, .csv, .md, .txt (an old .doc: save as .docx). Notes can be
+  typed with the file. Up to 150 rows shown in a preview before saving; a bigger file is sent Work Package
+  by Work Package. The preview says how many file items were placed / not placed. Estimate hours go
+  exactly into Budget Hours; Budget Cost only from the file (WP or Task), never on an Allocation, never
+  hours x rate. A WP budget is split over its Tasks. Option "Assign Generic roles": adds Generic
+  Allocations (sizing below).
+- **L3 Work Package**: Create the Tasks (also reads the Project's core fields). "Create Allocations - for
+  Tasks that have none": choice Generic roles (default) or named People, plus notes. Skips Tasks that are
+  allocated or 100% complete.
+- **Generic role sizing (code, not AI)**: 8-hour day, 50% time on, Tasks at most 4 weeks (20 work days).
+  More than 80 hours: another Allocation. Window too short: raise % up to 100, then add Allocations. The AI
+  only picks 1-3 Generic roles per Task (and hours when a Task has no budget).
+- L4 Task: assign people.
+
+## AI Do (tbrunp `scripts/aido/`, helpapp `/api/ai/do`)
+
+- Covered in Common_14 today (scheduling engine rules, allocation hours, paste rows, What changed,
+  critical path, Undo, voice and mic check, limits 2000 characters, risks/sprints/portfolio).
+
+## AI Help (tbrunp `scripts/ai/askHelp.js`, helpapp `/api/ai/help`)
+
+- Answers only from the help guides in `public/docsHelp/`; Common_06 sections "The Ask AI Help Assistant".
+
+## Admin facts (in Administrators_Guide 19.4 / 19.5)
+
+- All routes on `gemini-2.5-flash`, set in code (`lib/ai/provider.js` ROUTE_MODELS). No settings for the
+  sizing rules. 300 s timeout for long builds; a big file makes several calls (30 per minute per address).
+
+## Change log
+
+- 19 Dec 2026: WBS field groups, AI-drafted scope, Build the WBS from a file, Generic role Allocations,
+  Create Allocations popup, Word (.docx) files. Admin Guide route table brought up to date.

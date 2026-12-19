@@ -3,6 +3,8 @@
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
 import { generateJson } from '@/lib/ai/gemini'
 import { parseOrRaw } from '@/lib/ai/json'
+import { wbsFieldsBlock, hasWbsFields } from '@/lib/ai/prompts/wbsFields'
+import { constructFilePrompt } from '@/lib/ai/prompts/wbsFromFile'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,11 +24,14 @@ export async function POST(request) {
     if (request.method === 'POST') {
       const body = await request.json();
       userAsk = body.userAsk || "";
-      mode = ["wpChildren", "projectRisks"].includes(body.mode) ? body.mode : "taskChildren";
+      mode = ["wpChildren", "projectRisks", "wpFromFile"].includes(body.mode) ? body.mode : "taskChildren";
       contextData = body.contextData || {};
     }
 
-    const dynamicPrompt = constructWbsPrompt(userAsk, mode, contextData);
+    // wpFromFile (Jim, 19 Dec 2026): Build the WBS from a file - the document drives the bars.
+    const dynamicPrompt = mode === "wpFromFile"
+      ? constructFilePrompt(userAsk, contextData)
+      : constructWbsPrompt(userAsk, mode, contextData);
 
     // A full project WBS (up to ~40 rows with prose) plus gemini-2.5-flash
     // thinking tokens easily exceeds 8192 and truncates the JSON mid-row.
@@ -55,6 +60,10 @@ function constructWbsPrompt(userAsk, mode, contextData) {
   const existingChildren = (contextData.childrenSummary?.items || [])
     .map(c => `- ${c.tbID}: ${c.tbName} (${c.tbType})`).join('\n') || "(none)";
 
+  // The app sends the bar's fields as plain text (wbsFields); an older app sent only parentData.
+  const descriptionLines = hasWbsFields(contextData.wbsFields) ? '' : `- Parent Description: ${stripHtml(parent.tbMDDescription || "")}
+- Parent Objectives and Scope: ${stripHtml(parent.tbMDObjectivesAndScope || "")}
+`;
   const parentSummary = `
 - Parent ID: ${parent.tbID || ""}
 - Parent Type: ${mode === "taskChildren" ? "Sub-Project / WorkPackage (L3)" : "Project (L2)"}
@@ -62,9 +71,7 @@ function constructWbsPrompt(userAsk, mode, contextData) {
 - Parent Start: ${parent.tbStart || ""}
 - Parent Finish: ${parent.tbFinish || ""}
 - Parent Duration (work days): ${parent.tbDuration || ""}
-- Parent Description: ${stripHtml(parent.tbMDDescription || "")}
-- Parent Objectives and Scope: ${stripHtml(parent.tbMDObjectivesAndScope || "")}
-- Portfolio Description: ${stripHtml(contextData.portfolioDescription || "")}
+${descriptionLines}- Portfolio Description: ${stripHtml(contextData.portfolioDescription || "")}
 - Status/Report Date (treat as today): ${statusDate}`;
 
   // --- Mode projectRisks: extract KNOWN risks from the user's text ---
@@ -220,7 +227,7 @@ The user is not technical - interpret their ask with the judgment of a seasoned 
 
 PARENT CONTEXT (new rows go under this item):
 ${parentSummary}
-${charterFieldsBlock(parent)}
+${wbsFieldsBlock(contextData.wbsFields, contextData.projectFields)}
 
 EXISTING CHILDREN OF THE PARENT (do not duplicate these names):
 ${existingChildren}
@@ -241,10 +248,10 @@ GENERAL RULES:
 - Estimate tbWork (hours) per Task realistically from scope; use 0 when
   there is no basis.
 - If the user gives explicit counts, names or dates, use them exactly.
-
+${scopeSummaryRule(mode, contextData)}
 REQUIRED OUTPUT FORMAT - return ONLY valid JSON:
 {
-  "_control": { "notes": "one sentence on your breakdown rationale" },
+  "_control": { "notes": "one sentence on your breakdown rationale" },${scopeSummaryJson(mode, contextData)}
   "rows": [
     {
       "tbID": "temporary key for this response only, e.g. 'wp1' or 'wp1_task2' - the app assigns the real ID on save",
@@ -275,32 +282,23 @@ IMPORTANT:
 - tbMDWBS is TEXT, not a number - quote it and keep every dot.`;
 }
 
-// Charter fields of the parent that the user has filled in (Jim, 18 Dec 2026): the WBS build
-// judges the work from any of them, not only Description and Objectives & Scope. Empty fields
-// are left out; each is capped so a long charter cannot crowd out the user's ask.
-const CHARTER_FIELDS = [
-  ['tbMDExecutiveSummary', 'Executive Summary'],
-  ['tbMDBackgroundInfo', 'Background'],
-  ['tbMDProblemOpportunity', 'Problem / Opportunity'],
-  ['tbMDSuccessCriteria', 'Success Criteria'],
-  ['tbMDKeyProjectMetrics', 'Key Project Metrics'],
-  ['tbMDOptionsAnalysis', 'Options Analysis'],
-];
-const CHARTER_FIELD_MAX_CHARS = 1500;
+// Build the WBS (L2) can also write an AI-drafted scope into Objectives and Scope (Jim, 19 Dec 2026):
+// the app asks with contextData.writeScope and puts the answer under a dated heading, keeping the
+// old text under "Previous Text" (tbrunp scripts/ai/aiCreateWbsFields.js aiDraftedScopeText).
+const wantsScope = (mode, contextData) => mode === 'wpChildren' && contextData?.writeScope === true;
 
-function charterFieldsBlock(parent) {
-  const lines = CHARTER_FIELDS
-    .map(([field, label]) => {
-      const text = stripHtml(parent[field] || '').replace(/\s+/g, ' ');
-      if (!text) return '';
-      return `- ${label}: ${text.length > CHARTER_FIELD_MAX_CHARS ? text.slice(0, CHARTER_FIELD_MAX_CHARS) + '...' : text}`;
-    })
-    .filter(Boolean);
-  if (!lines.length) return '';
+function scopeSummaryRule(mode, contextData) {
+  if (!wantsScope(mode, contextData)) return '';
   return `
-OTHER FILLED-IN FIELDS OF THE PARENT (use them to judge what work is needed; the
-user's ask below still wins where they differ):
-${lines.join('\n')}`;
+SCOPE SUMMARY (scopeSummary): write the Project's scope as it follows from the Work Packages
+you create, for the Objectives and Scope field: one sentence of objective, then short "- "
+bullets: the main deliverables (one per Work Package), then "Out of scope:" with anything the
+fields or the ask leave out. Plain text, no headings, at most about 1500 characters.
+`;
+}
+
+function scopeSummaryJson(mode, contextData) {
+  return wantsScope(mode, contextData) ? '\n  "scopeSummary": "the scope summary described above",' : '';
 }
 
 // --- Helper: strip HTML tags ---

@@ -46,7 +46,7 @@ Last updated: 2 November 2026.
 | **Website (tbwww)** | Sales, sign-up, profile and orders. | `tbwwwp` container |
 | **Database** | PostgreSQL for Strapi (public image). | Container or managed service |
 | **OpenProject** | Optional sync partner (Tier-3). | Separate service |
-| **AI service (helpapp)** | Next.js container with six routes (`/api/ai/*`) that call Google Gemini; it holds the Gemini key and checks the user's login (section 19.5). | `tbhelpapp` container, reached by the app's nginx over the Docker network `tbnet` |
+| **AI service (helpapp)** | Next.js container whose AI routes (`/api/ai/*`) call Google Gemini; it holds the Gemini key and checks the user's login (section 19.5). | `tbhelpapp` container, reached by the app's nginx over the Docker network `tbnet` |
 | **Timebars Cloud (helpapp)** | Enterprise and Personal dashboards, notifications (Pushover, SMS via Twilio) plus a cron job, and the AI service above. | `tbhelpapp` container + host cron |
 | **Email** | Registration and account email sent by Strapi via SendGrid. | SendGrid (external) |
 | **Payments** | Licence purchases on the sales site via Stripe, recorded in Strapi. | Stripe (external) |
@@ -1176,21 +1176,42 @@ each server (section 5). Tags are build dates; every server pins one (`tbown/VER
 4. Turn on billing if usage will pass the free tier, and set a budget alert.
 5. The key goes **only** into helpapp's `.env.local` (19.5), `chmod 600` — never into the app, any `.env` the app reads, or git.
 
-The AI routes use the `gemini-2.5-flash` model (set in each route file in helpapp).
+The AI routes use the `gemini-2.5-flash` model. The model is set in code, not in a setting: `ROUTE_MODELS` in helpapp `lib/ai/provider.js` (a route not listed there uses `GEMINI_MODEL` in `lib/ai/gemini.js`).
 
 ### 19.5 AI service (helpapp container)
 
-The AI features (Ask AI help, AI Create, Project Charter fill) run in the **helpapp** container
+The AI features (AI Do, AI Create, AI Help and Project Charter fill) run in the **helpapp** container
 (`jimecox807/tbhelpapp`, Next.js), with the `gemini-2.5-flash` model.
 
 | Route | What it does | Browser call site in `tbrunp` |
 |---|---|---|
-| `/api/ai/create-project` | L1 → create a Project (also fills Charter fields) | `scripts/ai/aiCreateProject.js`, `aiCreateUpdateFields.js` |
-| `/api/ai/create-wbs` | Project / WP → WBS, tasks, milestones | `scripts/ai/aiCreateWbs.js` |
-| `/api/ai/staff-tasks` | assign people to tasks | `scripts/ai/aiCreateStaffing.js` |
-| `/api/ai/resource-plan` | resource plan with generic roles | `scripts/ai/aiCreateResourcePlan.js` |
+| `/api/ai/do` | AI Do: plans the actions for a typed or spoken request (the app runs them) | `scripts/aido/aiDoBar.js` |
+| `/api/ai/rewrite` | AI Do: rewrite a text field (spelling and grammar by default) | `scripts/aido/actions.js` |
+| `/api/ai/portfolio-review` | AI Do: Costbars portfolio review and analysis | `scripts/aido/actionsPortfolio.js` |
+| `/api/ai/size-cards` | AI Do: size sprint cards | `scripts/aido/actionsSprint.js` |
+| `/api/ai/create-project` | AI Create L1: the Project bar, or the whole Project (no Allocations); also fills Charter fields | `scripts/ai/aiCreateProject.js`, `aiCreateUpdateFields.js` |
+| `/api/ai/create-wbs` | AI Create L2 / L3: Build the WBS (and the AI-drafted scope), Build the WBS from a file, Create the Tasks | `scripts/ai/aiCreateWbs.js`, `aiCreateWbsFromFile.js` |
+| `/api/ai/staff-tasks` | AI Create: Allocations for Tasks, named people or Generic roles | `scripts/ai/aiCreateStaffing.js`, `aiCreateGenericAllocs.js` |
+| `/api/ai/resource-plan` | AI Create: resource plan with Generic roles | `scripts/ai/aiCreateResourcePlan.js` |
+| `/api/ai/generate` | AI Create L1: Project from a document | `scripts/ai/aiCreateFromDocument.js` |
+| `/api/ai/samples` | AI Create: the Insert sample list (GET, files in `public/projectArtifacts`) | `scripts/ai/aiCreateInput.js` |
 | `/api/ai/bcase` | fill Project Charter / business case | `scripts/ai/timebars-gemini-bcase.js` |
-| `/api/ai/help` | Ask AI help answers from `docsHelp/` | `scripts/ai/askHelp.js` |
+| `/api/ai/help` | AI Help answers from `docsHelp/` | `scripts/ai/askHelp.js` |
+| `/api/ai/publish-alert` | Project Alerts after a Publish (Auto Alert; no Gemini call) | `scripts/tbAutoAlert.js` |
+| `/api/ai/trend-capture`, `/api/ai/trend-numbers` | Project trends: store a snapshot, list Project Numbers (no Gemini call) | `scripts/tbTrendCapture.js` |
+
+The JSON of every route is in helpapp `lib/ai/contract.md`.
+
+**AI Create rules that live in code (no settings).** Generic role Allocations are sized by the app, not
+by the AI: an 8-hour day, 50% time on, Tasks of at most 4 weeks (20 work days); over 80 hours a Task gets
+another Allocation, and when the Task is too short the % is raised up to 100 before another Allocation is
+added (tbrunp `scripts/ai/aiCreateSizing.js`). Build the WBS from a file previews up to 150 rows at once
+and sends a bigger file Work Package by Work Package, one call each. Files are read in the browser
+(.docx, .xlsx, .csv, .md, .txt); only their text goes to helpapp.
+
+**Timeouts and limits.** A long WBS build streams its answer from Gemini for up to 300 seconds, which is
+also the app's nginx `proxy_read_timeout` for `/ai/` (`deploy/nginx/ai-proxy.conf`); keep any proxy in
+front of it at least as long. A big file makes several calls, each counted by the per-minute limit below.
 
 **How a request travels.** The browser posts to `/ai/<route>` on the app's own address. The app's nginx
 (`deploy/nginx/ai-proxy.conf`) forwards it to `http://tbhelpapp:3010/api/ai/<route>` over the

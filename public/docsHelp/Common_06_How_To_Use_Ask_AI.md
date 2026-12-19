@@ -84,17 +84,45 @@ This is where most people begin, using the **Get Started** bar.
 
 > 💡 The more you tell it — scope, goals, timeline, budget, who is involved — the more specific and useful the result.
 
+**Create the whole Project** (the second option) builds the Charter fields, Work Packages, Tasks, Milestones and Risks from your documents in one go, with a preview before anything is saved. It does **not** create Allocations: afterwards, right-click each Work Package and use **Create Allocations** to build the resource-loaded schedule one Work Package at a time (see 3️⃣ below).
+
 ---
 
 ### 2️⃣ From a Project (L2): create Work Packages, Tasks and Milestones
 
-1. Click the **ID** of the Project bar, then the **✨ sparkle icon**.
-2. Describe how the project should be broken down (for example: *"Break this into a design phase, a build phase, and a testing phase"*). If you are not specific, the AI uses sensible project-management judgment.
-3. Optional tick-box:
-   - **Assign people to the Tasks (Human resources)** — after the Tasks are created, the AI also assigns the best-fit **real person** from your Resource Pool to each Task (see *Assigning people* below).
-4. Click **Create**.
+There are two ways to build the WBS. Pick the one that matches how well the scope is already defined.
 
-**Result:** new **Work Packages (Sub-Projects, L3)** are created under the Project, each containing the **Tasks (L4)** and **Milestones** needed.
+#### Build the WBS (the scope is short or not written yet)
+
+1. Click the **ID** of the Project bar, then the **✨ sparkle icon**, and keep **Build the WBS** selected.
+2. Describe how the project should be broken down (for example: *"Break this into a design phase, a build phase, and a testing phase"*). If you are not specific, the AI uses the Project's fields and sensible project-management judgment.
+3. Tick-boxes:
+   - **Write the AI-drafted scope into Objectives and Scope** (ticked) — after the build, Objectives and Scope gets a scope summary under the heading **"AI-drafted scope, (date), please review"**. Any text already in the field is kept above it under **"Previous Text (date)"**. Review it and edit it to suit.
+   - **Assign people to the Tasks (Human resources)** — the AI also assigns the best-fit **real person** from your Resource Pool to each Task (see *Assigning people* below).
+4. Click **Create**. Undo on the toast removes the new rows and puts Objectives and Scope back.
+
+**Result:** new **Work Packages (Sub-Projects, L3)** are created under the Project, each containing the **Tasks (L4)** and **Milestones** needed. In this option there is no Add file button: the AI works from the Project's fields and your text.
+
+#### Build the WBS from a file (the scope is defined by your estimating team or a contract)
+
+1. Select **Build the WBS from a file**.
+2. Click **📎 Add file** (or drop the file on the box): your scope of supply or estimate as **.docx** (Word), **.xlsx**, **.csv**, **.md** or **.txt**. An old Word **.doc** must be saved as .docx first. Type any notes above or below it, for example *"group by discipline"*.
+3. Optional: **Assign Generic roles** — each new Task also gets Generic role Allocations sized from its Budget Hours (see *How Generic roles are sized* below).
+4. Click **Build from file**. Check the preview and the coverage line (for example *"42 scope items found, 40 placed, 2 not placed: …"*), then click **Insert**, or **Cancel** to change the file.
+
+How the file is used:
+- **The bars come from the file only.** Every scope item becomes a Work Package or Task; nothing is invented. The Project's fields are used only to name and order the phases.
+- **Hours and cost go into Budget Hours and Budget Cost exactly**, on the row that carries them (usually the Work Package). A Work Package's hours are shared over its Tasks.
+- A WBS or item number in the file is copied into the WBS No field as written.
+- Tasks last at most 4 weeks; longer work is split into parts.
+- Up to 150 rows at a time. A bigger file is built one Work Package group at a time, with one preview at the end.
+
+**What the AI reads from the Project:** fill these in first for a better breakdown.
+- **Main fields:** Description, Objectives and Scope, Implementation Approach and Capabilities Needed. The breakdown is based on these.
+- **More about the work** (each can add work the AI would otherwise miss): Constraints / Assumptions, Key Dependencies, Success Criteria, Prerequisites Checklist, Next Steps, Compliance Requirement, Regulatory Approvals, External Integrations, Vendor Dependencies, Scope Commentary, WBS Description and Stakeholder Description. In Agilebars, also Acceptance Criteria and Definition of Ready.
+- **Size:** Budget Hours and Budget Cost (the Tasks' hours aim to add up to roughly the Budget Hours), Size, Estimation Class, ROM Estimate, Team Size, Project Type and Initiative Type.
+
+Fields that say *why* the project exists (Executive Summary, Background, Problem / Opportunity, Options Analysis, benefits and financials) are not used for the breakdown. Your own text in the box always wins.
 
 **Also on the Project status form:** a **Resource Plan** button. Click it any time to generate the generic-role Resource Plan on demand (handy if you didn't tick the box when the project was first created).
 
@@ -110,7 +138,20 @@ This is where most people begin, using the **Get Started** bar.
 
 **Result:** **Tasks (L4)** and **Milestones** are created under the Work Package (up to six tasks per package), optionally staffed with people.
 
-**Also on the Work Package status form:** a **Create Allocations** button. Click it to staff the Work Package's **existing** Tasks with people — useful when you created the tasks earlier without ticking the "assign people" box. (If the Work Package has no tasks yet, the assistant will tell you to create tasks first.)
+The AI reads the same fields from the Work Package as it does from a Project (see above), plus the **main fields of its Project** (Description, Objectives and Scope, Implementation Approach, Capabilities Needed). That way, a Work Package with little text of its own still gets Tasks that fit the Project.
+
+**Create Allocations** (right-click the Work Package bar, or the option in this dialog) adds Allocations to the Work Package's **existing** Tasks that have none and are not complete. A popup lets you choose:
+- **Generic roles** — the AI picks the roles for each Task, and the hours are sized from the Task's **Budget Hours** (else its hours, else an AI estimate).
+- **People** — real people by role, skill and availability (a Generic role when nobody fits).
+
+Type any notes (for example *"a Business Analyst on the requirements Tasks"*) and click **Create Allocations**. Undo is on the toast. This is how you build a resource-loaded schedule one Work Package at a time.
+
+#### How Generic roles are sized
+
+- An 8-hour day (or the role's own calendar) at **50%** time on, inside the Task's dates.
+- One role at 50% over 4 weeks carries 80 hours. Above that, a second role (or the same role twice) is added. For example, 160 hours becomes two Allocations of 80 hours each.
+- When a Task is too short for its hours at 50%, the % is raised first (up to 100%), and then another role is added.
+- The Allocations' hours add up to the budget. Their cost comes from each role's pay rate, so you can compare it with the Budget Cost before you take a baseline.
 
 ---
 
