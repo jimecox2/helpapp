@@ -47,10 +47,18 @@ AI features change, so the combined user guide can be written from them. Started
 - **Generic role sizing (code, not AI)**: 8-hour day, 50% time on, Tasks at most 4 weeks (20 work days).
   More than 80 hours: another Allocation. Window too short: raise % up to 100, then add Allocations. The AI
   only picks 1-3 Generic roles per Task (and hours when a Task has no budget).
+- **Predecessors in AI Create** (L2 Build the WBS, Build from a file, L1 whole Project): finish-to-start
+  links only from a "depends on" column in the file or from the user's own words ("create the delivery
+  task and the on site milestone and link them"), never from row order. Task / Milestone follow Task /
+  Milestone. A linked Milestone moves to its Task's finish. The preview shows "after <name>". A delay of
+  the Task then pushes the Milestone later (engine).
 - L4 Task: assign people.
 
 ## AI Do (tbrunp `scripts/aido/`, helpapp `/api/ai/do`)
 
+- New 19 Dec: setDuration ("make every task that begins with Delivery 7 days", "add 3 days to"),
+  where.nameStartsWith; predecessors on Milestones and Risk / Issue / CR rows (Task or Milestone before
+  them); pairs by name ("each On Site task follows its Delivery task").
 - Covered in Common_14 today (scheduling engine rules, allocation hours, paste rows, What changed,
   critical path, Undo, voice and mic check, limits 2000 characters, risks/sprints/portfolio).
 
@@ -67,3 +75,5 @@ AI features change, so the combined user guide can be written from them. Started
 
 - 19 Dec 2026: WBS field groups, AI-drafted scope, Build the WBS from a file, Generic role Allocations,
   Create Allocations popup, Word (.docx) files. Admin Guide route table brought up to date.
+  Later the same day: whole Project keeps its Project bar; Charter fill error fixed; AI Do setDuration and
+  wider predecessors; AI Create links.
