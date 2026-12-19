@@ -4,6 +4,7 @@ import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
 import { generateJson } from '@/lib/ai/gemini'
 import { parseOrRaw } from '@/lib/ai/json'
 import { wbsFieldsBlock, hasWbsFields } from '@/lib/ai/prompts/wbsFields'
+import { constructFilePrompt } from '@/lib/ai/prompts/wbsFromFile'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,11 +24,14 @@ export async function POST(request) {
     if (request.method === 'POST') {
       const body = await request.json();
       userAsk = body.userAsk || "";
-      mode = ["wpChildren", "projectRisks"].includes(body.mode) ? body.mode : "taskChildren";
+      mode = ["wpChildren", "projectRisks", "wpFromFile"].includes(body.mode) ? body.mode : "taskChildren";
       contextData = body.contextData || {};
     }
 
-    const dynamicPrompt = constructWbsPrompt(userAsk, mode, contextData);
+    // wpFromFile (Jim, 19 Dec 2026): Build the WBS from a file - the document drives the bars.
+    const dynamicPrompt = mode === "wpFromFile"
+      ? constructFilePrompt(userAsk, contextData)
+      : constructWbsPrompt(userAsk, mode, contextData);
 
     // A full project WBS (up to ~40 rows with prose) plus gemini-2.5-flash
     // thinking tokens easily exceeds 8192 and truncates the JSON mid-row.
