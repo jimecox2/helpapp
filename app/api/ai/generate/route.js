@@ -86,7 +86,7 @@ export async function POST(request) {
     const rows = toCreateRows(data)
     if (!rows.length) throw new Error('The AI found nothing to create in this text.')
     // Notes about filling in blank metadata records matter for a file, not to the user here.
-    const said = notes.filter(n => !/tbMetaData record/.test(n)).join(' ')
+    const said = notes.filter(n => !/tbMetaData record|Attached \d+ Project|Dummy Portfolio/.test(n)).join(' ')
     return json(request, { success: true, _control: { notes: said }, rows })
   } catch (error) {
     console.error('generate failed:', error.message)

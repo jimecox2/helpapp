@@ -28,6 +28,7 @@
     "test:wbs-fields": "node --no-warnings tests/wbs-fields-prompt.mjs",
     "test:staff-generic": "node --no-warnings tests/staff-generic-prompt.mjs",
     "test:wbs-file": "node --no-warnings tests/wbs-file-prompt.mjs",
+    "test:generate": "node --no-warnings tests/generate-project-root.mjs",
     "eval:aido": "node --no-warnings tools/aiDoEval.mjs"
   },
   "dependencies": {
