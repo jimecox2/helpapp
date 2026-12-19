@@ -32,6 +32,11 @@ t('4-week Tasks, row cap, coverage and batch note', () => {
 t('no batch note for a single call', () => {
   assert.ok(!constructFilePrompt(doc, { batch: { index: 1, count: 1 } }).includes('part 1 of 1'))
 })
+t('links only from a depends-on column or the user\'s words', () => {
+  assert.ok(p.includes('PREDECESSORS'))
+  assert.ok(p.includes('NEVER link rows just because of their order'))
+  assert.ok(p.includes('"tbPredecessor"'))
+})
 
 if (failed) { console.log(`${failed} failed`); process.exit(1) }
 console.log('all passed')

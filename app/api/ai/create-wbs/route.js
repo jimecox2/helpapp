@@ -5,6 +5,8 @@ import { generateJson } from '@/lib/ai/gemini'
 import { parseOrRaw } from '@/lib/ai/json'
 import { wbsFieldsBlock, hasWbsFields } from '@/lib/ai/prompts/wbsFields'
 import { constructFilePrompt } from '@/lib/ai/prompts/wbsFromFile'
+import { LINK_RULE, LINK_JSON } from '@/lib/ai/prompts/links'
+
 
 export const dynamic = 'force-dynamic'
 
@@ -248,6 +250,7 @@ GENERAL RULES:
 - Estimate tbWork (hours) per Task realistically from scope; use 0 when
   there is no basis.
 - If the user gives explicit counts, names or dates, use them exactly.
+${LINK_RULE}
 ${scopeSummaryRule(mode, contextData)}
 REQUIRED OUTPUT FORMAT - return ONLY valid JSON:
 {
@@ -256,6 +259,7 @@ REQUIRED OUTPUT FORMAT - return ONLY valid JSON:
     {
       "tbID": "temporary key for this response only, e.g. 'wp1' or 'wp1_task2' - the app assigns the real ID on save",
       "tbSelfKey2": "parent tbID per the LEVEL RULES above",
+      ${LINK_JSON},
       "tbType": "'Sub-Project' | 'Task' | 'Milestone'",
       "tbName": "Concise professional name",
       "tbStart": "dd-MMM-yyyy",

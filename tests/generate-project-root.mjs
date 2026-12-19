@@ -28,3 +28,17 @@ assert.ok(notes.some(n => /Attached 1 Project/.test(n)))
 const r2 = normalizeGeneratedData({ tbTimebars: [{ tbID: 'P', tbName: 'Solo', tbType: 'Project', tbSelfKey2: '' }] })
 assert.equal(r2.data.tbTimebars.find(b => b.tbType === 'Project').tbSelfKey2, r2.data.tbTimebars[0].tbID)
 console.log('generate-project-root: 2 checks passed')
+
+// Links follow the renumbered ids; a link to nothing is dropped (Jim, 19 Dec 2026).
+{
+  const { data } = normalizeGeneratedData({ tbTimebars: [
+    { tbID: 'PJ1', tbName: 'P', tbType: 'Project', tbSelfKey2: '' },
+    { tbID: 'd', tbName: 'Delivery', tbType: 'Task', tbSelfKey2: 'PJ1' },
+    { tbID: 'm', tbName: 'On site', tbType: 'Milestone', tbSelfKey2: 'PJ1', tbPredecessor: 'd' },
+    { tbID: 'x', tbName: 'Other', tbType: 'Task', tbSelfKey2: 'PJ1', tbPredecessor: 'ghost' },
+  ] })
+  const by = Object.fromEntries(data.tbTimebars.map(b => [b.tbName, b]))
+  assert.equal(by['On site'].tbPredecessor, by.Delivery.tbID)
+  assert.equal(by.Other.tbPredecessor, '')
+  console.log('generate-project-root: links remapped')
+}
