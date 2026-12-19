@@ -106,7 +106,7 @@ There are two ways to build the WBS. Pick the one that matches how well the scop
 #### Build the WBS from a file (the scope is defined by your estimating team or a contract)
 
 1. Select **Build the WBS from a file**.
-2. Click **📎 Add file** (or drop the file on the box): your scope of supply or estimate as **.xlsx**, **.csv**, **.md** or **.txt**. Type any notes above or below it, for example *"group by discipline"*.
+2. Click **📎 Add file** (or drop the file on the box): your scope of supply or estimate as **.docx** (Word), **.xlsx**, **.csv**, **.md** or **.txt**. An old Word **.doc** must be saved as .docx first. Type any notes above or below it, for example *"group by discipline"*.
 3. Optional: **Assign Generic roles** — each new Task also gets Generic role Allocations sized from its Budget Hours (see *How Generic roles are sized* below).
 4. Click **Build from file**. Check the preview and the coverage line (for example *"42 scope items found, 40 placed, 2 not placed: …"*), then click **Insert**, or **Cancel** to change the file.
 
