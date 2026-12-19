@@ -244,10 +244,10 @@ GENERAL RULES:
 - Estimate tbWork (hours) per Task realistically from scope; use 0 when
   there is no basis.
 - If the user gives explicit counts, names or dates, use them exactly.
-
+${scopeSummaryRule(mode, contextData)}
 REQUIRED OUTPUT FORMAT - return ONLY valid JSON:
 {
-  "_control": { "notes": "one sentence on your breakdown rationale" },
+  "_control": { "notes": "one sentence on your breakdown rationale" },${scopeSummaryJson(mode, contextData)}
   "rows": [
     {
       "tbID": "temporary key for this response only, e.g. 'wp1' or 'wp1_task2' - the app assigns the real ID on save",
@@ -276,6 +276,25 @@ IMPORTANT:
   child's tbSelfKey2 to say which new row is its parent.
 - All numeric fields plain numbers (no $ signs, no commas).
 - tbMDWBS is TEXT, not a number - quote it and keep every dot.`;
+}
+
+// Build the WBS (L2) can also write an AI-drafted scope into Objectives and Scope (Jim, 19 Dec 2026):
+// the app asks with contextData.writeScope and puts the answer under a dated heading, keeping the
+// old text under "Previous Text" (tbrunp scripts/ai/aiCreateWbsFields.js aiDraftedScopeText).
+const wantsScope = (mode, contextData) => mode === 'wpChildren' && contextData?.writeScope === true;
+
+function scopeSummaryRule(mode, contextData) {
+  if (!wantsScope(mode, contextData)) return '';
+  return `
+SCOPE SUMMARY (scopeSummary): write the Project's scope as it follows from the Work Packages
+you create, for the Objectives and Scope field: one sentence of objective, then short "- "
+bullets: the main deliverables (one per Work Package), then "Out of scope:" with anything the
+fields or the ask leave out. Plain text, no headings, at most about 1500 characters.
+`;
+}
+
+function scopeSummaryJson(mode, contextData) {
+  return wantsScope(mode, contextData) ? '\n  "scopeSummary": "the scope summary described above",' : '';
 }
 
 // --- Helper: strip HTML tags ---
