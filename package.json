@@ -26,6 +26,7 @@
     "test:aido-eval": "node --no-warnings tests/aido-eval-offline.mjs",
     "test:aido-charter": "node --no-warnings tests/aido-charter-prompt.mjs",
     "test:wbs-fields": "node --no-warnings tests/wbs-fields-prompt.mjs",
+    "test:staff-generic": "node --no-warnings tests/staff-generic-prompt.mjs",
     "eval:aido": "node --no-warnings tools/aiDoEval.mjs"
   },
   "dependencies": {

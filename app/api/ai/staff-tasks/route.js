@@ -3,6 +3,7 @@
 import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
 import { generateJson } from '@/lib/ai/gemini'
 import { parseOrRaw } from '@/lib/ai/json'
+import { constructGenericPrompt } from '@/lib/ai/prompts/staffGeneric'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +20,8 @@ export async function POST(request) {
     let tasks = [];
     let candidates = [];
     let rules = { maxAvgPctAllocated: 100, maxPeakPctAllocated: 150 };
+    let generic = false;
+    let roles = [];
 
     if (request.method === 'POST') {
       const body = await request.json();
@@ -26,9 +29,15 @@ export async function POST(request) {
       tasks = body.tasks || [];
       candidates = body.candidates || [];
       rules = body.rules || rules;
+      generic = body.mode === 'generic';
+      roles = Array.isArray(body.roles) ? body.roles : [];
     }
 
-    const dynamicPrompt = constructStaffingPrompt(userAsk, tasks, candidates, rules);
+    // mode "generic" (Jim, 19 Dec 2026): Generic roles for each Task; the app sizes the
+    // allocations from the hours (tbrunp scripts/ai/aiCreateGenericAllocs.js).
+    const dynamicPrompt = generic
+      ? constructGenericPrompt(userAsk, tasks, roles)
+      : constructStaffingPrompt(userAsk, tasks, candidates, rules);
 
     // Headroom so staffing details for many Tasks plus gemini-2.5-flash
     // thinking tokens cannot truncate the JSON.
