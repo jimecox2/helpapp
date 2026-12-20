@@ -73,6 +73,13 @@ const HELP_DOCS = {
     path: '/docsHelp/Common_02_User_Interface_Guide.md',
     priority: 4,
   },
+  'project-scheduling-terminology.md': {
+    title: 'Project Scheduling Terminology Glossary',
+    category: 'Common Help Files',
+    products: ['TB', 'AB', 'CB'],
+    path: '/docsHelp/Common_02a_project-scheduling-terminology.md',
+    priority: 4,
+  },
   'data-model-scheduling.md': {
     title: 'Data Model & Scheduling Engine',
     category: 'Common Help Files',
