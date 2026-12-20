@@ -64,6 +64,8 @@ AI features change, so the combined user guide can be written from them. Started
   TB / CB. A pinned bar stays put when its predecessor moves; What changed and Critical Path Analysis say
   "Pinned date before its predecessor finishes". A pinned bar you name in a move moves, keeps its pin on the
   new date (tbConstraintDate), and AI Do says so (Jim).
+- ROM estimate, 20 Dec: "set the ROM to 250k" sets tbMDROMEstimate (ROM Estimate / Budget Estimate, a
+  picklist of cost bands) and says which band; never Budget Cost or a baseline. Prompt rules only.
 - Covered in Common_14 today (scheduling engine rules, allocation hours, paste rows, What changed,
   critical path, Undo, voice and mic check, limits 2000 characters, risks/sprints/portfolio).
 
@@ -82,3 +84,5 @@ AI features change, so the combined user guide can be written from them. Started
   Create Allocations popup, Word (.docx) files. Admin Guide route table brought up to date.
   Later the same day: whole Project keeps its Project bar; Charter fill error fixed; AI Do setDuration and
   wider predecessors; AI Create links.
+- 20 Dec 2026: AI Do knows ROM (Rough Order of Magnitude). Lag / lead, Network Diagram and a formal Gantt chart
+  are todos (tbrunp `docsOtherNew/AI_Todos.md`).
