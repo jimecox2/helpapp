@@ -59,6 +59,11 @@ AI features change, so the combined user guide can be written from them. Started
 - New 19 Dec: setDuration ("make every task that begins with Delivery 7 days", "add 3 days to"),
   where.nameStartsWith; predecessors on Milestones and Risk / Issue / CR rows (Task or Milestone before
   them); pairs by name ("each On Site task follows its Delivery task").
+- Pins (constraints), 19 Dec: "pin T-104", "pin the go-live milestone on 15 Mar" (moves it there through the
+  engine, then pins), "unpin everything under WP-2", "which tasks are pinned". Tasks, Milestones, Gates only;
+  TB / CB. A pinned bar stays put when its predecessor moves; What changed and Critical Path Analysis say
+  "Pinned date before its predecessor finishes". A pinned bar you name in a move moves, keeps its pin on the
+  new date (tbConstraintDate), and AI Do says so (Jim).
 - Covered in Common_14 today (scheduling engine rules, allocation hours, paste rows, What changed,
   critical path, Undo, voice and mic check, limits 2000 characters, risks/sprints/portfolio).
 
