@@ -717,7 +717,7 @@ Timebars Ltd.
 | Standing up Options B and C, and setting up each third-party service | *Administrators Guide*, and the installation guide in the `tbown` package |
 | Offline mode and notes for security reviewers | *Offline Mode and Security* |
 | Notifications (Pushover, Twilio) | *Text Notifications User Guide* |
-| The AI features | *How To Use Ask AI* |
+| The AI features | *AI Guide: AI Do, AI Create and AI Help* |
 
 ---
 

@@ -15,7 +15,7 @@
 1. [Introduction](#introduction)
 2. [What Makes Timebars Different](#what-makes-timebars-different)
 3. [Getting Started with Timebars](#getting-started-with-timebars)
-4. [⚡ Get Started Fast with Ask AI](#-get-started-fast-with-ask-ai)
+4. [⚡ Get Started Fast with AI](#-get-started-fast-with-ai)
 5. [The Timebars Hierarchy](#the-timebars-hierarchy)
 6. [The Scheduling Engine](#the-scheduling-engine)
 7. [Resource Pool Setup](#resource-pool-setup)
@@ -116,30 +116,25 @@ Before creating resource-loaded schedules, familiarize yourself with:
 
 ---
 
-## ⚡ Get Started Fast with Ask AI
+## ⚡ Get Started Fast with AI
 
-Before building bars by hand, consider letting **Ask AI** create your project structure for you. It is the fastest way to go from an idea to a working, resource-loaded schedule.
+Before building bars by hand, let **AI Create** build your project structure. It is the fastest way to go from an idea to a working, resource-loaded schedule.
 
-**You don't start from a blank page.** When your Timebars canvas is empty, the app automatically places a starter top-level bar near the top:
+**You don't start from a blank page.** When your Timebars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right click here to get started - Use AI"*, running from today for about six months. To begin:
 
-> **L1 Get Started here using AI, click the L1 ID below**
+1. **Right-click the bar** and choose **AI Create Assistant**.
+2. **Describe your project** in plain words (paste a Business Case, or type a name and description), or add your documents, and press **Create**.
 
-This is a ready-made **Portfolio (L1)** running from today for about six months. To begin:
+From there you work down the hierarchy, right-clicking each bar:
 
-1. **Click the bar's ID** to open its status pop-up form.
-2. Click the **✨ sparkle icon** (the Ask AI button) on that form.
-3. **Describe your project** in plain English — paste a Business Case, or just type a name and description — and click **Create**.
+- **Portfolio → Project (L2):** one Project bar with its Charter fields, or the whole Project (Work Packages, Tasks, Milestones, Risks) from your documents.
+- **Project → Work Packages (L3), Tasks (L4) and Milestones:** **Build the WBS** from the Project's fields, or **Build the WBS from a file** from your scope of supply or estimate.
+- **Work Package → Tasks and Milestones**, and **Create Allocations** (Generic roles sized from Budget Hours, or named people) for the Tasks that have none.
+- **Task → People (Allocations, L5):** type the roles you need (*"add a developer and a tester"*).
 
-From there you work down the hierarchy, clicking the **✨** icon on each bar:
+Once the plan is running, **AI Do** (also on the right-click menu) keeps it current from plain words: *"Design is 60% done and finishes 22 Jan"*. **AI Help** on the top menu answers "how do I…" questions.
 
-- **Portfolio → Project (L2):** describe the project; optionally have AI fill the Project Charter and add a Resource Plan.
-- **Project → Work Packages (L3), Tasks (L4) and Milestones:** AI breaks the work down; tick **Assign people** to staff each Task with the best-fit person from your Resource Pool.
-- **Work Package → Tasks and Milestones:** with an option to assign people, plus a **Create Allocations** button to staff existing tasks.
-- **Task → People (Allocations, L5):** type the roles you need ("add a developer and a tester") and AI assigns matching people, checking they are not over-allocated.
-
-After AI finishes, **refresh the page (F5)** to see the new bars on your timeline.
-
-> 📚 For full step-by-step instructions, examples and tips, see **Common_06_How_To_Use_Ask_AI** ("How to Use Ask AI") in the Common Help Topics.
+> 📚 Full instructions, examples and tips: the [AI Guide](Common_14_AI_Guide.md) (AI Do, AI Create and AI Help).
 
 ---
 

@@ -3,7 +3,11 @@
 Developer notes, not a help guide (not in `public/docsHelp/`, not in the registry). Kept up to date while
 AI features change, so the combined user guide can be written from them. Started 19 Dec 2026.
 
-## Plan for the combined guide (at the end of the AI Create thread)
+## The combined guide (built 20 Dec 2026)
+
+Done: `public/docsHelp/Common_14_AI_Guide.md` (slug `common-14-ai-guide`). Common_06 and
+Common_14_AI_Do_Guide were deleted; old slugs redirect (helpapp and tbwww `next.config.mjs`).
+Keep this file for changes after that, and add them to the guide too. The original plan:
 
 - Rename `public/docsHelp/Common_14_AI_Do_Guide.md` to one AI guide (working name
   `Common_14_AI_Guide.md`, "AI in Timebars: AI Do, AI Create and AI Help") with three parts:
@@ -86,3 +90,6 @@ AI features change, so the combined user guide can be written from them. Started
   wider predecessors; AI Create links.
 - 20 Dec 2026: AI Do knows ROM (Rough Order of Magnitude). Lag / lead, Network Diagram and a formal Gantt chart
   are todos (tbrunp `docsOtherNew/AI_Todos.md`).
+- 20 Dec 2026: combined AI Guide written (Part 1 AI Do, Part 2 AI Create, Part 3 AI Help, troubleshooting,
+  Coming later: lag / lead, Gantt and network diagrams, resource levelling). Glossary (Common_02a) added to the
+  Complete Reference Guides; guide links may now hold a hyphen in the file name.

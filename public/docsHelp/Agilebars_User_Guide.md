@@ -23,7 +23,7 @@ For features common across all products (Bar Creator, Spreadsheet Sync, Reports,
 
 1. [What Makes Agilebars Different?](#what-makes-agilebars-different)
 2. [Getting Started with Agilebars](#getting-started-with-agilebars)
-3. [⚡ Get Started Fast with Ask AI](#-get-started-fast-with-ask-ai)
+3. [⚡ Get Started Fast with AI](#-get-started-fast-with-ai)
 4. [The Agilebars Hierarchy](#the-agilebars-hierarchy)
 5. [Dual-Mode Canvas: Timescale and Kanban](#dual-mode-canvas-timescale-and-kanban)
 6. [Kanban Board: Visual Workflow Management](#kanban-board-visual-workflow-management)
@@ -87,23 +87,17 @@ Visit: **[ab.timebars.com](https://ab.timebars.com)**
 
 ---
 
-## ⚡ Get Started Fast with Ask AI
+## ⚡ Get Started Fast with AI
 
-**Ask AI** can help you in two ways inside Agilebars:
+Agilebars has three AI tools:
 
-1. **Answer your questions.** The **Ask AI** button on the main menu opens a help chat that answers "how do I…" questions about using Agilebars, based on the official documentation.
-2. **Create work items for you.** From a **Project (sprint backlog)** bar, you can have AI generate Tasks and Milestones instead of adding each one by hand.
+1. **AI Create** builds work items for you. Right-click a **Project (sprint backlog)** bar, choose **AI Create Assistant**, describe the work (for example *"Create the user-story tasks for a mobile login and registration feature"*) and press **Create**.
+2. **AI Do** runs the sprint from plain words: stand-ups (*"22 started today, 26 done"*), planning (*"move the first 10 backlog items to Will Do"*), sizing and closing the sprint. Right-click a sprint or a card and choose **AI Do…**.
+3. **AI Help** on the top menu answers "how do I…" questions about Agilebars from the help guides.
 
-**To generate work items:**
+> **Agilebars is different:** Agilebars uses a simple **two-level** structure (Projects and Tasks, no Portfolios, Sub-Projects or resource Allocations). It has no "Get Started" Portfolio bar, and the staffing options of AI Create do not apply. You begin from a Project (sprint backlog) bar.
 
-1. **Click the Project bar's ID** to open its status pop-up form.
-2. Click the **✨ sparkle icon** (the Ask AI button) on that form.
-3. **Describe the work** in plain English — for example, *"Create the user-story tasks for a mobile login and registration feature"* — and click **Create**.
-4. **Refresh the page (F5)** to see the new tasks on the board.
-
-> **Agilebars is different:** Agilebars uses a simple **two-level** structure (Projects and Tasks — no Portfolios, Sub-Projects or resource Allocations). For that reason, Agilebars does **not** create the automatic "Get Started" Portfolio bar that Timebars and Costbars provide, and the resource-staffing options described in the common guide do not apply here. In Agilebars you begin from a Project (sprint backlog) bar.
-
-> 📚 For the full Ask AI walkthrough and tips, see **Common_06_How_To_Use_Ask_AI** ("How to Use Ask AI") in the Common Help Topics.
+> 📚 Full instructions, examples and tips: the [AI Guide](Common_14_AI_Guide.md) (AI Do, AI Create and AI Help).
 
 ---
 

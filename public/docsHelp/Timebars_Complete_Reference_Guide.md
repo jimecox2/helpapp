@@ -3,8 +3,8 @@
 
 # Timebars — Complete Reference Guide
 
-**Version**: 1.4\
-**Last Updated**: 2026-10-21
+**Version**: 1.6\
+**Last Updated**: 2026-12-20
 
 Every help topic for **Timebars**, compiled into one document: the product guide,
 followed by the guides shared across Agilebars, Timebars and Costbars.
@@ -21,12 +21,12 @@ lost on the next run.
 
 1. [The Timebars Product](#part-1--the-timebars-product)
 2. [The User Interface](#part-2--the-user-interface)
-3. [Data Model and Scheduling Engine](#part-3--data-model-and-scheduling-engine)
-4. [Data Synchronization, Backup, Recovery and Retention](#part-4--data-synchronization-backup-recovery-and-retention)
-5. [Forms, Reports and Graphs](#part-5--forms-reports-and-graphs)
-6. [Risks, Issues and Change Requests](#part-6--risks-issues-and-change-requests)
-7. [How to Use Ask AI](#part-7--how-to-use-ask-ai)
-8. [AI Do](#part-8--ai-do)
+3. [Project Scheduling Terminology](#part-3--project-scheduling-terminology)
+4. [Data Model and Scheduling Engine](#part-4--data-model-and-scheduling-engine)
+5. [Data Synchronization, Backup, Recovery and Retention](#part-5--data-synchronization-backup-recovery-and-retention)
+6. [Forms, Reports and Graphs](#part-6--forms-reports-and-graphs)
+7. [Risks, Issues and Change Requests](#part-7--risks-issues-and-change-requests)
+8. [AI Do, AI Create and AI Help](#part-8--ai-do-ai-create-and-ai-help)
 9. [Supply and Demand Grids](#part-9--supply-and-demand-grids)
 10. [Text Notifications](#part-10--text-notifications)
 11. [Cloud Publishing](#part-11--cloud-publishing)
@@ -35,12 +35,12 @@ lost on the next run.
 
 ---
 
-## What changed in version 1.5 (2026-12-14)
+## What changed in version 1.6 (2026-12-20)
 
-- New part **AI Do**: updating the schedule in plain words, how AI Do follows the scheduling engine bar by bar, more hours on an allocation, pasting rows from a spreadsheet, and the critical path check after every Run.
-- Data Model and Scheduling Engine: one engine core for drag, resize, the allocation form, the report-date sweep and AI Do; a finish on the report date is in progress; holidays in all three scenarios; the allocation form; in-progress rows with no children keep hours, % and finish in step; new section 13, AI Do.
+- One **AI Guide** in three parts replaces *How to Use Ask AI* and *AI Do*: AI Do (now with durations, predecessors, pins, baselines and the ROM estimate), AI Create (opened from the bar's right-click menu; Build the WBS, Build the WBS from a file, Generic role sizing, Create Allocations) and AI Help.
+- New part **Project Scheduling Terminology Glossary**.
 
-Earlier versions: 1.4 (2026-10-21), 1.3 (2026-09-26), 1.2 (2026-09-10), 1.1 (2026-09-10), 1.0 (2026-09-04).
+Earlier versions: 1.5 (2026-12-14), 1.4 (2026-10-21), 1.3 (2026-09-26), 1.2 (2026-09-10), 1.1 (2026-09-10), 1.0 (2026-09-04).
 
 ---
 
@@ -60,7 +60,7 @@ Earlier versions: 1.4 (2026-10-21), 1.3 (2026-09-26), 1.2 (2026-09-10), 1.1 (202
 1. [Introduction](#introduction)
 2. [What Makes Timebars Different](#what-makes-timebars-different)
 3. [Getting Started with Timebars](#getting-started-with-timebars)
-4. [⚡ Get Started Fast with Ask AI](#-get-started-fast-with-ask-ai)
+4. [⚡ Get Started Fast with AI](#-get-started-fast-with-ai)
 5. [The Timebars Hierarchy](#the-timebars-hierarchy)
 6. [The Scheduling Engine](#the-scheduling-engine)
 7. [Resource Pool Setup](#resource-pool-setup)
@@ -161,30 +161,25 @@ Before creating resource-loaded schedules, familiarize yourself with:
 
 ---
 
-### ⚡ Get Started Fast with Ask AI
+### ⚡ Get Started Fast with AI
 
-Before building bars by hand, consider letting **Ask AI** create your project structure for you. It is the fastest way to go from an idea to a working, resource-loaded schedule.
+Before building bars by hand, let **AI Create** build your project structure. It is the fastest way to go from an idea to a working, resource-loaded schedule.
 
-**You don't start from a blank page.** When your Timebars canvas is empty, the app automatically places a starter top-level bar near the top:
+**You don't start from a blank page.** When your Timebars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right click here to get started - Use AI"*, running from today for about six months. To begin:
 
-> **L1 Get Started here using AI, click the L1 ID below**
+1. **Right-click the bar** and choose **AI Create Assistant**.
+2. **Describe your project** in plain words (paste a Business Case, or type a name and description), or add your documents, and press **Create**.
 
-This is a ready-made **Portfolio (L1)** running from today for about six months. To begin:
+From there you work down the hierarchy, right-clicking each bar:
 
-1. **Click the bar's ID** to open its status pop-up form.
-2. Click the **✨ sparkle icon** (the Ask AI button) on that form.
-3. **Describe your project** in plain English — paste a Business Case, or just type a name and description — and click **Create**.
+- **Portfolio → Project (L2):** one Project bar with its Charter fields, or the whole Project (Work Packages, Tasks, Milestones, Risks) from your documents.
+- **Project → Work Packages (L3), Tasks (L4) and Milestones:** **Build the WBS** from the Project's fields, or **Build the WBS from a file** from your scope of supply or estimate.
+- **Work Package → Tasks and Milestones**, and **Create Allocations** (Generic roles sized from Budget Hours, or named people) for the Tasks that have none.
+- **Task → People (Allocations, L5):** type the roles you need (*"add a developer and a tester"*).
 
-From there you work down the hierarchy, clicking the **✨** icon on each bar:
+Once the plan is running, **AI Do** (also on the right-click menu) keeps it current from plain words: *"Design is 60% done and finishes 22 Jan"*. **AI Help** on the top menu answers "how do I…" questions.
 
-- **Portfolio → Project (L2):** describe the project; optionally have AI fill the Project Charter and add a Resource Plan.
-- **Project → Work Packages (L3), Tasks (L4) and Milestones:** AI breaks the work down; tick **Assign people** to staff each Task with the best-fit person from your Resource Pool.
-- **Work Package → Tasks and Milestones:** with an option to assign people, plus a **Create Allocations** button to staff existing tasks.
-- **Task → People (Allocations, L5):** type the roles you need ("add a developer and a tester") and AI assigns matching people, checking they are not over-allocated.
-
-After AI finishes, **refresh the page (F5)** to see the new bars on your timeline.
-
-> 📚 For full step-by-step instructions, examples and tips, see **Common_06_How_To_Use_Ask_AI** ("How to Use Ask AI") in the Common Help Topics.
+> 📚 Full instructions, examples and tips: the [AI Guide](https://help.timebars.com/common-14-ai-guide) (AI Do, AI Create and AI Help).
 
 ---
 
@@ -1790,7 +1785,385 @@ Publishing PubSets allows updating the cloud dashboard, rendering charts and rep
 
 ---
 
-# Part 3 — Data Model and Scheduling Engine
+# Part 3 — Project Scheduling Terminology
+
+## Project Scheduling Terminology Glossary
+
+Plain definitions of the terms used in project scheduling, resource management
+and project portfolio management — the classic critical-path vocabulary, and the
+newer language of sprints, capacity and portfolio scoring that sits alongside it.
+
+The first two entries are the two classic ways a schedule is drawn: the Gantt
+chart and the PERT network. The rest are alphabetical. Where a word means
+something specific in the Timebars suite as well as in general practice, that is
+said explicitly. For a longer comparison of the Gantt chart, PERT and the
+Critical Path Method, read
+[Gantt, PERT and CPM: Project Scheduling Methods](https://www.timebars.com/learn/gantt-pert_cpm_project_scheduling_methods).
+
+### Gantt Chart
+
+A horizontal bar chart that lays a project's tasks out against a calendar
+timeline, so you can see what happens when, how long it takes, and how tasks
+overlap. The timescale canvas in Agilebars, Timebars and Costbars is a Gantt
+chart: each bar's position shows its dates and its length shows its duration.
+
+### PERT (Program Evaluation and Review Technique)
+
+A project scheduling method that maps tasks as a network of nodes and arrows so
+you can see their dependencies, estimate durations under uncertainty, and find
+the critical path. Each task gets three estimates (optimistic, most likely,
+pessimistic), and the expected duration is (O + 4M + P) / 6.
+
+### Actual Cost and Actual Work
+
+What a task has genuinely consumed, as opposed to what was forecast. Most tools
+hold both: forecast work against actual work, forecast cost against actual cost.
+The difference between them, over time, is what produces a variance report.
+
+### Allocation
+
+A named or generic resource assigned to a piece of work, for a period, at a
+percentage of their time. In the Timebars suite an allocation is its own bar
+beneath the task, carrying the resource, the percentage, the pay rate and the
+calculated hours — which is what lets effort be front-loaded or back-loaded
+inside a task without moving the task's dates.
+
+### Backlog
+
+The ordered list of work not yet started. A product backlog spans everything
+wanted; a sprint backlog is the subset a team has committed to for one
+iteration. Ordering a backlog is a prioritisation decision, not an
+administrative one.
+
+### Baseline
+
+A saved snapshot of a plan, kept so that later progress can be compared against
+the original commitment. Without a baseline, "are we late?" has no answer —
+only the current plan exists, and the current plan always looks achievable.
+
+### Burndown Chart
+
+A chart of work remaining against time for a sprint. Two lines: the planned
+diagonal from total work down to zero, and the actual remaining work day by day.
+A flat actual line is the signal worth acting on — it means nothing has reached
+done for several days.
+
+### Business Case
+
+The argument for doing a project: the problem, the options, the expected
+benefit, the cost, and the risk. In portfolio management it is also the input to
+scoring, which is why a thin business case tends to produce a low score rather
+than a fast approval.
+
+### Capacity Planning
+
+Working out whether the people available can deliver the work committed, usually
+by role and by month. Distinct from scheduling: scheduling asks when a task
+happens, capacity planning asks whether anyone is free to do it.
+
+### Crashing
+
+A schedule compression approach that adds resources to activities on the
+critical path to finish earlier. Crashing adds cost, because the extra labour
+and sometimes faster equipment cost money.
+
+### Critical Path
+
+The longest path through the network diagram, and therefore the one that cannot
+slip without the project finishing late. There can be more than one, and
+activities on it have no float.
+
+### Demand Management
+
+The discipline of receiving, categorising and prioritising requests for work
+before they become projects. Usually an intake funnel — a ticket queue, a
+request form — feeding a decision process. Without it, work is prioritised by
+arrival order or by whoever escalates hardest.
+
+### Discretionary Dependencies
+
+The preferred, rather than required, order of activities — based on best
+practice, local conditions or external events. Also called preferential or soft
+logic. The reasoning behind them should be written down, because it is not
+obvious later.
+
+### Earned Value Management
+
+Measuring progress by the value of work completed rather than by time elapsed or
+by self-reported percentages. Progress is *earned* when something verifiable
+happens. Applied to agile delivery, this is what lets a board movement rather
+than an opinion drive the numbers.
+
+### Early Finish
+
+The earliest a project activity can finish. Used in the forward pass to discover
+the critical path and the project float.
+
+### Early Start
+
+The earliest a project activity can begin. Used in the forward pass to discover
+the critical path and the project float.
+
+### Fast Tracking
+
+A schedule compression method that changes the relationship between activities
+so work normally done in sequence overlaps instead. Achieved by changing
+finish-to-start relationships to start-to-start or finish-to-finish, or by adding
+lead time. It adds risk.
+
+### Finish-to-Finish
+
+An activity relationship requiring the current activity to finish before its
+successor can finish.
+
+### Finish-to-Start
+
+An activity relationship requiring the current activity to finish before its
+successor can start. The most common relationship type.
+
+### Fragnet
+
+A fragment of a project network diagram, often used for an outsourced portion of
+a project, repetitive work, or a subproject. Also called a subnet.
+
+### Free Float
+
+The time a single activity can be delayed without affecting the early start of
+the activity immediately following it.
+
+### FTE
+
+Full-Time Equivalent — one person working full time for the period in question.
+The unit that makes capacity comparable across people, roles and months. In the
+Timebars supply and demand grids, hours convert to FTE at eight hours a day
+across twenty working days a month.
+
+### Generic Resource
+
+A role or skill used as a placeholder before anyone is named — "senior
+integration developer" rather than a person. Generic resources are what make
+long-range capacity planning honest: you can state the shape of the need months
+out without pretending to know who will be free.
+
+### Hard Logic
+
+Activities that must happen in a particular order because reality requires it —
+the foundation before the framing. Also called a mandatory dependency.
+
+### Internal Dependencies
+
+Dependencies inside the project or the organisation, as opposed to on an outside
+party. For example, software must be built before it can be tested.
+
+### Kanban
+
+A workflow method in which work items move through visible stages, with the
+board itself carrying the state of the work. Distinguished from a sprint board
+by being continuous rather than time-boxed, though the two are often combined.
+
+### Lag Time
+
+Positive time inserted between activities, moving them further apart.
+
+### Late Finish
+
+The latest a project activity could finish without delaying the project. Used in
+the backward pass to discover the critical path and the project float.
+
+### Late Start
+
+The latest a project activity can begin without delaying the project. Used in
+the backward pass.
+
+### Lead Time
+
+Negative time that allows two activities to overlap where they would ordinarily
+be sequential.
+
+### Management Reserve
+
+A percentage of project duration or budget held back to absorb lateness. When
+activities run late, the lateness is drawn from the reserve rather than
+immediately moving the end date.
+
+### Mandatory Dependencies
+
+The natural order of activities, where one genuinely cannot begin until another
+is complete. Also called hard logic.
+
+### Milestone
+
+A point in a schedule with no duration, marking that something has been reached
+— a gate, a delivery, an approval. Milestones are what stakeholders track when
+they do not want the detail.
+
+### Named Resource
+
+An actual person in the resource pool, as opposed to a generic role placeholder.
+Named resources are what turn a capacity estimate into a schedule somebody can
+be held to.
+
+### Overallocation
+
+A resource committed beyond their available capacity in a period — the same
+person promised to two projects at once. Overallocation discovered during
+delivery is a crisis; discovered during planning it is a decision.
+
+### Percent Complete
+
+How much of a task is done, expressed as a proportion. The weakness of the
+measure is that it is usually self-reported and therefore not comparable between
+tasks. Deriving it instead — from work done against work planned, or from a
+workflow stage — makes totals meaningful.
+
+### Planning Package
+
+A work breakdown structure entry below a control account and above the work
+packages, signalling that more planning is still required for that deliverable.
+
+### Portfolio
+
+The full set of projects and programmes an organisation is running or
+considering, viewed together so they can be compared, funded and balanced
+against one another rather than approved one at a time.
+
+### Precedence Diagramming
+
+A network diagram showing activities as nodes and the relationships between
+them. Predecessors come before the current activity; successors come after.
+
+### Project Float
+
+The total time a project can be delayed without passing the completion date the
+customer expects.
+
+### Project Network Diagram
+
+A visualisation of the flow of project activities and their relationships to one
+another.
+
+### Project Portfolio Management
+
+Often shortened to PPM. Choosing which projects to run, in what order, with what
+resources — and stopping the ones that no longer earn their place. Distinct from
+project management, which is concerned with delivering a project well rather
+than with whether it should exist.
+
+### RAG Status
+
+Red, amber, green — a traffic-light summary of a project's health. Useful as a
+prompt for a conversation, unreliable as a measurement, because the colour is
+usually chosen rather than calculated.
+
+### Report Date
+
+The date a status is taken as at, also called the status date. It is what makes
+a progress report reproducible: asked again next month, the same question about
+the same date gives the same answer. Scheduling engines compare work against the
+report date rather than against today, which is why setting it before recording
+progress matters.
+
+### Resource Levelling
+
+Adjusting a schedule so that resource demand fits within available supply,
+usually by moving work rather than by adding people. At portfolio level the
+question changes from "when can this person do this task" to "which combination
+of project start dates keeps demand inside supply".
+
+### Resource Pool
+
+The central list of people and generic roles available to be scheduled, with
+their availability, skills, rates and start and leave dates. One pool shared
+across projects is what makes overallocation visible; separate pools per project
+guarantee it stays hidden.
+
+### ROM Estimate
+
+Rough Order of Magnitude — an early, deliberately approximate cost or effort
+estimate, produced before enough is known for precision. Its purpose is to
+support a go or no-go decision, not to be held to.
+
+### Scrum
+
+An agile framework in which a cross-functional team delivers work in fixed
+iterations called sprints, with defined roles and ceremonies. One of several
+agile approaches, and the most commonly adopted.
+
+### Soft Logic
+
+Activities that do not have to happen in a specific order, where the sequence is
+a choice rather than a constraint. Also called discretionary dependency.
+
+### Sprint
+
+A fixed, repeating period — commonly two or four weeks — in which a team commits
+to a set of work and delivers it. The fixed length is the point: it makes
+velocity measurable and therefore makes future capacity predictable.
+
+### Start-to-Finish
+
+An activity relationship requiring an activity to start before its successor can
+finish. The rarest of the four relationship types.
+
+### Start-to-Start
+
+An activity relationship requiring the current activity to start before its
+successor can start.
+
+### Story Point
+
+A relative measure of effort used instead of hours, sized by comparison with
+other work rather than by estimating duration. Points work within a team and do
+not transfer between teams, which is why converting them to money always needs a
+human decision.
+
+### Subnet
+
+A representation of part of a project network diagram, used for outsourced work,
+repetitive work or a subproject. Also called a fragnet.
+
+### Supply, Demand and Variance
+
+The three figures a capacity view rests on. Supply is what the resource pool can
+provide in a period; demand is what the committed work requires; variance is the
+difference. Persistent negative variance is not a scheduling problem to be
+solved by cleverness — it is a hiring, descoping or timeline decision.
+
+### Template
+
+A previous project adapted for a current one, or a form pre-populated with
+organisation-specific information.
+
+### Time-Phased
+
+Spread across time rather than held as a single total. A time-phased estimate
+says not only how much work a task needs but when that work falls, which is what
+makes capacity forecasts and burndown charts possible.
+
+### Total Float
+
+The total time an activity can be delayed without delaying project completion.
+
+### Velocity
+
+The amount of work a team completes in a sprint, measured in points or hours.
+Tracked across several sprints it becomes the basis for planning how much to
+commit to next — which is its only real purpose.
+
+### Work Breakdown Structure
+
+Often shortened to WBS. A hierarchical decomposition of a project into
+progressively smaller pieces, ending in work packages. It defines scope: if it
+is not in the WBS, it is not in the project.
+
+### Work Package
+
+The smallest item in the work breakdown structure — the level at which work is
+assigned, estimated and tracked.
+
+---
+
+# Part 4 — Data Model and Scheduling Engine
 
 ## Data Model and Scheduling Engine Guide
 
@@ -2641,11 +3014,11 @@ follows one rule, decided by what sits beneath it:
   float, a longer longest path and work past the project finish are listed, and `tbFloat` / `tbFreeFloat`
   are saved.
 
-Details, examples and the paste columns: [AI Do Guide](https://help.timebars.com/common-14-ai-do-guide).
+Details, examples and the paste columns: [AI Guide](https://help.timebars.com/common-14-ai-guide#part-1-ai-do).
 
 ---
 
-# Part 4 — Data Synchronization, Backup, Recovery and Retention
+# Part 5 — Data Synchronization, Backup, Recovery and Retention
 
 ## Data Synchronization, Backup, Recovery and Retention User Guide
 
@@ -3607,7 +3980,7 @@ Structure User Guide.*
 
 ---
 
-# Part 5 — Forms, Reports and Graphs
+# Part 6 — Forms, Reports and Graphs
 
 ## Forms, Reports and Graphs Guide
 
@@ -3987,7 +4360,7 @@ roles to Quantity 0 in the Shared Resource Pool and generate again. Equally, a
 delivery role sitting at Quantity 0 is invisible to planning, which is the usual
 reason a role you expected never appears.
 
-See the *How to Use Ask AI* guide for the resource plan itself, and the *Supply
+See the [AI Guide](https://help.timebars.com/common-14-ai-guide#17-generic-roles-resource-plans-and-named-people) for the resource plan itself, and the *Supply
 and Demand Grids User Guide* for capacity analysis.
 
 ### 3. Tagging Rows Into Reports — the Show In Field
@@ -5519,7 +5892,7 @@ Values: No, Yes, NA
 
 ---
 
-# Part 6 — Risks, Issues and Change Requests
+# Part 7 — Risks, Issues and Change Requests
 
 ## Risks, Issues & Change Requests User Guide
 
@@ -6507,266 +6880,80 @@ RIC items can be exported/imported via spreadsheet:
 
 ---
 
-# Part 7 — How to Use Ask AI
+# Part 8 — AI Do, AI Create and AI Help
 
-## 🤖 How to Use Ask AI
+## AI Guide: AI Do, AI Create and AI Help
+
+Timebars, Costbars and Agilebars have three AI tools. Each one has its own job:
+
+| Tool | What it does | Where you open it |
+|---|---|---|
+| **AI Do** | Changes the plan you already have: progress, dates, hours, people, risks, sprints, baselines, portfolio reviews. Typed or spoken. | Right-click a bar, then **AI Do…** |
+| **AI Create** | Builds new rows under a bar: Projects, Work Packages, Tasks, Milestones, Risks and Allocations, from your text or a file. | Right-click a bar, then **AI Create Assistant** |
+| **AI Help** | Answers "how do I…" questions from these help guides. It changes nothing. | **AI Help** on the top menu or the canvas toolbar |
+
+New to the scheduling words used here (float, critical path, baseline, constraint)? See the
+[Project Scheduling Terminology Glossary](https://help.timebars.com/common-02a-project-scheduling-terminology).
 
 ### Table of Contents
 
-1. [What "Ask AI" Is](#what-ask-ai-is)
-2. [🚀 Getting Started: the "Get Started" L1 bar](#-getting-started-the-get-started-l1-bar)
-3. [🖱️ The two things you click](#-the-two-things-you-click)
-4. [🧭 What AI Creates at Each Level](#-what-ai-creates-at-each-level)
-5. [🧩 Two kinds of staffing: Resource Plan vs. Assigning People](#-two-kinds-of-staffing-resource-plan-vs-assigning-people)
-6. [📋 While the AI Works](#-while-the-ai-works)
-7. [💡 Tips for Great Results](#-tips-for-great-results)
-8. [🆘 The Ask AI Help Assistant](#-the-ask-ai-help-assistant)
-9. [🐛 Troubleshooting](#-troubleshooting)
+- [Before you start](#before-you-start)
+- [Part 1: AI Do](#part-1-ai-do)
+  1. [Opening AI Do](#1-opening-ai-do)
+  2. [What you can ask](#2-what-you-can-ask)
+  3. [How AI Do follows the scheduling engine](#3-how-ai-do-follows-the-scheduling-engine)
+  4. [More hours on an allocation](#4-more-hours-on-an-allocation)
+  5. [Durations, predecessors and pins](#5-durations-predecessors-and-pins)
+  6. [Pasting rows from a spreadsheet](#6-pasting-rows-from-a-spreadsheet)
+  7. [What changed, and the critical path](#7-what-changed-and-the-critical-path)
+  8. [Baselines and the ROM estimate](#8-baselines-and-the-rom-estimate)
+  9. [Risks, sprints and portfolio reviews](#9-risks-sprints-and-portfolio-reviews)
+  10. [Undo, voice and limits](#10-undo-voice-and-limits)
+  11. [Prompts to try](#11-prompts-to-try)
+- [Part 2: AI Create](#part-2-ai-create)
+  12. [Opening AI Create and the Get Started bar](#12-opening-ai-create-and-the-get-started-bar)
+  13. [From a Portfolio (L1): a Project](#13-from-a-portfolio-l1-a-project)
+  14. [From a Project (L2): the WBS and more](#14-from-a-project-l2-the-wbs-and-more)
+  15. [From a Work Package (L3): Tasks and Allocations](#15-from-a-work-package-l3-tasks-and-allocations)
+  16. [From a Task (L4): people](#16-from-a-task-l4-people)
+  17. [Generic roles, Resource Plans and named people](#17-generic-roles-resource-plans-and-named-people)
+  18. [Tips for AI Create](#18-tips-for-ai-create)
+- [Part 3: AI Help](#part-3-ai-help)
+  19. [The AI Help Assistant](#19-the-ai-help-assistant)
+- [Troubleshooting](#troubleshooting)
+- [Coming later](#coming-later)
 
 ---
 
-### What "Ask AI" Is
+### Before you start
 
-**Ask AI** is the assistant built into your product. It does two things for you:
-
-1. **Creates your project data for you.** Instead of building Projects, Work Packages, Tasks, Milestones and resource Allocations by hand, you describe what you want in plain English and the AI builds the bars on your timeline — at whatever level of the hierarchy you are working in.
-2. **Answers your questions.** The **Ask AI** button on the main menu opens a help chat that answers "how do I…" questions about using the app, based on the official documentation.
-
-You do not need to know any technical field names or rules. You write the way a project manager, portfolio manager or engineer would talk, and the AI fills in the rest.
-
-> Ask AI is powered by Google Gemini. After the AI finishes creating data, **refresh the page (press F5)** to see the new bars appear on the canvas.
-
-> **Log in first.** Ask AI only answers users who are logged in to the Timebars Cloud. If you see "Please log in to the Timebars Cloud to use AI", log in from the Publishing page (or the Login button) and try again.
-
----
-
-### 🚀 Getting Started: the "Get Started" L1 bar
-
-When you open a brand-new, empty canvas in **Timebars** or **Costbars**, the app automatically places one starter bar near the top for you:
-
-> **L1 Get Started here using AI, click the L1 ID below**
-
-This is your starting point — a top-level **Portfolio (L1)** that runs from today for about six months. You don't have to create anything first; just use it to launch the AI.
-
-> **Agilebars note:** Agilebars uses a simpler two-level structure and does **not** create this starter bar. Agilebars users begin at the Project level (see the Agilebars guide).
+- **Sign in to the Timebars Cloud.** Every AI tool asks the Timebars AI service, which checks your
+  login. If you see *"Please log in to the Timebars Cloud to use AI"*, log in from the Publishing page
+  (or the Login button) and try again.
+- **What is sent.** Your words and the fields of the bars the AI needs (names, dates, hours, the
+  Project's text fields) go to the AI service, which uses Google Gemini. Rows you paste into AI Do are
+  read in your browser and are not sent.
+- **Nothing changes by surprise.** AI Do shows what it will do and waits for **Run**. AI Create shows a
+  preview for the big builds. Both put an **Undo** button on the toast.
+- **The bar you right-click matters.** *"This task"*, *"this project"* and *"under this"* mean the bar
+  you right-clicked, and new rows are placed under it.
 
 ---
 
-### 🖱️ The two things you click
-
-Everything in Ask AI starts from a bar on the canvas:
-
-1. **Click the bar's ID** (the little ID label/circle on the bar). This opens that bar's **status pop-up form**.
-2. On that form, click the **✨ sparkle icon** (the "Ask AI" button). This opens the **AI Create** dialog for that bar.
-
-The AI Create dialog always knows **which bar you launched it from** — it shows the ID, name and level at the top — so anything it creates is placed correctly underneath that bar.
-
-Some levels also have **named buttons** on the status form (for example **Resource Plan** or **Create Allocations**) that run a specific action directly. These are described below.
-
----
-
-### 🧭 What AI Creates at Each Level
-
-Think of your plan as a set of nested levels:
-
-**Portfolio (L1) → Project (L2) → Work Package / Sub-Project (L3) → Task (L4) → Allocation (L5 — a person assigned to a task)**
-
-You move down this ladder one step at a time. At each step you click the bar's ID, click the ✨ sparkle icon, and tell the AI what you want.
-
----
-
-#### 1️⃣ From a Portfolio (L1): create a Project
-
-This is where most people begin, using the **Get Started** bar.
-
-1. Click the **ID** of the Portfolio bar, then click the **✨ sparkle icon**.
-2. In the big text box, describe the project. You can:
-   - paste in a **Business Case** — formal (with headings) or rough — and the AI maps it into the Project Charter fields, or
-   - simply type a **project name and a short description**, plus any background you have.
-3. Optional tick-boxes:
-   - **Fill in Project Charter fields with AI** — after the project is created, the AI also enriches its Project Charter fields (value proposition, benefits, success criteria, and so on).
-   - **Create a Resource Plan** — the AI adds one **"Resource Plan"** task with **generic role placeholders** for the kinds of people the project will need (see *Resource Plan* below).
-4. Click **Create**.
-
-**Result:** one new **Project (L2)** appears under your Portfolio as a **New** initiative, with its Project Charter fields filled from your Business Case. Anything the AI cannot map to a specific field is preserved under headings in **Management Notes** (`tbMDNotes`) so nothing is lost.
-
-> 💡 The more you tell it — scope, goals, timeline, budget, who is involved — the more specific and useful the result.
-
----
-
-#### 2️⃣ From a Project (L2): create Work Packages, Tasks and Milestones
-
-1. Click the **ID** of the Project bar, then the **✨ sparkle icon**.
-2. Describe how the project should be broken down (for example: *"Break this into a design phase, a build phase, and a testing phase"*). If you are not specific, the AI uses sensible project-management judgment.
-3. Optional tick-box:
-   - **Assign people to the Tasks (Human resources)** — after the Tasks are created, the AI also assigns the best-fit **real person** from your Resource Pool to each Task (see *Assigning people* below).
-4. Click **Create**.
-
-**Result:** new **Work Packages (Sub-Projects, L3)** are created under the Project, each containing the **Tasks (L4)** and **Milestones** needed.
-
-**Also on the Project status form:** a **Resource Plan** button. Click it any time to generate the generic-role Resource Plan on demand (handy if you didn't tick the box when the project was first created).
-
----
-
-#### 3️⃣ From a Work Package / Sub-Project (L3): create Tasks and Milestones
-
-1. Click the **ID** of the Work Package bar, then the **✨ sparkle icon**.
-2. Describe the work in that package.
-3. Optional tick-box:
-   - **Create Allocations for the Tasks (assign people)** — the AI assigns a real person to each new Task.
-4. Click **Create**.
-
-**Result:** **Tasks (L4)** and **Milestones** are created under the Work Package (up to six tasks per package), optionally staffed with people.
-
-**Also on the Work Package status form:** a **Create Allocations** button. Click it to staff the Work Package's **existing** Tasks with people — useful when you created the tasks earlier without ticking the "assign people" box. (If the Work Package has no tasks yet, the assistant will tell you to create tasks first.)
-
----
-
-#### 4️⃣ From a Task (L4): assign people to it
-
-1. Click the **ID** of the Task bar, then the **✨ sparkle icon**.
-2. Describe the roles you need in plain words, for example:
-   - *"Add a developer and a tester"*
-   - *"I need a business analyst and a project manager"*
-3. Click **Create**.
-
-**Result:** the AI finds the matching people in your Resource Pool and adds them as **Allocations (L5)** under the Task. If you ask for "a developer," it includes every matching role (for example *Senior Developer* and *Web Developer*), one allocation each. New allocations always appear neatly **below the task**, so they are easy to see.
-
----
-
-### 🧩 Two kinds of staffing: Resource Plan vs. Assigning People
-
-It helps to know the difference between the two ways AI adds resources:
-
-| | **Resource Plan** | **Assign People / Create Allocations** |
-|---|---|---|
-| **What it adds** | Generic **role placeholders** (e.g. "Project Manager", "R&D") | **Real, named people** from your Resource Pool |
-| **Answers** | *What kinds of people will this project need?* | *Who specifically will do this work?* |
-| **Where** | Portfolio "Create a Resource Plan" tick-box, or the **Resource Plan** button on a Project | "Assign people" tick-box at Project/Work Package level, the **Create Allocations** button, or the ✨ button on a Task |
-| **Used when** | Early planning, before you know exact names | Detailed planning, staffing the actual work |
-
-**Resource Plan** is for early estimating — it judges which roles the project needs and, if it is unsure, always includes a Project Manager and an R&D role. It never assigns specific named people.
-
-**Assigning People** picks the best **named person** for each task by matching the task to each person's **role and skill**, and it checks that the person is not already over-committed. It keeps people sensibly loaded and will not pile work onto someone who is already very busy. If no suitable person is free, it drops in a generic role placeholder instead, so the task is never left empty without telling you.
-
-#### 🎛️ You control which roles a Resource Plan can use
-
-A Resource Plan does not see your whole Generic resource list. It only sees
-Generic resources whose **Quantity is greater than zero**.
-
-That gives you a simple lever. Roles that exist for reporting or org structure
-rather than for doing the work — governance boards, steering committees,
-management overhead — should be set to **Quantity 0** in the Shared Resource
-Pool. They stay in the pool and stay reportable, but the AI will never propose
-them as allocations.
-
-| Quantity | Effect |
-|---|---|
-| **Greater than 0** | The role is real capacity — the AI can plan with it, and it counts towards supply in the Supply and Demand grids |
-| **0** | The role is invisible to planning — never proposed, never counted as capacity |
-
-Two things follow from this, and they are the usual surprises:
-
-- **The AI keeps proposing managers you did not want.** Do not rewrite the
-  prompt — set those roles to Quantity 0 and generate again
-- **A role you expected never appears.** It is almost certainly sitting at
-  Quantity 0. Give it a quantity and it becomes available
-
-Keeping the quantities honest is the resource pool manager's job, and it is the
-single highest-value thing you can do for the quality of AI resource plans.
-
----
-
-### 📋 While the AI Works
-
-When you click **Create**, the dialog shows a **running progress log** — gathering context, calling the AI, creating each row — and finishes with a short **summary** of what was created (and a note of anything it adjusted or skipped). If a step has a problem, it is clearly flagged, and any work that did succeed is kept.
-
-When it is done, **refresh the page (F5)** to see the new bars on your timeline.
-
----
-
-### 💡 Tips for Great Results
-
-✅ **Do:**
-- Give the AI real context — paste a Business Case, scope notes, or a solid description.
-- Mention timelines, budgets, key phases, and who is involved when you know them.
-- Work **top-down**: create the Project first, then break it into Work Packages and Tasks, then assign people.
-- Keep a healthy **Resource Pool** (named people with roles, skills, rates and availability) so staffing has good people to choose from.
-
-❌ **Avoid:**
-- One-word requests like *"make a project"* — you'll get a generic result.
-- Expecting people to be assigned if your Resource Pool is empty — add resources first.
-
----
-
-### 🆘 The Ask AI Help Assistant
-
-The **Ask AI** button on the main menu (and on the canvas toolbar) opens the **Help Assistant** — a chat window where you can ask questions about how to use the app, such as *"How do I create a baseline?"* or *"How do resource charts work?"*. It answers from the official product documentation for your edition (Agilebars, Timebars or Costbars).
-
-- Type your question and press **Ask** (or press Enter).
-- Use **Clear** to start a fresh conversation.
-- Click the **×** to close it.
-
-The welcome message shows how many help files were loaded for your edition. The assistant reads the common guides (including the Administrators Guide) plus your product's User Guide. The *Complete Reference Guides* are left out on purpose: they repeat the same content.
-
----
-
-### 🐛 Troubleshooting
-
-**"I clicked Create but nothing appears on the canvas."**
-Refresh the page (F5). New bars show after a reload.
-
-**"No people were assigned to my tasks."**
-Your Resource Pool may have no suitable **named (Human) resources**. Add people with roles and skills, then use the **Create Allocations** button on the Work Package, or the ✨ button on a Task.
-
-**"The Help Assistant says some documentation files could not be loaded."**
-It names the files it could not fetch. The assistant still works, but it can't answer from those files. Refresh the page; if the warning stays, tell your administrator, as the help files are missing from the installed version.
-
-**"The tasks don't quite match what I wanted."**
-Give more detail — name the phases, deliverables or roles you expect — and try again on the same bar.
-
-**"I don't see the Get Started bar."**
-It only appears on an **empty** Timebars or Costbars canvas (when there are no Portfolios yet). Agilebars does not use it. If you already have bars, just use the ✨ button on any existing bar.
-
----
-
-**Ready to build your plan? Click an ID, click the ✨ sparkle, and tell the AI what you need.** 🚀
-
----
-
-# Part 8 — AI Do
-
-## AI Do: Update Your Schedule in Plain Words
+### Part 1: AI Do
 
 AI Do is a command bar that changes your plan for you. You type or say what happened, for example
 *"Design is 60% done and will finish on 22 Jan"*. AI Do tells you in one short paragraph what it will
-do, you press **Run**, and the change is made. The **Undo** button on the toast puts everything back.
+do, you press **Run**, and the change is made.
 
 AI Do follows the same scheduling engine and rollup rules as the app itself. A bar AI Do changed looks
 exactly like a bar you dragged or typed into: the same dates, actuals, hours, cost and % complete.
 
-### Table of Contents
-
-1. [Opening AI Do](#1-opening-ai-do)
-2. [What you can ask](#2-what-you-can-ask)
-3. [How AI Do follows the scheduling engine](#3-how-ai-do-follows-the-scheduling-engine)
-4. [More hours on an allocation](#4-more-hours-on-an-allocation)
-5. [Pasting rows from a spreadsheet](#5-pasting-rows-from-a-spreadsheet)
-6. [What changed, and the critical path](#6-what-changed-and-the-critical-path)
-7. [Undo](#7-undo)
-8. [Voice and the microphone check](#8-voice-and-the-microphone-check)
-9. [Limits and tips](#9-limits-and-tips)
-10. [Risks, sprints and portfolio reviews](#10-risks-sprints-and-portfolio-reviews)
-
----
-
 ### 1. Opening AI Do
 
 Right-click a bar on the canvas, the Gantt view or the Kanban board (or a table row that has the CS
-form icon) and choose **AI Do**. The bar you right-clicked, and the project it belongs to, are what AI Do
-looks at first, so *"this task"* and *"this project"* mean that bar.
-
-You need to be signed in: AI Do asks the Timebars AI service, which checks your login.
+form icon) and choose **AI Do…**. The bar you right-clicked, and the project it belongs to, are what AI
+Do looks at first.
 
 ### 2. What you can ask
 
@@ -6774,18 +6961,22 @@ You need to be signed in: AI Do asks the Timebars AI service, which checks your 
 |---|---|
 | Progress | *"T-104 is 50% done and finishes 20 Jan"*, *"Design started on Monday"*, *"the vendor review is done"* |
 | Blocked work | *"Integration is blocked by the vendor"* sets Timebar Status and Schedule Status to Blocked, with the reason and date |
-| Moving work | *"push every task in Build out two weeks"*, *"start Testing on 3 March"* |
+| Moving work | *"push every task in Build out two weeks"*, *"start Testing on 3 March"*, *"move the report date one week"* |
+| Durations and links | *"make every task that begins with Delivery 7 days"*, *"design before build before test"*, *"pin the go-live milestone on 15 Mar"* (section 5) |
 | Hours and cost | *"increase T-104 to 120 hours"*, *"make Anna's allocation on Design 200 hours"* |
-| Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"* |
+| Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"*, *"set the ROM to 250k"* |
+| New rows | *"add three tasks under A029: design, build, test, one week each"*, *"add a milestone Go-live on 30 April"* |
 | Schedule checks | *"what is the critical path?"*, *"fix the schedule problems"*, *"which milestones are due in the next 4 weeks?"* |
 | People | *"replace Bob with Carol from 1 Feb"*, *"who is free in March?"*, *"Anna is on leave 10 to 14 Feb"*, *"do we have enough people for the next 6 months?"* (spare or short hours by role and month, with a button to the Resource Usage grids) |
-| Risks and reports | *"log a risk: the supplier may be late"*, *"open the weekly status report"* |
-| Risks, issues, CRs | *"close risk 16056"*, *"approve CR 16070"*, *"escalate 16056 to the directors"*, *"which CRs are waiting for approval?"* |
+| Baselines | *"baseline this project"*, *"show the baselines"*, *"make BL02 the active baseline"* (section 8) |
+| Risks, issues, CRs | *"log a risk: the supplier may be late"*, *"close risk 16056"*, *"approve CR 16070"*, *"which CRs are waiting for approval?"* |
 | Sprints | *"move the first 10 backlog items to Will Do"*, *"close this sprint"*, *"size these items"* |
-| Portfolio | *"portfolio review for my meeting, focusing on budget"*, *"give me an analysis of this portfolio"* |
+| Portfolio | *"portfolio review for my meeting, focusing on budget"*, *"which projects are red?"*, *"score the new requests"* |
+| Reports | *"open the weekly status report"*, *"show me what is overdue"* |
 
-AI Do never changes anything until you press **Run**. When a Run would change more than 20 rows, the
-Run button says how many.
+Questions (who is free, risk review, sprint read-out) answer straight away in the bar. Anything that
+changes data waits for **Run**. When a Run would change more than 20 rows, the Run button says how
+many. Deletes, bulk changes and publishing always ask first.
 
 ### 3. How AI Do follows the scheduling engine
 
@@ -6833,7 +7024,28 @@ What this means in practice:
 The same three inputs are on the allocation form (the small icon on an allocation bar): workday,
 % allocated and hours to go.
 
-### 5. Pasting rows from a spreadsheet
+### 5. Durations, predecessors and pins
+
+**Durations.** *"Make every task that begins with Delivery 7 days"* or *"add 3 days to T-104"* sets the
+duration in work days and moves the finish through the engine. You can pick bars by name (*"begins
+with"*), by ID or by a group (*"every task under WP-2"*).
+
+**Predecessors** (finish-to-start links). *"Design before build before test in A029"*, *"all of A029
+before Go-live"*, *"each On Site task follows its Delivery task"* (pairs matched by name), or
+*"suggest predecessors for this work package"*. A Task, Milestone, Risk, Issue or Change Request can
+have a predecessor; the predecessor is a Task or a Milestone. A linked bar that starts too early is
+moved to its predecessor's finish.
+
+**Pins** (constraints, Timebars and Costbars). *"Pin T-104"*, *"pin the go-live milestone on 15 Mar"*
+(moves it there through the engine, then pins it), *"unpin everything under WP-2"*, *"which tasks are
+pinned?"*. Tasks, Milestones and Gates can be pinned.
+
+- A pinned bar stays on its date when its predecessor moves. If the predecessor now finishes later,
+  What changed and the Critical Path Analysis report show *"Pinned date before its predecessor
+  finishes"*.
+- A pinned bar you name in a move does move. It keeps its pin on the new date, and AI Do says so.
+
+### 6. Pasting rows from a spreadsheet
 
 Copy rows and columns from Excel, Google Sheets, LibreOffice or a report table, including the header
 row, and paste them into the AI Do box. A chip shows how many rows were read. Press **Send**.
@@ -6875,52 +7087,54 @@ T-104	20-Jan-2027	50	120
 T-105	03-Feb-2027
 ```
 
-### 6. What changed, and the critical path
+### 7. What changed, and the critical path
 
 After a Run that changes the schedule, AI Do lists what changed:
 
 - milestones that moved, finishes that are later or earlier, work now complete, work now overdue;
 - **links broken**: a task that now starts before its predecessor finishes;
+- **pinned dates** now before their predecessor's finish;
 - tasks newly on **negative float**;
 - a **longest path** that got longer, and the date it now ends;
-- **work past the project finish**: work that now ends after the Project Finish milestone (a milestone named, for example, *Project Finish* or *Contract Finish*), or after the Project bar when there is none.
+- **work past the project finish**: work that now ends after the Project Finish milestone (a milestone
+  named, for example, *Project Finish* or *Contract Finish*), or after the Project bar when there is none.
 
 The float of every activity in the projects the Run touched is saved, so the Critical Path Analysis
 report (Report Menu → Project) and the grids show the new numbers.
 
-### 7. Undo
+### 8. Baselines and the ROM estimate
 
-The toast after a Run has an **Undo** button. It puts back the bars, their metadata, baselines, the
-resource pool and the report date as they were before that Run. Only the last Run can be undone.
+**Baselines.** *"Baseline this project"* takes a new baseline (BL01) of the bar and every bar below it.
+The baseline it replaces is kept as an earlier one (BL02, BL03, BL04). *"Baseline the tasks that have
+none"* adds a baseline only where one is missing. *"Show the baselines"* lists them with when they were
+taken, by whom, the note, finish and cost. *"Make BL02 the active baseline"* swaps it with BL01, so
+nothing is lost. *"Clear the baseline"* asks first. The same work is on the bar menu under **Baseline…**.
 
-### 8. Voice and the microphone check
+**ROM estimate.** *"Set the ROM for this project to 250k"* sets the **ROM Estimate** picklist (Rough
+Order of Magnitude, in cost bands) and tells you which band it picked, for example *101K to 300K*. It
+never changes Budget Cost or a baseline. *"Which projects have no ROM estimate?"* opens the report that
+shows it.
 
-Press the microphone and speak; the browser's own speech recognition turns it into text. Check the text
-before you send it. If nothing is heard, the **Mic check** link next to the microphone tests permission,
-lists your microphones, shows the live level and runs a speech test. Browser speech uses your default
-microphone and needs the internet.
-
-### 9. Limits and tips
-
-- A request can be up to 2,000 characters. A counter under the box shows how many are left.
-- Name bars by their ID when you can (*"T-104"*). If a name matches more than one bar, AI Do asks which
-  one you mean.
-- Set the report date first (*"set the report date to Friday"*), then give progress, so actuals land on
-  the right side of it.
-- AI Do can only change what the app lets you change. Fields hidden on a level's form are not offered.
-
-### 10. Risks, sprints and portfolio reviews
+### 9. Risks, sprints and portfolio reviews
 
 #### Risks, issues and change requests
 
 A new risk, issue or change request is a 2-week bar placed near its project, with whatever you said about
-it (owner, probability, impact, mitigation, cost and date impact of a CR). You can then close items,
-approve or reject a CR (Approved sets the CR state; Rejected sets its Timebar Status), escalate an item one
-level or to a named level, and list the CRs waiting for approval. The report-date sweep and the scheduling
-engine leave these bars alone: they carry no progress.
+it (owner, probability, impact, mitigation, cost and date impact of a CR). Meeting notes work too: *"the
+vendor might miss the deadline, quite likely, Tariq owns it. The test lab is down. Sales asked to add
+single sign-on"* makes a Risk, an Issue and a CR.
+
+You can then close items, approve or reject a CR (Approved sets the CR state; Rejected sets its Timebar
+Status), escalate an item one level or to a named level, run a weekly risk review, and list the CRs
+waiting for approval. The report-date sweep and the scheduling engine leave these bars alone: they carry
+no progress. More in the [Risks, Issues and Change Requests Guide](https://help.timebars.com/common-05-risks-issues-change-requests-user-guide).
 
 #### Sprints
 
+- **Stand-up (Agilebars):** *"22 started today. 24 is in testing but blocked, waiting on the API. 26
+  done."* moves the cards to their lanes.
+- **Read-out:** *"How is the sprint going?"*, *"will we make the sprint?"* (all three products; then the
+  Burndown Chart from the same right-click menu).
 - **Planning (Agilebars):** *"move the backlog to Will Do"* or *"move the first 10 backlog items to Will
   Do"*. The cards line up one after another from the sprint start, one line per person, and AI Do warns
   when the sprint holds more hours than the team has.
@@ -6937,24 +7151,292 @@ engine leave these bars alone: they carry no progress.
   each Size from your team's finished cards; with none it uses Small 4, Medium 12, Large 24, Huge 40, or
   the numbers you give. A card's bar is as long as its hours (at least 1 day). You see every card's new
   hours and Size before you press Run.
+- **Sprint Name:** a Timebars or Costbars Project or Sub-Project run as a sprint under another name can
+  carry it in **Sprint Name**. When it is filled in, the Burndown Chart and the AI Do sprint read-out and
+  close show *"Sprint Name (bar name)"*.
 
-#### Portfolio reviews (Costbars)
+#### Portfolio reviews
 
-*"Portfolio review for my meeting, focusing on…"* opens the **Portfolio Status and Balancing Report** for
-the portfolio and scrolls to the first section you asked about. *"Give me an analysis"* lists the report's
-sections to tick; **Write analysis** reads them, writes a short analysis into the portfolio's Executive
-Summary and the matching commentary fields (Financial, Resource, Decisions Required, Key Recommendations),
-replacing what was there, and shows it with a Copy button.
-
-#### Sprint Name
-
-A Timebars or Costbars Project or Sub-Project run as a sprint under another name can carry it in **Sprint Name**.
-When it is filled in, the Burndown Chart and the AI Do sprint read-out and close show *"Sprint Name (bar name)"*.
+- *"Score the new requests"* (Costbars) writes the Score, recommendation and decision notes.
+- *"Portfolio health digest for the executives"*, *"which projects are red?"*, *"are any projects over
+  budget?"* answer in the bar.
+- *"Portfolio review for my meeting, focusing on…"* (Costbars) opens the **Portfolio Status and Balancing
+  Report** for the portfolio and scrolls to the first section you asked about.
+- *"Give me an analysis"* (Costbars) lists the report's sections to tick; **Write analysis** reads them,
+  writes a short analysis into the portfolio's Executive Summary and the matching commentary fields
+  (Financial, Resource, Decisions Required, Key Recommendations), replacing what was there, and shows it
+  with a Copy button.
 
 #### Last Modified
 
 Every change AI Do makes to a bar's fields sets that bar's **Last Modified** date, as an edit on a form
 does. The scheduling engine, rollups and the report-date sweep do not.
+
+### 10. Undo, voice and limits
+
+- **Undo.** The toast after a Run has an **Undo** button. It puts back the bars, their metadata,
+  baselines, the resource pool and the report date as they were before that Run. Only the last Run can
+  be undone.
+- **Voice.** Press the microphone and speak; the browser's own speech recognition turns it into text.
+  Check the text before you send it. If nothing is heard, the **Mic check** link next to the microphone
+  tests permission, lists your microphones, shows the live level and runs a speech test. Browser speech
+  uses your default microphone and needs the internet.
+- **Length.** A request can be up to 2,000 characters. A counter under the box shows how many are left.
+  For a long list, paste rows (section 6) or send it in parts.
+- **Names.** Name bars by their ID when you can (*"T-104"*). If a name matches more than one bar, AI Do
+  asks which one you mean.
+- **Report date first.** Set the report date (*"set the report date to Friday"*), then give progress, so
+  actuals land on the right side of it.
+- **Same rights as you.** AI Do can only change what the app lets you change. Fields hidden on a level's
+  form are not offered.
+- **Rewrites.** *"Fix the description"* corrects spelling and grammar only, unless you ask for more
+  (*"make it shorter and more formal"*).
+
+### 11. Prompts to try
+
+The IDs are from the Timebars demo (Project A012, work package A029 with tasks 3773, 16054, 16055). Use
+your own names or IDs.
+
+- *"AWS proposal is done. Pilot is about 60 percent, 3 days left. Security assessment is blocked by the
+  vendor, waiting on the pen-test quote."*
+- *"Senior management is fully committed to the budget of 50,000 dollars and 300 hours."*
+- *"Executive summary: vendor confirmed the hardware ships on the 12th, we stay on track."*
+- *"Slip 16054 by 5 days."* / *"Move everything under A029 out 2 weeks."*
+- *"Set health from the numbers for this project."*
+- *"How much float does the AWS task have?"* / *"Clean up stale data."*
+- *"Which RF engineer can take 40 hours between 1 and 26 February?"*
+- *"Joe Invent leaves on 8 February, give his work to Tariq Mesh."* (splits the allocation that runs
+  over the date)
+- *"Swap the Developer placeholders for real people."*
+- *"Close out this project."* (stops and lists any open work first)
+
+---
+
+### Part 2: AI Create
+
+AI Create builds new rows under the bar you right-clicked. You describe what you want in plain words,
+or give it a file, and it creates the Projects, Work Packages, Tasks, Milestones, Risks and Allocations.
+You do not need to know any field names.
+
+Your plan has five levels, and AI Create works one step down from the bar you start on:
+
+**Portfolio (L1) → Project (L2) → Work Package / Sub-Project (L3) → Task (L4) → Allocation (L5, a person on a task)**
+
+### 12. Opening AI Create and the Get Started bar
+
+Right-click a bar and choose **AI Create Assistant**. The dialog shows the bar's ID, name and level at the
+top, and its **Options** for that level. Type in the big box, add a file where the option allows it, and
+press **Create**. A running log shows each step, then a summary of what was made and anything skipped.
+Undo is on the toast. If the message says so, refresh the page (F5) to see the new bars.
+
+**The Get Started bar.** On an empty Timebars or Costbars canvas the app places one Portfolio (L1) bar,
+*"Right click here to get started - Use AI"*, running from today for about six months. Right-click it,
+choose **AI Create Assistant**, and describe your first project. Agilebars has no Portfolio level and no
+Get Started bar: start from a Project (sprint backlog) bar.
+
+### 13. From a Portfolio (L1): a Project
+
+Two options:
+
+- **Create the Project Bar** (one bar only). Paste a Business Case (formal or rough) or type a name and
+  short description. The AI creates one **Project (L2)** as a **New** initiative and maps your text into
+  the Project Charter fields. Anything it cannot place is kept under headings in **Management Notes**, so
+  nothing is lost. Tick **Fill in missing Project Charter fields with AI** to have it also fill the
+  Charter fields that are still empty (value proposition, success criteria, benefits). Build the Work
+  Packages afterwards from the Project (section 14).
+- **Create the whole Project** (Work Packages, Tasks, Milestones, Risks and the Charter fields in one go).
+  Paste or add your documents (charter, business case, task list as CSV or Excel, cost estimate, risk
+  register) or press **Insert sample**. A task list is followed line by line. You see the rows before
+  anything is saved (up to 150 rows). It makes **no Allocations**: afterwards, right-click each Work
+  Package and use **Create Allocations** (section 15).
+
+### 14. From a Project (L2): the WBS and more
+
+Five options. Pick one.
+
+#### Build the WBS (the scope is short or not written yet)
+
+1. Keep **Build the WBS** selected. Type how the work should be broken down, for example *"a design
+   phase, a build phase and a testing phase"*, or leave it to the AI.
+2. Tick-boxes:
+   - **Write the AI-drafted scope into Objectives and Scope** (ticked at the start). After the build,
+     Objectives and Scope gets a scope summary under the heading **"AI-drafted scope, (date), please
+     review"**. Text already in the field is kept above it under **"Previous Text (date)"**.
+   - **Assign people to the Tasks (Human resources)**: the best-fit named person for each Task (section 17).
+3. Press **Create**. Undo removes the new rows and puts Objectives and Scope back.
+
+Result: **Work Packages (L3)** under the Project, each with its **Tasks (L4)** and **Milestones**. There is
+no Add file here: the AI works from the Project's fields and your text.
+
+**What the AI reads from the Project** (fill these in first for a better breakdown):
+
+- **Main fields:** Description, Objectives and Scope, Implementation Approach, Capabilities Needed.
+- **More about the work:** Constraints / Assumptions, Key Dependencies, Success Criteria, Prerequisites
+  Checklist, Next Steps, Compliance Requirement, Regulatory Approvals, External Integrations, Vendor
+  Dependencies, Scope Commentary, WBS Description, Stakeholder Description. In Agilebars also Acceptance
+  Criteria and Definition of Ready.
+- **Size:** Budget Hours and Budget Cost (the Tasks' hours aim to add up to about the Budget Hours), Size,
+  Estimation Class, ROM Estimate, Team Size, Project Type, Initiative Type.
+
+Fields that say *why* the project exists (Executive Summary, Background, Problem / Opportunity, Options
+Analysis, benefits and financials) are not used for the breakdown. Your own text in the box always wins.
+
+#### Build the WBS from a file (the scope is set by your estimators or a contract)
+
+1. Select **Build the WBS from a file**.
+2. Press **Add file** (or drop the file on the box): your scope of supply or estimate as **.docx**,
+   **.xlsx**, **.csv**, **.md** or **.txt** (save an old Word .doc as .docx first). Type any notes with
+   it, for example *"group by discipline"*.
+3. Optional: **Assign Generic roles**, so each new Task also gets Generic role Allocations sized from its
+   Budget Hours (section 17).
+4. Press **Build from file**. Check the preview and the coverage line (for example *"42 scope items found,
+   40 placed, 2 not placed: …"*), then press **Insert**, or **Cancel** to change the file.
+
+How the file is used:
+
+- **The bars come from the file only.** Every scope item becomes a Work Package or Task; nothing is
+  invented. The Project's fields are used only to name and order the phases.
+- **Hours and cost go into Budget Hours and Budget Cost exactly**, on the row that carries them. A Work
+  Package's hours are shared over its Tasks. Budget Cost comes only from the file, never from hours × rate.
+- A WBS or item number in the file is copied into the WBS No field as written.
+- Tasks last at most 4 weeks; longer work is split into parts.
+- Up to 150 rows at a time. A bigger file is built one Work Package group at a time, with one preview at
+  the end.
+
+#### The other three Project options
+
+- **Extract known Risks**: your text is the risk list. Each risk is created under the Project exactly as
+  written; nothing is invented, merged or dropped.
+- **Update this Project's fields**: reads your text as charter content and fills the Project's own fields.
+  It creates no rows. **Only fill fields that are empty** is ticked at the start; untick it to let your
+  text replace content, and you get a preview to approve first.
+- **Create a Resource Plan**: one *"Resource Plan"* Task with Generic role Allocations for the roles the
+  Project needs (section 17). Type what it should lean on first, for example *"use the Background and
+  Scope"*.
+
+#### Links between the new rows
+
+AI Create (Build the WBS, Build the WBS from a file, Create the whole Project) adds finish-to-start
+predecessors only when your file has a "depends on" column or your words ask for them (*"create the
+delivery task and the on site milestone and link them"*), never from row order. A linked Milestone moves
+to its Task's finish, and the preview shows *"after (name)"*.
+
+### 15. From a Work Package (L3): Tasks and Allocations
+
+Three options:
+
+- **Create the Tasks**: Tasks (L4) and Milestones for the Work Package from your text, up to six Tasks a
+  time. Tick **Create Allocations for the Tasks (assign people)** to staff them with named people. The AI
+  reads the Work Package's fields and the main fields of its Project, so a Work Package with little text
+  of its own still gets Tasks that fit.
+- **Create a Resource Plan**: as on a Project, under the Work Package.
+- **Create Allocations, for Tasks that have none**: Allocations for the Work Package's existing Tasks
+  that have none and are not 100 % complete, so it is safe to run again. Choose **Generic roles** (sized
+  from each Task's Budget Hours, else its hours, else an AI estimate) or **People** (named people by role,
+  skill and availability; a Generic role when nobody fits). Add notes, for example *"a Business Analyst on
+  the requirements Tasks"*. A Task with an empty Budget Hours or Budget Cost keeps its current totals
+  there first.
+
+**Create Allocations…** is also on the Work Package's right-click menu: it opens this dialog on that
+option. This is how you build a resource-loaded schedule one Work Package at a time.
+
+### 16. From a Task (L4): people
+
+Type the roles you need, for example *"add a developer and a tester"*. The AI finds the matching people
+in your Resource Pool and adds them as **Allocations (L5)** under the Task, one for each matching role
+(*"a developer"* can give a Senior Developer and a Web Developer). New allocations appear below the task.
+
+### 17. Generic roles, Resource Plans and named people
+
+| | **Generic roles** (Resource Plan, Create Allocations: Generic roles, Assign Generic roles) | **Named people** (Assign people, Create Allocations: People, a Task) |
+|---|---|---|
+| **What it adds** | Role placeholders, for example *Project Manager*, *R&D* | Real people from your Resource Pool |
+| **Answers** | *What kinds of people will this need, and how many hours?* | *Who will do this work?* |
+| **Used when** | Early planning and estimating, before names are known | Detailed planning, staffing the actual work |
+
+**How Generic roles are sized** (worked out by the app, not the AI):
+
+- An 8-hour day (or the role's own calendar) at **50 %** time on, inside the Task's dates. Tasks last at
+  most 4 weeks.
+- One role at 50 % over 4 weeks carries 80 hours. Above that, another Allocation is added: 160 hours
+  becomes two Allocations of 80 hours.
+- When a Task is too short for its hours at 50 %, the % is raised first (up to 100 %), then another
+  Allocation is added.
+- The Allocations' hours add up to the budget. Their cost comes from each role's pay rate, so you can
+  compare it with the Budget Cost before you take a baseline.
+- The AI only picks the roles (one to three per Task), and the hours when a Task has no budget.
+
+**How named people are picked:** by the Task's role and skill against each person's Primary Role and
+Primary Skill, checking that they are not over-committed (average up to 100 %, peak up to 150 % a week).
+If nobody fits, a Generic role is used, so a Task is never left empty without telling you.
+
+**You control which Generic roles the AI can use.** It only sees Generic resources whose **Quantity is
+greater than zero** in the Shared Resource Pool. Set roles that exist for reporting rather than work
+(steering committees, governance boards) to **Quantity 0**: they stay in the pool and in reports, but
+the AI never proposes them and they do not count as supply in the Supply and Demand grids. If a role you
+expect never appears, it is almost certainly at Quantity 0.
+
+### 18. Tips for AI Create
+
+- Give real context: a Business Case, scope notes, timelines, budgets, key phases and who is involved.
+- Work top-down: the Project first, then its Work Packages and Tasks, then the people.
+- Big project? Build it in rounds, one phase or one section of your document per Create. The AI sees what
+  already exists and adds to it without duplicating.
+- Keep the Resource Pool healthy (people with roles, skills, rates and availability) so staffing has
+  good choices.
+- Avoid one-word asks like *"make a project"*: you get a generic result.
+
+---
+
+### Part 3: AI Help
+
+### 19. The AI Help Assistant
+
+**AI Help** on the top menu (or the canvas toolbar) opens a chat that answers questions about using the
+app, for example *"How do I create a baseline?"* or *"How do resource charts work?"*. It answers only
+from these help guides for your product (Agilebars, Timebars or Costbars), and says so when the answer is
+not in them. It changes nothing in your plan. To make a change, use AI Do.
+
+- Type your question and press **Ask** (or Enter). **Clear** starts a new conversation; **×** closes it.
+- The welcome message shows how many help files were loaded. The assistant reads the common guides
+  (including the Administrators Guide) and your product's User Guide. The Complete Reference Guides are
+  left out on purpose: they repeat the same content.
+- The same assistant is on the Timebars Cloud under **Help → Ask AI** (sign-in needed), next to the Help
+  Library where you can read every guide.
+
+---
+
+### Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| *"Please log in to the Timebars Cloud to use AI"* | Log in from the Publishing page or the Login button, then try again. |
+| AI Do or AI Create says the AI service is busy or did not answer | Wait a minute and try again. A big file makes several calls, so it can take a few minutes. |
+| AI Create finished but nothing appears on the canvas | Refresh the page (F5). |
+| No people were assigned to my Tasks | The Resource Pool has no suitable named (Human) people. Add people with roles and skills, then use **Create Allocations** on the Work Package. |
+| The AI keeps proposing roles I don't want | Set those Generic roles to Quantity 0 in the Shared Resource Pool (section 17). |
+| AI Do picked the wrong bar | Press **Undo**, then name the bar by its ID. |
+| AI Do changed the hours but not the cost | That is the rule for a row with no children (section 3). Type the cost too if it should change. |
+| The microphone hears nothing | Use **Mic check** next to the microphone (section 10). |
+| The Help Assistant says some files could not be loaded | It names them and still answers from the rest. Refresh the page; if the warning stays, tell your administrator. |
+| The rows don't match what I wanted | Undo, then give more detail (phases, deliverables, roles) and try again on the same bar. |
+
+### Coming later
+
+These asks are planned but not built yet:
+
+- **Lag and lead** on a link (*"add 2 days lag between pour concrete and strip forms"*).
+- **Gantt charts and network diagrams** made to order (*"a Gantt chart of A029 for the next 3 months"*,
+  *"a network diagram of WP-2 with the critical path"*). Today use the Gantt view and the Critical Path
+  Analysis report.
+- **Resource levelling** (fixing over-allocation). Today AI Do opens the resource reports.
+
+---
+
+**Related guides:** [Project Scheduling Terminology Glossary](https://help.timebars.com/common-02a-project-scheduling-terminology) ·
+[Data Model and Scheduling Engine Guide](https://help.timebars.com/common-03-data-model-and-scheduling-engine-guide) ·
+[Risks, Issues and Change Requests Guide](https://help.timebars.com/common-05-risks-issues-change-requests-user-guide) ·
+[Earned Value with Timebars Ltd. Products](https://help.timebars.com/earned-value-with-timebarsltd-products)
 
 ---
 

@@ -44,12 +44,19 @@ HELP_URL = os.environ.get("HELP_URL", "https://help.timebars.com").rstrip("/")
 # Version of the compiled guides themselves, not of any source guide. Bump this and
 # add a CHANGELOG entry whenever a rebuild carries a change worth telling a reader
 # about; the newest entry is rendered under the contents list of all three guides.
-VERSION = "1.4"
-UPDATED = "2026-10-21"
+VERSION = "1.6"
+UPDATED = "2026-12-20"
 
 # (version, date, [bullets]) - newest first. "{cloud}" in a bullet is replaced with
 # the Cloud Publishing part number, which differs between Agilebars and TB/CB.
 CHANGELOG = [
+    ("1.6", "2026-12-20", [
+        "One **AI Guide** in three parts replaces *How to Use Ask AI* and *AI Do*: AI Do "
+        "(now with durations, predecessors, pins, baselines and the ROM estimate), AI Create "
+        "(opened from the bar's right-click menu; Build the WBS, Build the WBS from a file, "
+        "Generic role sizing, Create Allocations) and AI Help.",
+        "New part **Project Scheduling Terminology Glossary**.",
+    ]),
     ("1.5", "2026-12-14", [
         "New part **AI Do**: updating the schedule in plain words, how AI Do follows the "
         "scheduling engine bar by bar, more hours on an allocation, pasting rows from a "
@@ -116,13 +123,13 @@ CHANGELOG = [
 # Shared spine, in reading order: orientation, then the model, then the work.
 COMMON = [
     ("Common_02_User_Interface_Guide.md", "The User Interface"),
+    ("Common_02a_project-scheduling-terminology.md", "Project Scheduling Terminology"),
     ("Common_03_Data_Model_and_Scheduling_Engine_Guide.md", "Data Model and Scheduling Engine"),
     ("Common_04_Data_Synchronization_Backup_Recovery_And_Retention_User_Guide.md",
      "Data Synchronization, Backup, Recovery and Retention"),
     ("Common_05_Forms_Reports_And_Graphs_Guide.md", "Forms, Reports and Graphs"),
     ("Common_05_Risks_Issues_Change_Requests_User_Guide.md", "Risks, Issues and Change Requests"),
-    ("Common_06_How_To_Use_Ask_AI.md", "How to Use Ask AI"),
-    ("Common_14_AI_Do_Guide.md", "AI Do"),
+    ("Common_14_AI_Guide.md", "AI Do, AI Create and AI Help"),
 ]
 
 # TB/CB only - Agilebars uses neither.
@@ -217,7 +224,7 @@ def slug(heading: str) -> str:
     return h.strip().replace(" ", "-")
 
 
-GUIDE_LINK = re.compile(r"\]\(([A-Za-z0-9_]+)\.md(#[^)]*)?\)")
+GUIDE_LINK = re.compile(r"\]\(([A-Za-z0-9_-]+)\.md(#[^)]*)?\)")
 SITE_LINK = re.compile(r"\]\((/(?:images|pdf|spreadsheets)/[^)]*)\)")
 
 

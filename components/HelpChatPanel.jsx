@@ -108,11 +108,11 @@ const HELP_DOCS = {
     path: '/docsHelp/Common_05_Risks_Issues_Change_Requests_User_Guide.md',
     priority: 14,
   },
-  'ask-ai.md': {
-    title: 'How to Use Ask AI',
+  'ai-guide.md': {
+    title: 'AI Guide: AI Do, AI Create and AI Help',
     category: 'Common Help Files',
     products: ['TB', 'AB', 'CB'],
-    path: '/docsHelp/Common_06_How_To_Use_Ask_AI.md',
+    path: '/docsHelp/Common_14_AI_Guide.md',
     priority: 15,
   },
   'cloud-publishing.md': {

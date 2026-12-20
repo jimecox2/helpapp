@@ -379,7 +379,7 @@ roles to Quantity 0 in the Shared Resource Pool and generate again. Equally, a
 delivery role sitting at Quantity 0 is invisible to planning, which is the usual
 reason a role you expected never appears.
 
-See the *How to Use Ask AI* guide for the resource plan itself, and the *Supply
+See the [AI Guide](Common_14_AI_Guide.md#17-generic-roles-resource-plans-and-named-people) for the resource plan itself, and the *Supply
 and Demand Grids User Guide* for capacity analysis.
 
 ## 3. Tagging Rows Into Reports — the Show In Field

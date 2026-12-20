@@ -415,7 +415,7 @@ The engine's calculation assumes a bar is progressing as it is drawn. The projec
 - **A task finished early.** Move its finish behind the report date: it becomes 100% complete.
 - **Everything else.** Change the Report Date and every bar is re-evaluated in one sweep.
 
-**AI Do** can do these updates from plain words (*"Design is 3 days late"*, *"the vendor task is blocked"*, *"close out phase 1"*), always through the same scheduling engine, with an Undo. See [AI Do Guide](Common_14_AI_Do_Guide.md).
+**AI Do** can do these updates from plain words (*"Design is 3 days late"*, *"the vendor task is blocked"*, *"close out phase 1"*), always through the same scheduling engine, with an Undo. See [AI Guide](Common_14_AI_Guide.md#part-1-ai-do).
 
 ### 8.4 Actual cost: calculated, or booked
 
@@ -768,7 +768,7 @@ Yes. The Excel trend workbook is built for it: one row per bar or Project per re
 - [Data Model and Scheduling Engine Guide](Common_03_Data_Model_and_Scheduling_Engine_Guide.md): the engine, rollups, health automation and baselines
 - [Risks, Issues & Change Requests User Guide](Common_05_Risks_Issues_Change_Requests_User_Guide.md): the change process
 - [Forms, Reports and Graphs Guide](Common_05_Forms_Reports_And_Graphs_Guide.md): Baseline Variance and the other reports
-- [AI Do Guide](Common_14_AI_Do_Guide.md): status updates in plain words
+- [AI Guide](Common_14_AI_Guide.md#part-1-ai-do): status updates in plain words
 - [Agilebars User Guide](Agilebars_User_Guide.md), [Timebars User Guide](Timebars_User_Guide.md), [Costbars User Guide](Costbars_User_Guide.md)
 
 ### Standards and references

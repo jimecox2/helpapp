@@ -850,4 +850,4 @@ follows one rule, decided by what sits beneath it:
   float, a longer longest path and work past the project finish are listed, and `tbFloat` / `tbFreeFloat`
   are saved.
 
-Details, examples and the paste columns: [AI Do Guide](Common_14_AI_Do_Guide.md).
+Details, examples and the paste columns: [AI Guide](Common_14_AI_Guide.md#part-1-ai-do).

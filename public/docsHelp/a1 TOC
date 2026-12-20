@@ -21,9 +21,8 @@ The library at /help shows the same lists, one tab per product.
 - Data Synchronization, Backup, Recovery and Retention Guide - `Common_04_Data_Synchronization_Backup_Recovery_And_Retention_User_Guide.md`
 - Forms, Reports and Graphs Guide - `Common_05_Forms_Reports_And_Graphs_Guide.md`
 - Risks, Issues and Change Requests User Guide - `Common_05_Risks_Issues_Change_Requests_User_Guide.md`
-- How to Use Ask AI - `Common_06_How_To_Use_Ask_AI.md`
 - Supply and Demand Grids User Guide - `Common_11_Supply_And_Demand_Grids_User_Guide.md`
-- AI Do: Update Your Schedule in Plain Words - `Common_14_AI_Do_Guide.md`
+- AI Guide: AI Do, AI Create and AI Help - `Common_14_AI_Guide.md`
 
 ### Cloud
 
@@ -60,8 +59,7 @@ The library at /help shows the same lists, one tab per product.
 - Data Synchronization, Backup, Recovery and Retention Guide - `Common_04_Data_Synchronization_Backup_Recovery_And_Retention_User_Guide.md`
 - Forms, Reports and Graphs Guide - `Common_05_Forms_Reports_And_Graphs_Guide.md`
 - Risks, Issues and Change Requests User Guide - `Common_05_Risks_Issues_Change_Requests_User_Guide.md`
-- How to Use Ask AI - `Common_06_How_To_Use_Ask_AI.md`
-- AI Do: Update Your Schedule in Plain Words - `Common_14_AI_Do_Guide.md`
+- AI Guide: AI Do, AI Create and AI Help - `Common_14_AI_Guide.md`
 
 ### Cloud
 
@@ -97,9 +95,8 @@ The library at /help shows the same lists, one tab per product.
 - Data Synchronization, Backup, Recovery and Retention Guide - `Common_04_Data_Synchronization_Backup_Recovery_And_Retention_User_Guide.md`
 - Forms, Reports and Graphs Guide - `Common_05_Forms_Reports_And_Graphs_Guide.md`
 - Risks, Issues and Change Requests User Guide - `Common_05_Risks_Issues_Change_Requests_User_Guide.md`
-- How to Use Ask AI - `Common_06_How_To_Use_Ask_AI.md`
 - Supply and Demand Grids User Guide - `Common_11_Supply_And_Demand_Grids_User_Guide.md`
-- AI Do: Update Your Schedule in Plain Words - `Common_14_AI_Do_Guide.md`
+- AI Guide: AI Do, AI Create and AI Help - `Common_14_AI_Guide.md`
 
 ### Cloud
 
@@ -140,6 +137,7 @@ older note or an older complete guide refers to something not in the list above.
 | Kanban Primer | Agilebars User Guide |
 | The four Costbars PPM documents | Costbars User Guide |
 | Data Migration Assistance | Getting Started — folded in as its data-migration chapter |
+| How to Use Ask AI (Common_06) and AI Do (Common_14_AI_Do_Guide) | AI Guide (Common_14_AI_Guide): Part 1 AI Do, Part 2 AI Create, Part 3 AI Help |
 
 Two guides were renamed. Older references to *Local Reports and Graphs Guide* mean
 **Forms, Reports and Graphs Guide**; references to *Synchronization and Data Control

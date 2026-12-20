@@ -30,7 +30,7 @@ for (const f of files) {
   const text = source[f].replace(/```[\s\S]*?```/g, '')
   for (const [, target] of text.matchAll(LINK)) {
     const [file, hash] = target.split('#')
-    if (/^[A-Za-z0-9_]+\.md$/.test(file)) {
+    if (/^[A-Za-z0-9_-]+\.md$/.test(file)) {
       if (!anchors[file]) problems.push(`${f}: link to missing guide ${file}`)
       else if (hash && !anchors[file].has(hash)) problems.push(`${f}: ${file}#${hash} - no such heading`)
     } else if (file === '' && hash) {

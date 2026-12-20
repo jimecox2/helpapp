@@ -19,7 +19,7 @@
 
 1. [Introduction](#introduction)
 2. [What Makes Costbars Different](#what-makes-costbars-different)
-3. [⚡ Get Started Fast with Ask AI](#-get-started-fast-with-ask-ai)
+3. [⚡ Get Started Fast with AI](#-get-started-fast-with-ai)
 4. [Getting Started with PPM](#getting-started-with-ppm)
 5. [The Five-Step PPM Process](#the-five-step-ppm-process)
 6. [Resource Management (Supply vs. Demand)](#resource-management-supply-vs-demand)
@@ -84,30 +84,24 @@ Costbars extends the core Timebars platform with specialized PPM capabilities:
 
 ---
 
-## ⚡ Get Started Fast with Ask AI
+## ⚡ Get Started Fast with AI
 
-The quickest way to build your portfolio's project data is to let **Ask AI** create it for you, then refine it for your PPM analysis.
+The quickest way to build your portfolio's project data is to let **AI Create** make it, then refine it for your PPM analysis.
 
-**You don't start from a blank page.** When your Costbars canvas is empty, the app automatically places a starter top-level bar near the top:
+**You don't start from a blank page.** When your Costbars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right click here to get started - Use AI"*, running from today for about six months. To begin:
 
-> **L1 Get Started here using AI, click the L1 ID below**
+1. **Right-click the bar** and choose **AI Create Assistant**.
+2. **Describe a project** (paste a Business Case, or type a name and description) and press **Create**.
 
-This is a ready-made **Portfolio (L1)** running from today for about six months. To begin:
+From there you work down the hierarchy by right-clicking each bar to create Projects, Work Packages, Tasks and Milestones. Options that are especially useful for portfolio planning:
 
-1. **Click the bar's ID** to open its status pop-up form.
-2. Click the **✨ sparkle icon** (the Ask AI button) on that form.
-3. **Describe a project** — paste a Business Case, or type a name and description — and click **Create**.
+- **Fill in missing Project Charter fields with AI** (when creating a Project): value proposition, benefits, success criteria and more, which feed your strategic scoring.
+- **Create a Resource Plan** (on a Project): one Task with **Generic role** Allocations for the people the project will need, an early resource estimate before names are known.
+- **Create Allocations** (on a Work Package): Generic roles sized from Budget Hours, or **named people**, so your Supply vs. Demand grids reflect actual capacity.
 
-From there you work down the hierarchy by clicking the **✨** icon on each bar to create Projects, Work Packages, Tasks and Milestones. Two options are especially useful for portfolio planning:
+**AI Do** (also on the right-click menu) then scores new requests, writes portfolio health digests and reviews, checks budgets and keeps the schedule current from plain words. **AI Help** on the top menu answers "how do I…" questions.
 
-- **Fill in Project Charter fields with AI** (when creating a Project) — enriches the value proposition, benefits, success criteria and more, which feed your strategic scoring.
-- **Create a Resource Plan** — adds a task with **generic role placeholders** for the people the project will need, giving you an early resource estimate before names are known.
-
-You can also assign **real, named people** to Tasks (the **Assign people** option, or the **Create Allocations** button) so your Supply vs. Demand grids reflect actual capacity.
-
-After AI finishes, **refresh the page (F5)** to see the new bars on the canvas.
-
-> 📚 For full step-by-step instructions, examples and tips, see **Common_06_How_To_Use_Ask_AI** ("How to Use Ask AI") in the Common Help Topics.
+> 📚 Full instructions, examples and tips: the [AI Guide](Common_14_AI_Guide.md) (AI Do, AI Create and AI Help).
 
 ---
 
@@ -1145,7 +1139,7 @@ Review the Score Card—is it in balance? Discover anomalies and perform project
 
 In Costbars an idea enters as an **initiative justified by a Business Case**, is **scored/selected**, and is then **authorized by a Project Charter** to become a formal project. You author the **Business Case first** — with an AI assistant or by hand, following the sample below — then bring it into Costbars:
 
-1. On a **Portfolio (L1)** bar, click its **ID**, then the **✨ Ask AI** icon.
+1. Right-click a **Portfolio (L1)** bar and choose **AI Create Assistant** (keep **Create the Project Bar** selected).
 2. **Paste your Business Case** (formal or rough — headings are optional) and click **Create**.
 3. The AI creates **one Project (L2)** initiative and maps your content into the **Project Charter** fields by meaning. Anything it cannot place in a specific field is preserved under headings in **Management Notes** (`tbMDNotes`) so nothing is lost.
 4. **Review and complete** any thin fields. The initiative starts at **Status = New**.

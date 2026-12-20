@@ -20,6 +20,9 @@ const nextConfig = {
       { source: '/personaldashboard/:path*', destination: '/dashboard', permanent: true },
       { source: '/tbgenerator', destination: '/help/ask', permanent: true },
       { source: '/aitemp', destination: '/help/ask', permanent: true },
+      // Ask AI (Common_06) and AI Do (Common_14_AI_Do_Guide) became one AI Guide (20 Dec 2026).
+      { source: '/help/common-06-how-to-use-ask-ai', destination: '/help/common-14-ai-guide#part-2-ai-create', permanent: true },
+      { source: '/help/common-14-ai-do-guide', destination: '/help/common-14-ai-guide#part-1-ai-do', permanent: true },
       // Users & Roles was /admin/dashboardusers on www; www forwards /admin/* here with the same path
       { source: '/admin/dashboardusers', destination: '/admin/users', permanent: true },
     ]

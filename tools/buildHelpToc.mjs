@@ -26,6 +26,7 @@ older note or an older complete guide refers to something not in the list above.
 | Kanban Primer | Agilebars User Guide |
 | The four Costbars PPM documents | Costbars User Guide |
 | Data Migration Assistance | Getting Started — folded in as its data-migration chapter |
+| How to Use Ask AI (Common_06) and AI Do (Common_14_AI_Do_Guide) | AI Guide (Common_14_AI_Guide): Part 1 AI Do, Part 2 AI Create, Part 3 AI Help |
 
 Two guides were renamed. Older references to *Local Reports and Graphs Guide* mean
 **Forms, Reports and Graphs Guide**; references to *Synchronization and Data Control
