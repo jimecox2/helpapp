@@ -1054,6 +1054,85 @@ are skipped and not listed; delete old ones in the trend Strapi admin (Content M
 Columns are named after the source field (`tbMDProjectNumber` → `project_number`); the list is
 `lib/trend/fields.js` in helpapp, kept identical to tbrunp `scripts/config/trendFields.js`.
 
+### 17.12 Add-ons, allowances, usage and data cleanup (operators)
+
+This section is for the people who run the hosted service (Timebars Ltd. staff, `GLOBAL_ADMIN`). On-premises
+sites that use self-managed licensing have every add-on and no limits, so most of it does not apply there.
+
+**What is sold.** Five monthly add-ons, bought per seat with a Standard (T02) or Enterprise (T03) edition on the
+website: AI, Notifications and Alerts, Trend Publishing, Earned Value and Activity Logging. The order records them
+(`addon_ai`, `addon_alerts`, `addon_trend`, `addon_ev`, `addon_activity`). A person has an add-on when any live order
+of theirs, or a seat of their company, has it. Menus follow a purchase at the next sign-in; pages and routes check
+Strapi every time (cached for one minute).
+
+**Allowances.** Four add-ons come with an allowance per seat, shared by the whole organisation (its Customer ID):
+
+| Allowance | Comes with | Product field (per seat) | Default T02 / T03 | Resets |
+|---|---|---|---|---|
+| AI credits | AI | `limit_ai_credits` | 150 / 300 | 1st of the month (UTC) |
+| Text messages | Notifications and Alerts | `limit_texts` | 25 / 50 | 1st of the month |
+| Emails and Pushover messages | Notifications and Alerts | `limit_messages` | 500 / 1000 | 1st of the month |
+| Trend snapshots kept | Trend Publishing | `limit_snapshots` | 100 / 250 | never; customers delete old ones |
+
+- **Change a number**: edit the field on the Product row in Strapi (Content Manager → Product). Empty uses the default
+  in `lib/usage/rules.js` (`DEFAULT_LIMITS`). Changes count within five minutes; no deploy.
+- **Pooling**: the organisation's allowance is the sum over its live orders that have the add-on, times their seats
+  (a personal order is one seat; seat orders are not counted again).
+- **AI credits**: a question or quick change (Help, Do, Rewrite, Size cards) is 1 credit; a job that writes a lot (AI
+  Create, WBS, whole project, portfolio review, business case, resource plan, staffing) is 3. A credit is counted
+  when the call is let through. AI may run 5 % over before it stops; texts, messages and snapshots stop at 100 %.
+- **At 80 %** the app shows a warning (AI boxes and the capture popup) and the Usage page turns amber. At the limit the
+  call answers 429 with a sentence telling the person what to do; an alert channel that is used up is skipped and the
+  reason is in the delivery results.
+- **Never limited**: `GLOBAL_ADMIN` emails, `LICENSING_MODE=self-managed`, self-managed contracts, sites with
+  `AI_REQUIRE_LOGIN=false`.
+- **Fails open**: if tbactivity or Strapi cannot be reached, or no allowance is found, the call goes ahead and the
+  helpapp log says why (`usage: ...`). A limit never stops a paying customer because one of our services is down.
+
+**Where the counts live.** AI credits, texts and messages are counted in the tbactivity database (table `usage`: one row
+per organisation, month, kind and person; table `usage_extra`: extra allowance). helpapp writes them through
+`ACTIVITY_URL` with `ACTIVITY_INGEST_KEY`; without `ACTIVITY_URL` nothing is counted and nothing is limited. Snapshots
+are counted in the trend Strapi: live plus archived snapshots of the Customer ID (the recycle bin does not count).
+
+**The Usage page** (`/usage`, Timebars Cloud, in the account menu):
+
+- Everyone sees their organisation's meters. Administrators and Project Managers also see who used what this month.
+- **Free up snapshots**: the oldest 50 snapshots with tick boxes, moved to the recycle bin (same rules as the Trends
+  page). They stop counting at once and can be restored for 7 days. Archived snapshots are deleted on Trends →
+  Archive. The recycle bin can be emptied on Trends → Recycle bin (rows older than 7 days).
+- **Staff (`GLOBAL_ADMIN`)**: every organisation's counters for a month, and **Give extra**: Customer ID, allowance,
+  amount, note. Extra lasts for the month you pick (0 removes it). Use it when a customer contacts us for more.
+  Buying more online (a Stripe top-up) is not built yet.
+
+**Activity Logging is an add-on too.** tbactivity stores events only for organisations with a live order that has
+`addon_activity` (or a self-managed contract). It reads that list from Strapi every five minutes
+(`ADDON_REFRESH_MINUTES`) with `STRAPI_READ_TOKEN`, which needs **Order: find** as well as **User: find, findOne**
+(Strapi admin → Settings → API Tokens). If the token is missing, the add-on is not checked and every signed-in user is
+logged (a warning at start). If Strapi cannot be read before the first list, nothing is stored. Without the add-on
+nothing at all is recorded for the organisation, not even sign-ins; buying it starts logging within five minutes.
+
+**Data cleanup and retention**
+
+| Data | Kept | How it is cleaned |
+|---|---|---|
+| Activity events | This month and the two before (`ACTIVITY_RETENTION_MONTHS=3`) | Old monthly partitions are dropped every day. Staff can clear one organisation or all on the Activity page. |
+| Usage counters | For good (a few small rows per person per month) | Nothing needed. To remove a customer: `DELETE FROM usage WHERE customer_id='TB-…'; DELETE FROM usage_extra WHERE customer_id='TB-…';` in the tbactivity database. |
+| Trend snapshots | Until deleted | Customers: Usage page or Trends page. Recycle bin: restorable 7 days, then removed by Empty recycle bin (staff can empty everywhere). |
+| Pubsets | Until deleted | Not limited by these allowances; the edition's pubset count (`qty_pubsets`) still applies. |
+
+**Checks after a deploy**
+
+1. As a customer with the AI add-on, ask AI Help a question; on `/usage` the AI meter goes up by 1.
+2. As a customer without Activity Logging, open a few pages; the Activity page (as staff, that Customer ID) shows nothing new.
+3. tbactivity log: no `activity add-on list:` errors (a 403 means the read token lacks Order: find).
+4. helpapp log: no repeated `usage: tbactivity ...` errors.
+
+**Maintaining the code**: rules `lib/usage/rules.js` (pure, `npm run test:usage`), reads and checks
+`lib/usage/server.js`, routes `/api/usage`, `/api/ai/usage`; the checks sit in `lib/ai/guard.js` (AI),
+`lib/notifications/deliver.js` (texts, messages) and `/api/ai/trend-capture` (snapshots). tbactivity: `src/usage.js`,
+`src/addonGate.js`, `migrations/002_usage.sql`.
+
+
 ---
 
 ## 18. Handover by purchase option

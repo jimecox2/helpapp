@@ -816,4 +816,21 @@ touches:
 - Routes: `guard(request, { addon })` (`lib/ai/guard.js`, cached a minute, 403 without it; skipped with
   AI_REQUIRE_LOGIN=false): every AI route needs `ai`, `trend-capture` needs `trend`. `/api/notifications/on-publish`
   and `/send` need `alerts`. Not gated: `samples`, `trend-numbers`, the setup page's test, the scheduled alert run.
-- Activity is always logged; only the reports need the add-on. Tests stub `/orders` with `addon_*` flags.
+- Activity Logging: without the add-on nothing is logged (tbactivity checks it; Jim 21 Dec 2026). Tests stub `/orders` with `addon_*` flags.
+
+## Allowances and the Usage page (plan step 4, Jim 21 Dec 2026)
+
+- Operator guide: Administrators Guide 17.12 (what is limited, where the numbers are, how to give extra, cleanup).
+- Four allowances per seat, pooled per organisation (Customer ID): AI credits (`ai`), texts and emails/Pushover
+  (`alerts`), snapshots kept (`trend`). Numbers on the Strapi Product row (`limit_ai_credits`, `limit_texts`,
+  `limit_messages`, `limit_snapshots`); empty = `DEFAULT_LIMITS` in `lib/usage/rules.js` (T02 150/25/500/100,
+  T03 300/50/1000/250). Rules pure in `lib/usage/rules.js` (`npm run test:usage`); reads in `lib/usage/server.js`.
+- Counters: tbactivity `/usage/*` (`ACTIVITY_URL`, `ACTIVITY_INGEST_KEY`); snapshots counted in the trend Strapi (live +
+  archived). Allowances read with `STRAPI_ADMIN_TOKEN`, cached 5 min. Fails open when a service is down.
+- Checks: `guard()` with `addon: 'ai'` spends credits (1, or 3 for heavy routes, `aiCreditsFor`; 5 % overrun);
+  `deliverAlert(..., { org })` spends texts / messages per channel; `trend-capture` checks `snapshotRoom()`.
+  80 % = warning, then 429. Not limited: GLOBAL_ADMIN, `LICENSING_MODE=self-managed`, self-managed contracts.
+- `/usage` page (account menu): meters, who used what (Administrator / PM), Free up snapshots (to the recycle bin);
+  GLOBAL_ADMIN: every organisation and Give extra (`usage_extra`, one month). `/api/usage`, `/api/ai/usage` (the app).
+- Activity Logging without the add-on: nothing is recorded for the organisation (tbactivity `src/addonGate.js`).
+- Not built yet: buying more online (Stripe top-up; for now "contact us" and Give extra); token counts per call.

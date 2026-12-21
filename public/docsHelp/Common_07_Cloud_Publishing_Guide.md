@@ -1075,6 +1075,21 @@ The report follows the Earned Value rule: **each report date is measured against
 - **A step in BAC with a ⚑ flag** is an approved baseline change. Points before it are measured against the old plan, points after it against the new one. A jump in SPI or CPI at a flag comes from the new plan, not a sudden recovery: compare the projected finish and EAC with the earlier rows to see the real change.
 - **Projected finish vs app forecast finish**: the first comes from the pace achieved so far (Earned Schedule); the second from the schedule as planned in the app. A big gap means the plan assumes a faster pace than achieved so far.
 
+
+### Snapshot allowance and the Usage page
+
+Trend Publishing comes with an allowance of snapshots per seat, shared by your organisation (100 per seat with a
+Standard edition, 250 with Enterprise, unless your contract says otherwise). Live and archived snapshots count; the
+recycle bin does not. The capture popup tells you how many are left, and warns at 80 %. When none are left a capture is
+refused until you free up space.
+
+To free up space, open **Usage** in Timebars Cloud (account menu, top right). **Free up snapshots** lists your oldest
+snapshots: tick the ones you no longer need and move them to the recycle bin. They stop counting at once and can be
+restored for 7 days. Archived snapshots are deleted on the Trends page, Archive tab. Need more room? Contact us.
+
+The Usage page also shows your organisation's AI credits, text messages, and emails and Pushover messages for the
+month (they start again on the 1st). Administrators and Project Managers see who used what.
+
 ---
 
 ## 15. Support Resources

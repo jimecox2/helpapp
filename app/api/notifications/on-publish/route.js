@@ -172,7 +172,7 @@ export async function POST(request) {
     for (const notification of evaluation.notifications) {
       const { notificationConfig, flaggedProjects, managerName, projectCount } = notification;
       try {
-        const delivery = await deliverAlert(notificationConfig, flaggedProjects, { url: `${FRONTEND_URL}/admin/notifications` });
+        const delivery = await deliverAlert(notificationConfig, flaggedProjects, { url: `${FRONTEND_URL}/admin/notifications`, org: { customerId: strapiUser.customer_id, email: strapiUser.email } });
         if (delivery.sent === 0) {
           results.push({ manager: managerName, status: 'failed', error: 'No channel delivered', delivery: delivery.results });
           continue;

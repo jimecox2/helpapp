@@ -7,6 +7,7 @@ import { corsHeaders, optionsResponse, guard } from '@/lib/ai/guard'
 import { API_URL } from '@/config/site'
 import { trendEnabled, trendStoreConfig, listSnapshots, TrendStoreError } from '@/lib/trend/store'
 import { projectsOfList } from '@/lib/trend/projects'
+import { snapshotRoom } from '@/lib/usage/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,9 @@ export async function GET(request) {
   try {
     const numbers = projectsOfList(await listSnapshots(store, tenant, { max: 2000 }))
       .map(({ number, name, lastReportDate, pubset }) => ({ number, name, lastReportDate, pubset }))
-    return json(request, { numbers })
+    // Snapshots left in the organisation's allowance (lib/usage, Jim 21 Dec 2026): null = no limit or not known.
+    const room = await snapshotRoom({ customerId: user.customer_id, email: user.email })
+    return json(request, { numbers, snapshotsLeft: room.left, snapshotsWarning: room.warning || null, snapshotsFull: !room.ok })
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500
     return json(request, { error: e.message || 'The trend store could not be read.' }, status)

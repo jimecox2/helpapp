@@ -8,6 +8,7 @@
     "start": "next start -p 3010",
     "lint": "next lint",
     "test:ai": "node tests/ai-contract.mjs",
+    "test:usage": "node --no-warnings tests/usage-rules.mjs",
     "prebuild": "npm run check:help",
     "check:help": "node --no-warnings tools/checkHelpLinks.mjs",
     "toc": "node --no-warnings tools/buildHelpToc.mjs",

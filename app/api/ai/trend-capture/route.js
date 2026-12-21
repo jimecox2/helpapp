@@ -11,6 +11,7 @@ import { API_URL } from '@/config/site'
 import { buildSnapshot, reportDateOf } from '@/lib/trend/transform'
 import { toIsoDate } from '@/lib/trend/dates'
 import { trendEnabled, trendStoreConfig, upsertSnapshot, listSnapshots, TrendStoreError } from '@/lib/trend/store'
+import { snapshotRoom } from '@/lib/usage/server'
 import { projectsOfList } from '@/lib/trend/projects'
 import { reportDateProblems, reportDateMessage } from '@/lib/trend/archiveRules'
 
@@ -110,12 +111,17 @@ export async function POST(request) {
     if (later.length) {
       return json(request, { error: reportDateMessage(later, reportDate), reportDateBehind: later, reportDate }, 409)
     }
+    // Snapshots kept are capped per seat, pooled for the organisation (lib/usage, Jim 21 Dec 2026).
+    const room = await snapshotRoom({ customerId: attrs.Customer_id || user.customer_id, email: user.email })
+    if (!room.ok) return json(request, { error: room.message, limit: 'snapshots' }, 429)
     const saved = await upsertSnapshot(store, snapshot)
     const bytes = Buffer.byteLength(JSON.stringify(snapshot))
     console.log(`trend-capture: ${saved.status} pubset ${pubsetId} ${reportDate} by ${user.email}: ${snapshot.meta.bar_count} bars, ${bytes} bytes`)
     return json(request, {
       status: saved.status, snapshotId: saved.documentId, reportDate, barCount: snapshot.meta.bar_count,
       bytes, keptLabelled: saved.kept, projects: snapshot.meta.project_list, skipped,
+      snapshotsLeft: room.left === null ? null : Math.max(0, room.left - (saved.status === 'captured' ? 1 : 0)),
+      usageWarning: room.warning || null,
     })
   } catch (e) {
     const status = e instanceof TrendStoreError ? e.status : 500

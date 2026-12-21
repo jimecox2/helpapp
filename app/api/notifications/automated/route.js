@@ -54,7 +54,8 @@ export async function POST(request) {
       
       for (const order of orderList) {
         const notifications = await getNotificationsByOrder(order.id, systemJWT);
-        allNotificationSettings.push(...notifications.filter(n => n.is_active));
+        // _org: whose allowance this alert's messages use (lib/usage): the order it belongs to
+        allNotificationSettings.push(...notifications.filter(n => n.is_active).map(n => ({ ...n, _org: { customerId: order.customer_id, email: order.owner } })));
       }
       
       console.log(`⚙️ Found ${allNotificationSettings.length} active notification configurations`);
@@ -184,7 +185,7 @@ export async function POST(request) {
         const userTime = new Date().toLocaleString('en-US', { timeZone: notificationConfig.timezone });
         console.log(`📤 Sending notification to ${managerName} (${notificationConfig.timezone}: ${userTime})...`);
         
-        const delivery = await deliverAlert(notificationConfig, projects, { url: `${FRONTEND_URL}/admin/notifications` });
+        const delivery = await deliverAlert(notificationConfig, projects, { url: `${FRONTEND_URL}/admin/notifications`, org: notificationConfig._org });
         delivery.results.forEach(r => console.log(`   ${r.channel} ${r.to || ''}: ${r.status}${r.reason ? ` (${r.reason})` : ''}`));
         if (delivery.sent === 0) {
           notificationResults.push({ manager: managerName, status: 'failed', error: 'No channel delivered', delivery: delivery.results, timezone: notificationConfig.timezone });

@@ -13,7 +13,7 @@ export default async function ActivityPage() {
   const { session, access } = await getActivityCaller()
   if (!session) redirect('/auth/signin?callbackUrl=/admin/activity')
   if (!access) redirect('/dashboard')
-  // Activity is still logged without the add-on; only the reports need it (Jim, 21 Dec 2026)
+  // Without the add-on nothing is logged for the organisation (tbactivity checks it too; Jim, 21 Dec 2026)
   const gate = await addonGate('activity', session)
   if (gate) return gate
 

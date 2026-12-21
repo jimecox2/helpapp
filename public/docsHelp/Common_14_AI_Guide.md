@@ -310,6 +310,11 @@ does. The scheduling engine, rollups and the report-date sweep do not.
   form are not offered.
 - **Rewrites.** *"Fix the description"* corrects spelling and grammar only, unless you ask for more
   (*"make it shorter and more formal"*).
+- **Monthly AI credits.** The AI add-on comes with credits per seat, shared by your organisation (150 per
+  seat with a Standard edition, 300 with Enterprise). A question or a quick change uses 1 credit; a job
+  that writes a lot (AI Create, Build the WBS, a whole project, a portfolio review) uses 3. The app warns
+  at 80 %. When they are used up, AI stops until the 1st of next month, or until we add more (contact us).
+  **Usage** in Timebars Cloud shows what is left and, for Administrators, who used what.
 
 ## 11. Prompts to try
 

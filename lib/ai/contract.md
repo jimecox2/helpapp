@@ -5,7 +5,8 @@ The Timebars apps (AB / TB / CB, repo tbrunp) call these routes through their ow
 together and update this file.
 
 Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by `lib/ai/guard.js`
-(size cap, per-IP rate limit, Strapi login). Errors come back as `{ error }` (guard) or
+(size cap, per-IP rate limit, Strapi login, add-on, and for AI routes the organisation's AI credits: **429**
+with a sentence to show when they are used up; Jim 21 Dec 2026, `lib/usage`). Errors come back as `{ error }` (guard) or
 `{ success: false, error }` with a 4xx/5xx status. `GET` answers 405.
 
 | Route | App caller | Purpose |
@@ -22,6 +23,7 @@ Every route: `POST`, JSON body, `Authorization: Bearer <Strapi JWT>`, checked by
 | `publish-alert` | `scripts/tbAutoAlert.js` | Alerts after a publish (no AI call) |
 | `trend-capture` | `scripts/tbTrendCapture.js` | Project trends: store a snapshot of a published pubset (no AI call, below) |
 | `trend-numbers` (GET) | `scripts/tbTrendCapture.js` | Project trends: the Project Numbers that already have trend history (below) |
+| `usage` (GET) | `scripts/ai/aiAuth.js` | The organisation's allowances: `{ meters: [{ key, label, used, limit, percent, warn, full }], warning }` (`warning` = a sentence at 80 % or more, else null) |
 
 Shared Gemini client: `lib/ai/gemini.js` (model, key in header, errors, `stream` for long JSON), shared
 JSON parser: `lib/ai/json.js`. Every route uses both (5 Dec 2026).
@@ -166,6 +168,11 @@ ID; without one, pubsets they own), each with the name it was last captured unde
 number comes back under another name.
 
 ```json
-{ "numbers": [{ "number": "PNX001", "name": "Office Move", "lastReportDate": "2026-09-21" }] }
+{ "numbers": [{ "number": "PNX001", "name": "Office Move", "lastReportDate": "2026-09-21" }],
+  "snapshotsLeft": 37, "snapshotsWarning": null, "snapshotsFull": false }
 ```
+
+`snapshotsLeft` (Jim, 21 Dec 2026): snapshots the organisation may still keep (null = no limit or not known);
+`snapshotsWarning` a sentence at 80 %; `snapshotsFull` true when a capture would be refused. `trend-capture` answers
+429 `{ error, limit: 'snapshots' }` when full, and its success answer carries `snapshotsLeft` and `usageWarning`.
 

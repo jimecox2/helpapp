@@ -7206,6 +7206,11 @@ does. The scheduling engine, rollups and the report-date sweep do not.
   form are not offered.
 - **Rewrites.** *"Fix the description"* corrects spelling and grammar only, unless you ask for more
   (*"make it shorter and more formal"*).
+- **Monthly AI credits.** The AI add-on comes with credits per seat, shared by your organisation (150 per
+  seat with a Standard edition, 300 with Enterprise). A question or a quick change uses 1 credit; a job
+  that writes a lot (AI Create, Build the WBS, a whole project, a portfolio review) uses 3. The app warns
+  at 80 %. When they are used up, AI stops until the 1st of next month, or until we add more (contact us).
+  **Usage** in Timebars Cloud shows what is left and, for Administrators, who used what.
 
 ### 11. Prompts to try
 
@@ -8530,6 +8535,21 @@ The report follows the Earned Value rule: **each report date is measured against
 - **AC above EV** means the work done is forecast to take or cost more than its baseline: CPI under 1.
 - **A step in BAC with a ⚑ flag** is an approved baseline change. Points before it are measured against the old plan, points after it against the new one. A jump in SPI or CPI at a flag comes from the new plan, not a sudden recovery: compare the projected finish and EAC with the earlier rows to see the real change.
 - **Projected finish vs app forecast finish**: the first comes from the pace achieved so far (Earned Schedule); the second from the schedule as planned in the app. A big gap means the plan assumes a faster pace than achieved so far.
+
+
+#### Snapshot allowance and the Usage page
+
+Trend Publishing comes with an allowance of snapshots per seat, shared by your organisation (100 per seat with a
+Standard edition, 250 with Enterprise, unless your contract says otherwise). Live and archived snapshots count; the
+recycle bin does not. The capture popup tells you how many are left, and warns at 80 %. When none are left a capture is
+refused until you free up space.
+
+To free up space, open **Usage** in Timebars Cloud (account menu, top right). **Free up snapshots** lists your oldest
+snapshots: tick the ones you no longer need and move them to the recycle bin. They stop counting at once and can be
+restored for 7 days. Archived snapshots are deleted on the Trends page, Archive tab. Need more room? Contact us.
+
+The Usage page also shows your organisation's AI credits, text messages, and emails and Pushover messages for the
+month (they start again on the 1st). Administrators and Project Managers see who used what.
 
 ---
 

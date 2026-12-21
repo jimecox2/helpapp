@@ -57,7 +57,7 @@ export async function POST(request) {
         evaluation: { issues: ['Sample only, thresholds were not checked'], scenarios: [] },
       }))
     }
-    const delivery = await deliverAlert(config, flagged, { test: true, url })
+    const delivery = await deliverAlert(config, flagged, { test: true, url, org: { customerId: caller.user.customer_id, email: caller.user.email } })
     return NextResponse.json({ status: delivery.sent ? 'sent' : 'failed', test: true, projectCount: flagged.length, projectNote, ...delivery })
   }
 
@@ -65,7 +65,7 @@ export async function POST(request) {
     return NextResponse.json({ status: 'healthy', message: projectNote || 'No project crosses this alert\'s thresholds, so nothing was sent.' })
   }
 
-  const delivery = await deliverAlert(config, flagged, { url })
+  const delivery = await deliverAlert(config, flagged, { url, org: { customerId: caller.user.customer_id, email: caller.user.email } })
   if (delivery.sent > 0) {
     await updateNotification(caller.jwt, {
       data: {

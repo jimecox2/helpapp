@@ -54,8 +54,13 @@ const strapi = await listen((req, res) => {
   const email = STRAPI_USERS[req.headers.authorization]
   const path = req.url.split('?')[0]
   res.setHeader('Content-Type', 'application/json')
+  // STRAPI_ADMIN_TOKEN: the organisation's orders for the allowances (lib/usage): TBT02 with 2 AI credits per seat
+  if (req.headers.authorization === 'Bearer admin-token' && path === '/api/orders') {
+    const product = { data: { id: 5, attributes: { product_code: 'TBT02', limit_ai_credits: 2 } } }
+    return res.end(JSON.stringify({ data: [{ id: 9, attributes: { active_status: true, expires_on: '31-Dec-2099', order_type: 'personal', addon_ai: true, product } }] }))
+  }
   if (!email) { res.statusCode = 401; return res.end('{}') }
-  if (path === '/api/users/me') return res.end(JSON.stringify({ id: 1, email }))
+  if (path === '/api/users/me') return res.end(JSON.stringify({ id: 1, email, customer_id: 'TB-TEST' }))
   if (path === '/api/orders') {
     const order = { active_status: true, expires_on: '31-Dec-2099', addon_ai: email === 'pm@example.com' }
     return res.end(JSON.stringify({ data: [{ id: 1, attributes: order }] }))
@@ -299,6 +304,49 @@ await t('rate limit: 4th request in a minute gets 429', async () => {
 })
 s.stop()
 
+// 4. AI credits (lib/usage): a fake tbactivity counts, the organisation has 2 credits; the third call is refused
+const counts = {}
+const activity = await listen((req, res) => {
+  let raw = ''
+  req.on('data', c => { raw += c })
+  req.on('end', () => {
+    res.setHeader('Content-Type', 'application/json')
+    if (req.headers['x-activity-key'] !== 'k') { res.statusCode = 401; return res.end('{}') }
+    const path = req.url.split('?')[0]
+    if (path === '/usage/add') {
+      const b = JSON.parse(raw)
+      counts[b.kind] = (counts[b.kind] || 0) + b.count
+      return res.end(JSON.stringify({ month: '2026-12', kind: b.kind, used: counts[b.kind], extra: 0 }))
+    }
+    if (path === '/usage/read') {
+      const totals = Object.fromEntries(['ai', 'texts', 'messages', 'snapshots'].map(k => [k, { used: counts[k] || 0, tokens: 0, extra: 0 }]))
+      return res.end(JSON.stringify({ month: '2026-12', customer_id: 'TB-TEST', totals, people: [] }))
+    }
+    res.statusCode = 404; res.end('{}')
+  })
+})
+s = await startServer({ ACTIVITY_URL: `http://127.0.0.1:${activity.port}`, ACTIVITY_INGEST_KEY: 'k', STRAPI_ADMIN_TOKEN: 'admin-token', CLOUD_API_URL: `http://127.0.0.1:${strapi.port}/api` })
+const ask = () => post(s.base, '/api/ai/help', { userQuestion: 'How?', productCode: 'TB', docsContext: '# doc' }, auth)
+await t('AI credits: counted per call, 429 once the organisation has used them', async () => {
+  assert.equal((await ask()).status, 200)
+  assert.equal((await ask()).status, 200)
+  assert.equal(counts.ai, 2)
+  const r = await ask()
+  assert.equal(r.status, 429)
+  assert.match((await r.json()).error, /used this month's ai credits/i)
+  assert.equal(counts.ai, 2)
+})
+await t('AI usage for the app: meters and the 80 % warning', async () => {
+  const r = await fetch(`${s.base}/api/ai/usage`, { headers: auth })
+  assert.equal(r.status, 200)
+  const j = await r.json()
+  const ai = j.meters.find(m => m.key === 'ai')
+  assert.deepEqual([ai.used, ai.limit, ai.warn], [2, 2, true])
+  assert.match(j.warning, /100% of its month's ai credits/)
+})
+s.stop()
+activity.s.close()
 gemini.s.close(); strapi.s.close()
 console.log(failed ? `\n${failed} FAILED` : '\nall passed')
+
 process.exit(failed ? 1 : 0)
