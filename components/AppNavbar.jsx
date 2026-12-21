@@ -14,16 +14,19 @@ import { ChevronDown, Menu, X, User } from 'lucide-react'
 import { isAdminRole, isProjectManagerRole } from '@/lib/auth/roles'
 import { WWW_URL, TB_ENVIRONMENT, IS_PROD, SELF_MANAGED } from '@/config/site'
 import { cn } from '@/lib/utils'
+import { hasAddon } from '@/lib/orders/addons'
 
 // The Help menu, shown signed in or out (Ask AI asks for a login). The last two go to the website (WWW_URL).
 const HELP_MENU = [
   { label: 'Help Library', href: '/help', title: 'Product help guides for Agilebars, Timebars and Costbars, open to everyone' },
-  { label: 'Ask AI', href: '/help/ask', title: 'Ask a question, search chosen guides or generate a Timebars file (sign in needed)' },
+  { label: 'Ask AI', href: '/help/ask', addon: 'ai', title: 'Ask a question, search chosen guides or generate a Timebars file (sign in needed)' },
   { label: 'Contact Us', href: `${WWW_URL}/sales/contact-us`, external: true, title: 'Call or email Timebars Ltd. with questions or for more help' },
   { label: 'Visit Timebars Ltd.', href: WWW_URL, external: true, title: 'See what each product does, compare plans and buy a license' },
 ]
 
 // adminOnly items are hidden unless the user's primary_role is Administrator.
+// addon items are hidden from a signed-in user without that add-on (lib/orders/addons.js; session.user.addons is
+// read at sign-in; the pages check again on the server). A menu left with no items is hidden.
 // public items are also shown to signed-out visitors (everything else needs a login).
 const NAV = [
   { label: 'Home', href: '/', public: true },
@@ -32,8 +35,8 @@ const NAV = [
   {
     label: 'Notifications',
     children: [
-      { label: 'Project Alerts', href: '/admin/notifications' },
-      { label: 'Alert History', href: '/admin/notifications/history' },
+      { label: 'Project Alerts', href: '/admin/notifications', addon: 'alerts' },
+      { label: 'Alert History', href: '/admin/notifications/history', addon: 'alerts' },
       { label: 'Notification Setup (IT)', href: '/admin/notifications/setup', adminOnly: true },
     ],
   },
@@ -46,14 +49,14 @@ const NAV = [
     ],
   },
   // Administrators and Project Managers (own organisation) and GLOBAL_ADMIN staff (every one)
-  { label: 'Activity', href: '/admin/activity', activityOnly: true },
+  { label: 'Activity', href: '/admin/activity', activityOnly: true, addon: 'activity' },
   // Project trends (TREND_ENABLED=true on the server; every signed-in user, the page applies the tenant rule)
   {
     label: 'Trends',
     trendsOnly: true,
     children: [
-      { label: 'Snapshots & Excel', href: '/trends', title: 'Download trend snapshots as one Excel workbook' },
-      { label: 'Earned Value', href: '/trends/ev', title: "One Project's S curve, variances and projected finish across its report dates" },
+      { label: 'Snapshots & Excel', href: '/trends', addon: 'trend', title: 'Download trend snapshots as one Excel workbook' },
+      { label: 'Earned Value', href: '/trends/ev', addon: 'ev', title: "One Project's S curve, variances and projected finish across its report dates" },
     ],
   },
 ]
@@ -113,9 +116,12 @@ export default function AppNavbar() {
   const activity = admin || isProjectManagerRole(session?.user?.primary_role) || !!session?.user?.globalAdmin
 
   // Signed-out visitors only see the public pages (Home, Help).
+  const addons = session?.user?.addons || []
+  const addonOk = i => !i.addon || hasAddon(addons, i.addon)
   const items = signedIn
-    ? NAV.filter(i => (!i.adminOnly || admin) && (!i.activityOnly || activity) && (!i.trendsOnly || session?.user?.trendEnabled))
-        .map(i => (i.children ? { ...i, children: i.children.filter(c => !c.adminOnly || admin) } : i))
+    ? NAV.filter(i => (!i.adminOnly || admin) && (!i.activityOnly || activity) && (!i.trendsOnly || session?.user?.trendEnabled) && addonOk(i))
+        .map(i => (i.children ? { ...i, children: i.children.filter(c => (!c.adminOnly || admin) && addonOk(c)) } : i))
+        .filter(i => !i.children || i.children.length)
     : NAV.filter(i => i.public)
 
   const closeAll = () => { setMobileOpen(false); setProfileOpen(false) }

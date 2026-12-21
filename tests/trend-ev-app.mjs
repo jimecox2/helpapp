@@ -67,7 +67,7 @@ const strapi = await listen((req, r) => {
   if (path.startsWith('/orders')) {
     const owner = new URL(req.url, 'http://x').searchParams.get('filters[owner][$eq]')
     assert.equal(owner, who.email, 'licences are read for the caller only')
-    return json(r, 200, { data: who.licences.map((code, i) => ({ id: i + 1, attributes: { active_status: true, expires_on: '31-Dec-2099',
+    return json(r, 200, { data: who.licences.map((code, i) => ({ id: i + 1, attributes: { active_status: true, expires_on: '31-Dec-2099', addon_trend: true, addon_ev: true,
       product: { data: { attributes: { product_code: code } } } } })) })
   }
   json(r, 404, {})

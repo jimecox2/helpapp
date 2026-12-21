@@ -18,7 +18,7 @@ export async function OPTIONS(request) { return optionsResponse(request) }
 export async function GET(request) { return json(request, { error: 'Method not allowed. Use POST.' }, 405) }
 
 export async function POST(request) {
-  const denied = await guard(request)
+  const denied = await guard(request, { addon: 'ai' })
   if (denied) return denied
   let body
   try { body = await request.json() } catch { return json(request, { success: false, error: 'Body must be JSON.' }, 400) }

@@ -48,10 +48,19 @@ const gemini = await listen((req, res) => {
     res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] }))
   })
 })
+// Strapi: good-token has a live order with the AI add-on, noaddon-token a live order without add-ons.
+const STRAPI_USERS = { 'Bearer good-token': 'pm@example.com', 'Bearer noaddon-token': 'plain@example.com' }
 const strapi = await listen((req, res) => {
-  const ok = req.url === '/api/users/me' && req.headers.authorization === 'Bearer good-token'
-  res.statusCode = ok ? 200 : 401
-  res.end('{}')
+  const email = STRAPI_USERS[req.headers.authorization]
+  const path = req.url.split('?')[0]
+  res.setHeader('Content-Type', 'application/json')
+  if (!email) { res.statusCode = 401; return res.end('{}') }
+  if (path === '/api/users/me') return res.end(JSON.stringify({ id: 1, email }))
+  if (path === '/api/orders') {
+    const order = { active_status: true, expires_on: '31-Dec-2099', addon_ai: email === 'pm@example.com' }
+    return res.end(JSON.stringify({ data: [{ id: 1, attributes: order }] }))
+  }
+  res.statusCode = 404; res.end('{}')
 })
 
 let n = 0
@@ -101,6 +110,11 @@ for (const [route, body] of Object.entries(bodies)) {
     assert.equal(geminiCalls[0].key, 'TESTKEY')
   })
 }
+await t('AI add-on: 403 with a live order that has no AI add-on', async () => {
+  const r = await post(s.base, '/api/ai/help', { userQuestion: 'How?', productCode: 'TB', docsContext: '# doc' }, { Authorization: 'Bearer noaddon-token' })
+  assert.equal(r.status, 403)
+  assert.match((await r.json()).error, /AI.*is an add-on/)
+})
 await t('help: success shape', async () => {
   const r = await post(s.base, '/api/ai/help', { userQuestion: 'How?', productCode: 'TB', docsContext: '# doc' }, auth)
   assert.equal(r.status, 200)

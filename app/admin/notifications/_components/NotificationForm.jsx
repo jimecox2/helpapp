@@ -157,6 +157,27 @@ const NotificationForm = ({ notificationData = null, orderData = null, onSuccess
     }
   }, [session, isEditMode]);
 
+  // A new alert starts with the person's own contact details from Your profile (tbwww): name, email, mobile phone
+  // and Pushover user key (Notifications and Alerts add-on, Jim 21 Dec 2026). Only empty fields are filled.
+  useEffect(() => {
+    if (isEditMode || !session?.jwt) return
+    let stop = false
+    fetch(`${API_URL}/users/me`, { headers: { Authorization: `Bearer ${session.jwt}` } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(me => {
+        if (stop || !me) return
+        setFormData(f => ({
+          ...f,
+          manager_name: f.manager_name || me.username || '',
+          manager_email: f.manager_email || me.email || '',
+          manager_phone: f.manager_phone || me.phone || '',
+          pushover_user_key: f.pushover_user_key || me.pushover_user_key || '',
+        }))
+      })
+      .catch(() => {})
+    return () => { stop = true }
+  }, [session?.jwt, isEditMode])
+
   // Populate form if editing
   useEffect(() => {
     if (notificationData) {

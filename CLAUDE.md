@@ -803,3 +803,17 @@ touches:
 - **Report date only moves forward** (Jim, 17 Dec 2026): `trend-capture` answers 409 (`reportDateBehind`) when a Project
   Number already has a live snapshot with a later report date (`reportDateProblems`); the app's popup shows it first.
 - Tests: `npm run test:trend` (no network); after a build `npm run test:trend:app` (both Strapis stubbed).
+
+## Add-ons turn features on and off (Jim, 21 Dec 2026)
+
+- Add-ons (AI, Notifications and Alerts, Trend Publishing, Earned Value, Activity Logging) are bought on tbwww and stored
+  on the order (`addon_*`). A person has an add-on when any live order of theirs (own licence or company seat) has it.
+  Rule: `lib/orders/addons.js` (copy of tbwww); reader: `lib/license/addons.js` (`getActiveAddons`, user's own JWT).
+- GLOBAL_ADMIN emails have every add-on. Self-managed (on-prem) contracts get every add-on (`lib/licence/selfManaged.js`).
+- Menus: `session.user.addons`, set at sign-in (`app/auth/auth.js`), so menus follow a purchase at the next sign-in.
+  Pages read Strapi fresh: `addonGate(key)` (`components/AddonGate.jsx`) on `/help/ask` (ai), `/admin/notifications`
+  (alerts), `/admin/activity` (activity), `/trends` (trend), `/trends/ev` (ev).
+- Routes: `guard(request, { addon })` (`lib/ai/guard.js`, cached a minute, 403 without it; skipped with
+  AI_REQUIRE_LOGIN=false): every AI route needs `ai`, `trend-capture` needs `trend`. `/api/notifications/on-publish`
+  and `/send` need `alerts`. Not gated: `samples`, `trend-numbers`, the setup page's test, the scheduled alert run.
+- Activity is always logged; only the reports need the add-on. Tests stub `/orders` with `addon_*` flags.

@@ -22,7 +22,9 @@ for (let i = 0; i < 60; i++) {
   try { await fetch(base + '/robots.txt'); break } catch { await new Promise(r => setTimeout(r, 500)) }
 }
 
-const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toDateString() }
+// expires_on as written in Strapi (03-Dec-2026): parseExpiresOn does not read Date.toDateString() ("Tue Dec 01 2026")
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${String(d.getDate()).padStart(2, '0')}-${MON[d.getMonth()]}-${d.getFullYear()}` }
 const cookieFor = async license => `${COOKIE}=${await encode({
   token: { email: 'pm@example.com', name: 'pm', jwt: 'jwt-pm', license }, secret: SECRET, salt: COOKIE })}`
 const get = (path, cookie) => fetch(base + path, { redirect: 'manual', headers: { Cookie: cookie } })

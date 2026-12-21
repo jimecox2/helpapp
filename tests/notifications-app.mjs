@@ -29,7 +29,7 @@ const strapi = await new Promise(res => {
     const send = (code, body) => { r.statusCode = code; r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify(body)) }
     if (!who) return send(401, { error: 'no login' })
     if (p === '/users/me') return send(200, who)
-    if (p === '/orders') return send(200, { data: [{ id: 5, attributes: { owner: who.email, total: 0, expires_on: '01-Jan-2030', createdAt: '2026-01-01', product } }] })
+    if (p === '/orders') return send(200, { data: [{ id: 5, attributes: { owner: who.email, total: 0, active_status: true, addon_alerts: true, expires_on: '01-Jan-2030', createdAt: '2026-01-01', product } }] })
     if (p === '/notifications') return send(200, { data: [{ id: 9, attributes: alert }] })
     if (p === '/notifications/9') return send(200, { data: { id: 9, attributes: alert } })
     if (p === '/timebars' && url.searchParams.get('filters[id][$eq]')) return send(200, { data: [{ id: 7, attributes: {} }] })

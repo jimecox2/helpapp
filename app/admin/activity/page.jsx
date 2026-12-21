@@ -1,6 +1,7 @@
 // app/admin/activity/page.jsx — Activity logs (Jim, 3 Dec 2026): who signed in, which pages, how long,
 // which app functions. Administrators and Project Managers see their own organisation; GLOBAL_ADMIN every one.
 import { redirect } from 'next/navigation'
+import { addonGate } from '@/components/AddonGate'
 import { getActivityCaller } from '@/lib/activity/access'
 import ActivityReports from './_components/ActivityReports'
 import ClearLogs from './_components/ClearLogs'
@@ -12,6 +13,9 @@ export default async function ActivityPage() {
   const { session, access } = await getActivityCaller()
   if (!session) redirect('/auth/signin?callbackUrl=/admin/activity')
   if (!access) redirect('/dashboard')
+  // Activity is still logged without the add-on; only the reports need it (Jim, 21 Dec 2026)
+  const gate = await addonGate('activity', session)
+  if (gate) return gate
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -34,7 +34,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   if (!trendEnabled()) return json(request, { error: 'Project trends are not turned on for this Timebars Cloud.' }, 404)
-  const denied = await guard(request)
+  const denied = await guard(request, { addon: 'trend' })
   if (denied) return denied
   const store = trendStoreConfig()
   if (!store) return json(request, { error: 'Project trends are on, but TREND_STRAPI_URL or TREND_STRAPI_TOKEN is not set on the server.' }, 503)

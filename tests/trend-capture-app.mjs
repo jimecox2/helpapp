@@ -28,6 +28,7 @@ const main = await new Promise(res => {
     mainCalls.push(`${req.method} ${p}`)
     if (!who) return send(401, { error: 'no login' })
     if (p === '/users/me') return send(200, who)
+    if (p === '/orders') return send(200, { data: [{ id: 1, attributes: { active_status: true, expires_on: '31-Dec-2099', addon_trend: true } }] })
     if (p === '/timebars' && url.searchParams.get('filters[id][$eq]')) return send(200, { data: [{ id: Number(url.searchParams.get('filters[id][$eq]')), attributes: {} }] })
     if (p === '/timebars/7' || p === '/timebars/8') {
       if (who.email !== pubset.owner) return send(404, { error: 'Not Found' })

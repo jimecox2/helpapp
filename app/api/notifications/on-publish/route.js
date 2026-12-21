@@ -4,6 +4,7 @@ import { getMyOrders, getNotificationsByOrder, fetchProjectDataFromPubset, fetch
 import { evaluateInProgressProjects } from '@/lib/notifications/notificationEvaluator';
 import { deliverAlert } from '@/lib/notifications/deliver';
 import { API_URL, FRONTEND_URL } from '@/config/site';
+import { userHasAddon, addonMissingText } from '@/lib/license/addons';
 
 // CORS is configured centrally in next.config.mjs for this route.
 
@@ -62,6 +63,10 @@ export async function POST(request) {
     const strapiUser = await validateStrapiJwt(jwt);
     if (!strapiUser) {
       return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
+    }
+    // Notifications and Alerts add-on (Jim, 21 Dec 2026): every text message costs money.
+    if (!(await userHasAddon(strapiUser.email, jwt, 'alerts'))) {
+      return NextResponse.json({ skipped: true, addonMissing: 'alerts', message: addonMissingText('alerts') }, { status: 403 });
     }
     // Body { pubsetId } from the app's Publish (Auto Alert ticked): check that pubset. No body: the user's active pubset.
     let pubsetId = null;

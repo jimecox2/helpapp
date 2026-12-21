@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { redirect } from "next/navigation";
 import { getMyOrders, getNotificationsByOrder, fetchProjectDataFromPubset } from '@/crud/coreCrud';
 import { auth } from "@/auth/auth";
+import { addonGate } from '@/components/AddonGate'
 import { isAdministrator } from '@/lib/auth/rbac';
 import { getChannelStatus } from '@/lib/notifications/channels';
 import NotificationsList from './_components/NotificationsList';
@@ -31,6 +32,8 @@ const NotificationManagementPage = async () => {
   if (!session) {
     redirect("/auth/signin?callbackUrl=/admin/notifications");
   }
+  const gate = await addonGate('alerts', session);
+  if (gate) return gate;
 
   const { user: { email }, jwt } = session;
   const isAdmin = isAdministrator(session);

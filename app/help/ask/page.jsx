@@ -1,5 +1,6 @@
 // /help/ask — the Ask AI help assistant (login needed). The help library is /help.
 import AskAiHelp from '@/components/AskAiHelp'
+import { addonGate } from '@/components/AddonGate'
 
 export const metadata = {
   title: 'Ask AI',
@@ -8,7 +9,9 @@ export const metadata = {
 
 const PRODUCT_CODES = ['TB', 'AB', 'CB']
 
-export default function HelpPage({ searchParams }) {
+export default async function HelpPage({ searchParams }) {
+  const gate = await addonGate('ai') // AI add-on (Jim, 21 Dec 2026); the AI routes check it too (lib/ai/guard.js)
+  if (gate) return gate
   const requested = String(searchParams?.product || '').toUpperCase()
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">

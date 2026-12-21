@@ -12,6 +12,8 @@ import { API_URL, WWW_URL } from '@/config/site';
 import { logSignIn, logSignInFailed, logSignOut } from '@/lib/activity/send';
 import { isGlobalAdmin } from '@/lib/activity/globalAdmin';
 import { checkLicenseAtSignIn } from '@/lib/license/signInLicense';
+import { getActiveAddons } from '@/lib/license/addons';
+import { ADDON_KEYS } from '@/lib/orders/addons';
 
 async function checkUserInStrapi(email, password) {
   try {
@@ -182,6 +184,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           customerId: token.customer_id,
           primaryRole: token.primary_role,
         });
+        // Add-ons of the user's live orders (lib/license/addons.js), for the menus. Pages and routes read them
+        // again from Strapi, so a purchase counts there at once; the menus follow at the next sign-in.
+        token.addons = isGlobalAdmin(user.email) ? ADDON_KEYS : ((await getActiveAddons(user.email, user.jwt)) || []);
       }
       if (user) logSignIn('cloud', token, account);   // activity log (tbactivity), not awaited
       return token;
@@ -199,6 +204,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.user.globalAdmin = isGlobalAdmin(token.email);
       // Trends menu (Project trends): the switch only; /trends and /api/trend/* check access again on the server
       session.user.trendEnabled = String(process.env.TREND_ENABLED || '').trim().toLowerCase() === 'true';
+      // Add-ons (AI, alerts, trend, ev, activity) for the menus (components/AppNavbar.jsx). A session from before
+      // add-ons existed has none until the next sign-in.
+      session.user.addons = Array.isArray(token.addons) ? token.addons : [];
 
       // License notices from sign-in (components/LicenseBanner.jsx works out the wording)
       session.license = token.license ? { notices: token.license.notices || [], company: token.license.company || null } : null;

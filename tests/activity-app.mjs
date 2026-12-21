@@ -13,6 +13,7 @@ const KEY = 'k'.repeat(32)
 const USERS = {
   'jwt-pm': { id: 2, email: 'pm@example.com', username: 'pm', primary_role: 'Project Manager', customer_id: 'TB-A' },
   'jwt-user': { id: 3, email: 'user@example.com', username: 'user', primary_role: 'Team Member', customer_id: 'TB-A' },
+  'jwt-pm2': { id: 5, email: 'pm2@example.com', username: 'pm2', primary_role: 'Project Manager', customer_id: 'TB-A', noAddons: true },
   'jwt-staff': { id: 4, email: 'Staff@Timebars.example', username: 'staff', primary_role: 'Team Member', customer_id: 'TB-Z' },
 }
 
@@ -23,6 +24,8 @@ const strapi = await listen((req, r) => {
   const who = USERS[(req.headers.authorization || '').replace('Bearer ', '')]
   if (!who) return json(r, 401, { error: 'no login' })
   if (req.url.replace(/^\/api/, '').startsWith('/users/me')) return json(r, 200, who)
+  // Add-ons (lib/license/addons.js): every user here has a live order with all of them, unless who.noAddons.
+  if (req.url.replace(/^\/api/, '').startsWith('/orders')) return json(r, 200, { data: who.noAddons ? [] : [{ id: 1, attributes: { active_status: true, expires_on: '31-Dec-2099', addon_ai: true, addon_alerts: true, addon_trend: true, addon_ev: true, addon_activity: true } }] })
   json(r, 404, {})
 })
 
@@ -69,6 +72,7 @@ const cookieFor = async jwt => `${COOKIE}=${await encode({
 const pm = await cookieFor('jwt-pm')
 const user = await cookieFor('jwt-user')
 const staff = await cookieFor('jwt-staff')
+const pm2 = await cookieFor('jwt-pm2')
 const get = (path, cookie) => fetch(base + path, { redirect: 'manual', headers: cookie ? { Cookie: cookie } : {} })
 const ev = (body, cookie) => fetch(base + '/api/ev', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) })
 const wait = () => new Promise(r => setTimeout(r, 300))
@@ -116,6 +120,8 @@ try {
   const html = await pmPage.text()
   assert.match(html, /You see your own organisation/)
   assert.match(await (await get('/admin/activity', staff)).text(), /You see every organisation/)
+  // a PM whose orders have no Activity Logging add-on gets the add-on page instead
+  assert.match(await (await get('/admin/activity', pm2)).text(), /Activity Logging<!-- --> is an add-on|Activity Logging is an add-on/)
   // Excel download: a PM gets an .xlsx of their own tenant only
   res = await get('/api/activity/export?from=2026-12-03T05:00:00.000Z&to=2026-12-04T05:00:00.000Z&fromDay=2026-12-03&toDay=2026-12-03&customer_id=TB-B', pm)
   assert.equal(res.status, 200)

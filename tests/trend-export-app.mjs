@@ -46,6 +46,8 @@ const strapi = await listen((req, r) => {
   const who = USERS[(req.headers.authorization || '').replace('Bearer ', '')]
   if (!who) return json(r, 401, { error: 'no login' })
   if (req.url.replace(/^\/api/, '').startsWith('/users/me')) return json(r, 200, who)
+  // Add-ons (lib/license/addons.js): every user here has a live order with all of them, unless who.noAddons.
+  if (req.url.replace(/^\/api/, '').startsWith('/orders')) return json(r, 200, { data: who.noAddons ? [] : [{ id: 1, attributes: { active_status: true, expires_on: '31-Dec-2099', addon_ai: true, addon_alerts: true, addon_trend: true, addon_ev: true, addon_activity: true } }] })
   json(r, 404, {})
 })
 

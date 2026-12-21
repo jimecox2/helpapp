@@ -10,12 +10,17 @@ import { getNotification, fetchProjectDataFromPubset, updateNotification } from 
 import { evaluateInProgressProjects } from '@/lib/notifications/notificationEvaluator'
 import { deliverAlert } from '@/lib/notifications/deliver'
 import { FRONTEND_URL } from '@/config/site'
+import { userHasAddon, addonMissingText } from '@/lib/license/addons'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request) {
   const caller = await getNotificationCaller()
   if (!caller.jwt) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
+  // Notifications and Alerts add-on (Jim, 21 Dec 2026). The setup page's channel test (/api/notifications/test) is not gated.
+  if (!(await userHasAddon(caller.user.email, caller.jwt, 'alerts'))) {
+    return NextResponse.json({ error: addonMissingText('alerts'), addonMissing: 'alerts' }, { status: 403 })
+  }
 
   let body = {}
   try { body = await request.json() } catch { /* empty body */ }

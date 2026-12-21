@@ -28,7 +28,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const denied = await guard(request)
+  const denied = await guard(request, { addon: 'ai' })
   if (denied) return denied
 
   const jsonResponse = (data, status = 200) => jsonResponseFor(request, data, status)

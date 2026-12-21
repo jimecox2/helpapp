@@ -4,6 +4,7 @@ import { redirect, notFound } from 'next/navigation'
 import { getTrendCaller } from '@/lib/trend/access'
 import { trendEnabled } from '@/lib/trend/store'
 import TrendDownload from './_components/TrendDownload'
+import { addonGate } from '@/components/AddonGate'
 
 export const metadata = { title: 'Trends' }
 export const dynamic = 'force-dynamic'
@@ -13,6 +14,8 @@ export default async function TrendsPage() {
   const { session, access } = await getTrendCaller()
   if (!session) redirect('/auth/signin?callbackUrl=/trends')
   if (!access) redirect('/dashboard')
+  const gate = await addonGate('trend', session)
+  if (gate) return gate
   const who = access.scope === 'all'
     ? 'Pick an organisation to see its snapshots.'
     : access.customerId ? 'You see every snapshot of your organisation.' : 'You see the snapshots of the pubsets you own.'

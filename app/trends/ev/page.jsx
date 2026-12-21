@@ -2,6 +2,7 @@
 // variance and Earned Schedule forecast across its trend snapshots. One tenant only (lib/trend/access.js); the
 // product, and so Hours or Cost, comes from the user's licence (lib/trend/earnedValue.js).
 import { redirect, notFound } from 'next/navigation'
+import { addonGate } from '@/components/AddonGate'
 import Link from 'next/link'
 import { getTrendCaller } from '@/lib/trend/access'
 import { trendEnabled } from '@/lib/trend/store'
@@ -15,6 +16,8 @@ export default async function EarnedValuePage() {
   const { session, access } = await getTrendCaller()
   if (!session) redirect('/auth/signin?callbackUrl=/trends/ev')
   if (!access) redirect('/dashboard')
+  const gate = await addonGate('ev', session)
+  if (gate) return gate
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
