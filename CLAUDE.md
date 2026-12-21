@@ -689,7 +689,7 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   Authenticated role needs `changePassword`). No email needed.
 - Enterprise contracts are bought only on tbwww CBT03 (Costbars, Timebars and Agilebars seats in one order, one date per
   company); Users, Roles & Seats shows a seat column per product the company has.
-- Copies of tbwww, kept the same (only import paths differ; last synced 23 Nov 2026): `lib/org/orgRules.js`, `lib/orders/seatRules.js`,
+- Copies of tbwww, kept the same (only import paths differ; last synced 23 Nov 2026, orders 21 Dec 2026): `lib/org/orgRules.js`, `lib/orders/seatRules.js`, `lib/orders/addons.js` (add-ons; seat orders copy their contract's `addon_*` Booleans),
   `lib/orders/seatPrice.js`, `lib/orders/licenseOrders.js` (tbwww `lib/licenseOrders.js`), `lib/strapiAdmin.js`,
   `tests/fakeStrapi.mjs`. All writes use `STRAPI_ADMIN_TOKEN` on the server.
 
