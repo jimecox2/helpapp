@@ -1,6 +1,7 @@
 // Pure rules of the add-on allowances (lib/usage/rules.js). npm run test:usage
 import assert from 'node:assert/strict'
-import { pooledAllowances, orderAllowance, standing, aiCreditsFor, editionOf, limitText, DEFAULT_LIMITS } from '../lib/usage/rules.js'
+import { aiCostSummary } from '../lib/usage/aiCost.js'
+import { topupTotals, pooledAllowances, orderAllowance, standing, aiCreditsFor, editionOf, limitText, DEFAULT_LIMITS } from '../lib/usage/rules.js'
 
 let failed = 0
 const t = (name, fn) => { try { fn(); console.log('ok  ', name) } catch (e) { failed++; console.log('FAIL', name, '-', e.message) } }
@@ -43,6 +44,19 @@ t('standing: warn at 80 %, AI may run 5 % over, texts stop at 100 %', () => {
 })
 t('AI credits per route', () => {
   assert.equal(aiCreditsFor('help'), 1); assert.equal(aiCreditsFor('do'), 1); assert.equal(aiCreditsFor('create-wbs'), 3); assert.equal(aiCreditsFor('generate'), 3)
+})
+t('top-ups: only paid ones of the month', () => {
+  const o = (extra) => ({ order_type: 'topup', tb_status: 'paid', topup_kind: 'ai', topup_qty: 100, topup_month: '2026-12', ...extra })
+  assert.deepEqual(topupTotals([o(), o({ topup_qty: 200 }), o({ tb_status: 'unpaid' }), o({ topup_month: '2027-01' }), o({ topup_kind: 'texts', topup_qty: 50 }), { order_type: 'personal', tb_status: 'paid' }], '2026-12'),
+    { ai: 300, texts: 50, messages: 0 })
+})
+t('AI cost: by feature and customer, a model without a price is marked', () => {
+  const row = { customer_id: 'TB-A', route: 'help', model: 'gemini-2.5-flash', calls: 2, input: 1e6, output: 1e5, largest: 6e5 }
+  const s = aiCostSummary([row, { ...row, customer_id: 'TB-B', route: 'do' }, { ...row, customer_id: 'TB-B', model: 'new-model' }])
+  assert.equal(s.total.calls, 6)
+  assert.ok(Math.abs(s.total.cost - 1.10) < 1e-9)
+  assert.deepEqual(s.byCustomer.map(c => [c.name, c.calls, c.unpriced]), [['TB-B', 4, true], ['TB-A', 2, false]])
+  assert.equal(aiCostSummary([]).total.cost, 0)
 })
 t('messages a person sees', () => {
   assert.match(limitText('ai'), /month's ai credits/i)

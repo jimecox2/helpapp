@@ -19,7 +19,7 @@ function Meter({ m }) {
         <div className={`h-3 rounded ${bar(m)}`} style={{ width: `${Math.min(100, m.percent || 0)}%` }} />
       </div>
       <div className="mt-1 text-xs text-gray-500">
-        {m.monthly ? 'This month' : 'Kept now (live and archived)'}{m.extra ? `, includes ${m.extra} extra` : ''}
+        {m.monthly ? 'This month' : 'Kept now (live and archived)'}{m.extra ? `, includes ${m.extra} added` : ''}
         {m.full ? ' - used up' : m.warn ? ` - ${m.percent}% used` : ''}
       </div>
     </div>

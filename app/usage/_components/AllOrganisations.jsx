@@ -1,9 +1,29 @@
 'use client'
 // GLOBAL_ADMIN (Timebars Ltd. staff) on the Usage page: every organisation's counters this month, and an extra
-// allowance for one organisation after it contacted us (POST /api/usage). A Stripe top-up is a later todo.
+// allowance for one organisation after it contacted us (POST /api/usage). Customers buy more
+// themselves on tbwww /sales/topup. AI cost: tokens of every AI call (lib/usage/tokens.js, aiCost.js).
 import { useEffect, useState } from 'react'
 
 const KINDS = [['ai', 'AI credits'], ['texts', 'Texts'], ['messages', 'Emails and Pushover'], ['snapshots', 'Snapshots']]
+
+const num = n => Number(n || 0).toLocaleString('en-US')
+
+function CostTable({ title, rows }) {
+  return (
+    <table className="mt-3 w-full text-sm">
+      <thead><tr className="text-left text-gray-600"><th className="py-1">{title}</th><th className="text-right">Calls</th><th className="text-right">Tokens in</th><th className="text-right">Tokens out</th><th className="text-right">Average per call</th><th className="text-right">Largest call</th><th className="text-right">Cost (USD)</th></tr></thead>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.name} className="border-t">
+            <td className="py-1">{r.name}</td><td className="text-right">{num(r.calls)}</td><td className="text-right">{num(r.input)}</td><td className="text-right">{num(r.output)}</td>
+            <td className="text-right">{num(Math.round((r.input + r.output) / (r.calls || 1)))}</td><td className="text-right">{num(r.largest)}</td>
+            <td className="text-right">{r.cost.toFixed(r.cost < 1 ? 4 : 2)}{r.unpriced ? ' +' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
 
 export default function AllOrganisations() {
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7))
@@ -39,6 +59,17 @@ export default function AllOrganisations() {
             {!data.rows.length && <tr><td colSpan={5} className="py-2 text-gray-500">Nothing counted this month.</td></tr>}
           </tbody>
         </table>
+      )}
+      {data?.aiCost?.total.calls > 0 && (
+        <div className="mt-6">
+          <h3 className="font-bold text-gray-900">What AI cost us</h3>
+          <CostTable title="Feature (model)" rows={[...data.aiCost.byFeature, data.aiCost.total]} />
+          <CostTable title="Customer ID" rows={data.aiCost.byCustomer} />
+          <p className="mt-1 text-xs text-gray-500">
+            An estimate from the list prices in lib/ai/prices.js; the provider&apos;s bill counts. A + means a model has no price
+            there. Calls are kept for the same months as the activity logs.
+          </p>
+        </div>
       )}
       <form onSubmit={give} className="mt-6 flex flex-wrap items-end gap-2 text-sm">
         <label>Customer ID<input required value={form.customer_id} onChange={e => setForm({ ...form, customer_id: e.target.value })} className="block rounded border px-2 py-1" /></label>

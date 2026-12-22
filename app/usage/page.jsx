@@ -30,8 +30,9 @@ export default async function UsagePage() {
       <h1 className="text-3xl font-extrabold text-gray-900">Usage</h1>
       <p className="text-gray-600 mt-2 mb-6">
         Your organisation&apos;s allowances come with its add-ons, per seat, shared by everyone in it. AI credits, texts and
-        messages start again on the 1st of each month. Snapshots are kept until you delete them. Need more?{' '}
-        <a className="text-blue-700 underline" href={`${WWW_URL}/sales/contact-us`}>Contact us</a>.
+        messages start again on the 1st of each month. Snapshots are kept until you delete them. Need more AI credits, texts or
+        messages? <a className="text-blue-700 underline" href={`${WWW_URL}/sales/topup`}>Buy more</a> (your
+        organisation&apos;s Administrator).
       </p>
 
       {!summary && <p className="text-gray-700">Your account has no Customer ID yet. Sign in to the website once to get one.</p>}

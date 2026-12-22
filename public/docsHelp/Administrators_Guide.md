@@ -1101,8 +1101,32 @@ are counted in the trend Strapi: live plus archived snapshots of the Customer ID
   page). They stop counting at once and can be restored for 7 days. Archived snapshots are deleted on Trends →
   Archive. The recycle bin can be emptied on Trends → Recycle bin (rows older than 7 days).
 - **Staff (`GLOBAL_ADMIN`)**: every organisation's counters for a month, and **Give extra**: Customer ID, allowance,
-  amount, note. Extra lasts for the month you pick (0 removes it). Use it when a customer contacts us for more.
-  Buying more online (a Stripe top-up) is not built yet.
+  amount, note. Extra lasts for the month you pick (0 removes it). Use it for a goodwill gift, or for more snapshots;
+  AI credits, texts and messages can be bought online (below).
+- **Staff: What AI cost us**: calls, tokens in and out, average and largest call and the estimated cost in USD, by
+  feature and by Customer ID. The prices are the providers' list prices in `lib/ai/prices.js`: update them there when
+  they change. Customers do not see this.
+
+**Top-ups (buying more online).** An organisation's Administrator, or a person on their own, buys packs at `/sales/topup`
+on the website (linked from My Orders and Usage) and pays with Stripe: 100 AI credits, 50 texts or 500 emails or
+Pushover messages, for this month or the next. What is left at the end of the month (UTC) does not carry over. Snapshots
+are not sold: customers free up space.
+
+- **Set the prices** on the Product rows in Strapi, CAD before tax: `topup_ai_price`, `topup_texts_price`,
+  `topup_messages_price`. The highest edition the organisation has with that add-on sets its price. An empty price means
+  that pack is not sold.
+- A paid top-up is an Order with `order_type` `topup`, `topup_kind`, `topup_qty` and `topup_month`. It has no product and
+  is never active: it is not a licence. It counts at once on the Usage page, and within five minutes everywhere else (within
+  20 seconds when the allowance is used up).
+- To correct a mistake, edit `topup_qty` or `topup_month` on the order. After a refund in Stripe set `tb_status` to
+  `unpaid`: refunds are not read back from Stripe.
+- If someone pays and closes the browser before coming back, opening My Orders within three days finishes the top-up.
+
+**Tokens per AI call.** After every AI answer helpapp sends the route, model, input and output tokens to tbactivity (table
+`ai_calls`, one row per call, no email). A person's total for the month is in `usage.tokens`.
+
+**Orders are private.** A signed-in user can read only their own orders through the Strapi API (`src/ownOrdersOnly.js` in
+tbbe), whatever filter they send. API tokens and the admin panel still see every order.
 
 **Activity Logging is an add-on too.** tbactivity stores events only for organisations with a live order that has
 `addon_activity` (or a self-managed contract). It reads that list from Strapi every five minutes
@@ -1117,6 +1141,7 @@ nothing at all is recorded for the organisation, not even sign-ins; buying it st
 |---|---|---|
 | Activity events | This month and the two before (`ACTIVITY_RETENTION_MONTHS=3`) | Old monthly partitions are dropped every day. Staff can clear one organisation or all on the Activity page. |
 | Usage counters | For good (a few small rows per person per month) | Nothing needed. To remove a customer: `DELETE FROM usage WHERE customer_id='TB-…'; DELETE FROM usage_extra WHERE customer_id='TB-…';` in the tbactivity database. |
+| AI call rows (`ai_calls`) | Same months as activity events | Older rows are removed every day. |
 | Trend snapshots | Until deleted | Customers: Usage page or Trends page. Recycle bin: restorable 7 days, then removed by Empty recycle bin (staff can empty everywhere). |
 | Pubsets | Until deleted | Not limited by these allowances; the edition's pubset count (`qty_pubsets`) still applies. |
 
@@ -1126,6 +1151,7 @@ nothing at all is recorded for the organisation, not even sign-ins; buying it st
 2. As a customer without Activity Logging, open a few pages; the Activity page (as staff, that Customer ID) shows nothing new.
 3. tbactivity log: no `activity add-on list:` errors (a 403 means the read token lacks Order: find).
 4. helpapp log: no repeated `usage: tbactivity ...` errors.
+5. As staff on `/usage`, **What AI cost us** shows the question from check 1.
 
 **Maintaining the code**: rules `lib/usage/rules.js` (pure, `npm run test:usage`), reads and checks
 `lib/usage/server.js`, routes `/api/usage`, `/api/ai/usage`; the checks sit in `lib/ai/guard.js` (AI),

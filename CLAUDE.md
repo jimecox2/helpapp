@@ -833,4 +833,8 @@ touches:
 - `/usage` page (account menu): meters, who used what (Administrator / PM), Free up snapshots (to the recycle bin);
   GLOBAL_ADMIN: every organisation and Give extra (`usage_extra`, one month). `/api/usage`, `/api/ai/usage` (the app).
 - Activity Logging without the add-on: nothing is recorded for the organisation (tbactivity `src/addonGate.js`).
-- Not built yet: buying more online (Stripe top-up; for now "contact us" and Give extra); token counts per call.
+- **Top-ups** (Jim, 22 Dec 2026): bought on tbwww `/sales/topup` (rules there: `lib/orders/topup.js`), read here as paid orders with
+  `order_type` `topup` for the month (`orgTopups` in `lib/usage/server.js`) and added to the limit. AI, texts, messages; not snapshots.
+- **Tokens per AI call** (Jim, 22 Dec 2026): `lib/usage/tokens.js`. `guard()` starts a caller record before its first await
+  (AsyncLocalStorage), `gemini.js` / `claude.js` call `recordTokens()`, tbactivity keeps one row per call without the email.
+  Staff cost view on `/usage`: `lib/usage/aiCost.js`, prices in `lib/ai/prices.js`.

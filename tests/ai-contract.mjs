@@ -45,10 +45,11 @@ const gemini = await listen((req, res) => {
       const chunk = (t, fin) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] }, ...(fin ? { finishReason: 'STOP' } : {}) }] })}\n\n`
       return res.end(chunk(gen.slice(0, half)) + chunk(gen.slice(half), true))
     }
-    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] }))
+    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }], usageMetadata: { promptTokenCount: 1200, candidatesTokenCount: 30, thoughtsTokenCount: 4 } }))
   })
 })
 // Strapi: good-token has a live order with the AI add-on, noaddon-token a live order without add-ons.
+const topups = [] // paid top-up orders (tbwww /sales/topup)
 const STRAPI_USERS = { 'Bearer good-token': 'pm@example.com', 'Bearer noaddon-token': 'plain@example.com' }
 const strapi = await listen((req, res) => {
   const email = STRAPI_USERS[req.headers.authorization]
@@ -56,6 +57,9 @@ const strapi = await listen((req, res) => {
   res.setHeader('Content-Type', 'application/json')
   // STRAPI_ADMIN_TOKEN: the organisation's orders for the allowances (lib/usage): TBT02 with 2 AI credits per seat
   if (req.headers.authorization === 'Bearer admin-token' && path === '/api/orders') {
+    if (decodeURIComponent(req.url).includes('filters[order_type][$eq]=topup')) {
+      return res.end(JSON.stringify({ data: topups.map((attributes, i) => ({ id: 50 + i, attributes })) }))
+    }
     const product = { data: { id: 5, attributes: { product_code: 'TBT02', limit_ai_credits: 2 } } }
     return res.end(JSON.stringify({ data: [{ id: 9, attributes: { active_status: true, expires_on: '31-Dec-2099', order_type: 'personal', addon_ai: true, product } }] }))
   }
@@ -306,6 +310,7 @@ s.stop()
 
 // 4. AI credits (lib/usage): a fake tbactivity counts, the organisation has 2 credits; the third call is refused
 const counts = {}
+const aiCalls = []
 const activity = await listen((req, res) => {
   let raw = ''
   req.on('data', c => { raw += c })
@@ -318,6 +323,7 @@ const activity = await listen((req, res) => {
       counts[b.kind] = (counts[b.kind] || 0) + b.count
       return res.end(JSON.stringify({ month: '2026-12', kind: b.kind, used: counts[b.kind], extra: 0 }))
     }
+    if (path === '/usage/ai-call') { aiCalls.push(JSON.parse(raw)); return res.end('{"ok":true}') }
     if (path === '/usage/read') {
       const totals = Object.fromEntries(['ai', 'texts', 'messages', 'snapshots'].map(k => [k, { used: counts[k] || 0, tokens: 0, extra: 0 }]))
       return res.end(JSON.stringify({ month: '2026-12', customer_id: 'TB-TEST', totals, people: [] }))
@@ -336,6 +342,11 @@ await t('AI credits: counted per call, 429 once the organisation has used them',
   assert.match((await r.json()).error, /used this month's ai credits/i)
   assert.equal(counts.ai, 2)
 })
+await t('tokens: each answered AI call is reported with its caller, route and model; a refused one is not', async () => {
+  await new Promise(r => setTimeout(r, 200))
+  const one = { customer_id: 'TB-TEST', email: 'pm@example.com', route: 'help', model: 'gemini-2.5-flash', input_tokens: 1200, output_tokens: 34 }
+  assert.deepEqual(aiCalls, [one, one])
+})
 await t('AI usage for the app: meters and the 80 % warning', async () => {
   const r = await fetch(`${s.base}/api/ai/usage`, { headers: auth })
   assert.equal(r.status, 200)
@@ -343,6 +354,18 @@ await t('AI usage for the app: meters and the 80 % warning', async () => {
   const ai = j.meters.find(m => m.key === 'ai')
   assert.deepEqual([ai.used, ai.limit, ai.warn], [2, 2, true])
   assert.match(j.warning, /100% of its month's ai credits/)
+})
+s.stop()
+topups.push({ order_type: 'topup', tb_status: 'paid', topup_kind: 'ai', topup_qty: 100, topup_month: new Date().toISOString().slice(0, 7) })
+s = await startServer({ ACTIVITY_URL: `http://127.0.0.1:${activity.port}`, ACTIVITY_INGEST_KEY: 'k', STRAPI_ADMIN_TOKEN: 'admin-token', CLOUD_API_URL: `http://127.0.0.1:${strapi.port}/api` })
+await t('top-up: the same organisation may go on, two callers at once keep their own route', async () => {
+  aiCalls.length = 0
+  const [a, b] = await Promise.all([post(s.base, '/api/ai/help', { userQuestion: 'How?', productCode: 'TB', docsContext: '# doc' }, auth), post(s.base, '/api/ai/bcase', bodies.bcase, auth)])
+  assert.deepEqual([a.status, b.status], [200, 200])
+  await new Promise(r => setTimeout(r, 200))
+  assert.deepEqual(aiCalls.map(c => c.route).sort(), ['bcase', 'help'])
+  const j = await (await fetch(`${s.base}/api/ai/usage`, { headers: auth })).json()
+  assert.equal(j.meters.find(m => m.key === 'ai').limit, 102)
 })
 s.stop()
 activity.s.close()
