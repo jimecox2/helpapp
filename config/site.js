@@ -7,6 +7,7 @@
 
 import axios from 'axios'
 import { installStrapiCompat } from '@/lib/strapiCompat'
+import { installSafeErrors } from '@/lib/axiosSafeErrors'
 
 const isServer = typeof window === 'undefined'
 
@@ -33,6 +34,9 @@ export const API_URL = pick(runtime.apiUrl, 'https://be2.timebars.com/api')
 
 // Strapi 4 and 5 both work: Strapi-Response-Format v4 header and numeric ids turned into documentIds (lib/strapiCompat.js)
 installStrapiCompat(API_URL, axios)
+
+// A failed call must not print the login token to the log (lib/axiosSafeErrors.js)
+installSafeErrors(axios)
 
 // Strapi's own address without /api (uploaded images). Defaults to API_URL with /api taken off.
 export const API_URL_GQL = pick(runtime.apiUrlGql, API_URL.replace(/\/api$/, ''))

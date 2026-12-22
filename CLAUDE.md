@@ -838,3 +838,9 @@ touches:
 - **Tokens per AI call** (Jim, 22 Dec 2026): `lib/usage/tokens.js`. `guard()` starts a caller record before its first await
   (AsyncLocalStorage), `gemini.js` / `claude.js` call `recordTokens()`, tbactivity keeps one row per call without the email.
   Staff cost view on `/usage`: `lib/usage/aiCost.js`, prices in `lib/ai/prices.js`.
+
+## Never log secrets (Jim, 22 Dec 2026)
+
+- No login token, password, session or whole user record in any `console.*`, server or browser. Log an id, not the object.
+- axios errors carry the request (token, password): `lib/axiosSafeErrors.js` hides it from printing. It is installed in
+  `config/site.js` for every axios client. Test: `npm run test:logs`.

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start -p 3010",
     "lint": "next lint",
+    "test:logs": "node --no-warnings tests/no-secrets-in-logs.mjs",
     "test:ai": "node tests/ai-contract.mjs",
     "test:usage": "node --no-warnings tests/usage-rules.mjs",
     "prebuild": "npm run check:help",
