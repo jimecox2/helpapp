@@ -6,20 +6,24 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { encode } from 'next-auth/jwt'
-import { panel, softwarePlan, plantPlan, combine } from './fixtures/reportPlans.mjs'
+import { panel, softwarePlan, plantPlan, combine, softwareAllocations, plantAllocations, pool } from './fixtures/reportPlans.mjs'
 
 const SECRET = 'test-secret-for-dashboard-reports-0123456789'
 const COOKIE = '__Secure-tbcloud.session-token'
 const email = who => `${who}@example.com`
 
+const chart = { tbChartID: 'A4:2026-12-16', tbChartTbId: 'P1', tbChartProjName: 'Website', reportDate: '2026-12-16',
+  tbChartLabels: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21'], tbChartDataset1: [80, 64, 48, 32, 16, 0], tbChartDataset2: [96, 84, 70, 45, 20, 0] }
+const software = [...softwarePlan(), ...softwareAllocations()]
+const plant = [...plantPlan(), ...plantAllocations()]
 const pubset = { id: 7, attributes: { name: 'Software plan', owner: email('solo'), isActive: true, source_product: 'Timebars', updatedAt: '2026-12-20T12:00:00.000Z',
-  tbmdjoined: softwarePlan(), tbadminpanel: panel('16-Dec-2026', '25-Dec-2026') } }
+  tbmdjoined: software, tbcharts: [chart], tbresources: pool(), tbadminpanel: panel('16-Dec-2026', '25-Dec-2026') } }
 const catalogue = [
   { id: 7, name: 'Software plan', source_product: 'Timebars', report_date: '16-Dec-2026', holidays: ['25-Dec-2026'] },
   { id: 31, name: 'Plant upgrade', source_product: 'Costbars', report_date: '30-Nov-2026', holidays: [] },
 ]
 const combined = (who, tbdocuments) => ({ id: 1, attributes: { name: 'Both plans', owner: email(who), isActive: true, published_date: '2026-12-20T15:00:00.000Z',
-  createdAt: '2026-12-20T15:00:00.000Z', tbmdjoined: combine([7, softwarePlan()], [31, plantPlan()]), tbdocuments } })
+  createdAt: '2026-12-20T15:00:00.000Z', tbmdjoined: combine([7, software], [31, plant]), tbcharts: [{ ...chart, tbChartPubsetId: 7 }], tbresources: pool(), tbdocuments } })
 const SOURCES = { solo: [], both: [combined('both', catalogue)], old: [combined('old', catalogue.map(({ id, name }) => ({ id, name })))] }
 
 const writes = []
@@ -81,6 +85,34 @@ try {
   const old = await pageFor('old')
   has(await open(old, '/dashboard/reports/weekly-status', 'Weekly Status: Boiler'), 'No report date is stored for Plant upgrade', '20-Dec-2026')
 
+  // Burndown: the published chart, then the same bar worked out; a project without a chart is worked out at once
+  text = await open(both, '/dashboard/visualizations/burndown', 'Burndown: Website')
+  has(text, 'Report date 16-Dec-2026', 'as it was run in the app', 'Planned (Baseline)', '96 h')
+  await shot(both, 'burndown')
+  await both.getByLabel('Report date').selectOption('bars')
+  has(await both.locator('body').innerText(), 'From the published task bars', 'Worked out from the published task bars')
+  await both.getByLabel('Project').selectOption('31-P1')
+  has(await both.locator('body').innerText(), 'Burndown: Boiler', 'Report date 30-Nov-2026', '160 h')
+  await shot(both, 'burndown-bars')
+
+  // Supply and Demand over both pubsets, starting at the earliest report date
+  text = await open(both, '/dashboard/reports/supply-demand', 'Supply and Demand')
+  has(text, 'Starts at report date 30-Nov-2026', 'Report date 16-Dec-2026', 'Supply Target', 'Variance (SP-D)', 'Website', 'Boiler', 'Nov 2026')
+  await both.getByLabel('Group by').selectOption('ResourceName')
+  await both.getByLabel('Weekly').check()
+  await both.getByLabel('Hours').check()
+  await both.waitForSelector('td[title="Over capacity"]')
+  await shot(both, 'supply-demand-grid')
+  await both.getByPlaceholder('Search resources').fill('joe')
+  assert.equal(await both.locator('tbody tr').count(), 1)
+  await both.getByPlaceholder('Search resources').fill('')
+  const [file] = await Promise.all([both.waitForEvent('download'), both.getByRole('button', { name: 'Export CSV' }).click()])
+  assert.equal(file.suggestedFilename(), 'supply_demand_weekly_hours.csv')
+  await both.getByLabel('Stacked chart').check()
+  await both.locator('.recharts-surface').first().waitFor()
+  await shot(both, 'supply-demand-chart')
+
+  for (const gone of ['/dashboard/reports/capacity-demand', '/dashboard/visualizations/usage-charts']) assert.equal((await fetch(base + gone, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports/supply-demand')
   assert.equal((await fetch(`${base}/dashboard/analytics/cost`, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports')
   assert.deepEqual(writes, [], 'the reports never write')
   console.log('dashboard-reports-app: all tests passed')

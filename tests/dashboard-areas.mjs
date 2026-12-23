@@ -15,7 +15,7 @@ assert.equal(areaOfPath('/dashboard/reports/what-if'), 'ppm')
 assert.equal(areaOfPath('/dashboard/reports/resources/'), 'resource')
 assert.equal(areaOfPath('/dashboard/reports/risks'), null)
 assert.equal(canOpen('/dashboard/reports/bubble-chart', ['resource']), false)
-assert.equal(canOpen('/dashboard/reports/capacity-demand', ['resource']), true)
+assert.equal(canOpen('/dashboard/reports/supply-demand', ['resource']), true)
 for (const p of ['/dashboard', '/dashboard/reports', '/dashboard/facilities', '/dashboard/visualizations/burndown', '/dashboard/reports/executive-summary']) {
   assert.equal(canOpen(p, []), true, p)
 }

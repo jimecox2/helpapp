@@ -122,12 +122,12 @@ const EnterpriseReportsPage = () => {
       features: ['Resource capacity', 'Team allocation', 'Availability tracking', 'Skills inventory'],
     },
     {
-      title: 'Capacity vs Demand',
-      description: 'Resource supply and demand planning with weekly timeline, utilization tracking, and role analysis',
+      title: 'Supply and Demand',
+      description: 'Capacity of the resource pool against the allocated work, by project, resource or role, in FTE or hours',
       icon: Gauge,
-      href: '/dashboard/reports/capacity-demand',
+      href: '/dashboard/reports/supply-demand',
       color: 'teal',
-      features: ['Weekly timeline', 'Supply vs demand', 'Utilization tracking', 'Role-based analysis'],
+      features: ['Weekly or monthly', 'Supply target, pool and demand', 'Over capacity in red', 'Stacked chart and CSV'],
     },
     {
       title: 'Resource Cost Charts',
@@ -137,25 +137,17 @@ const EnterpriseReportsPage = () => {
       color: 'indigo',
       features: ['Cost by project', 'Cost by role', 'Cost by location', 'Cost by department'],
     },
-    {
-      title: 'Resource Usage Charts',
-      description: 'Bar charts showing resource utilization across six dimensions with weekly breakdowns',
-      icon: BarChart3,
-      href: '/dashboard/visualizations/usage-charts',
-      color: 'teal',
-      features: ['Usage by resource', 'Usage by project', 'Usage by skill', 'Weekly breakdown'],
-    },
   ]
 
   // ── Agile Reports (Agilebars, computed view for all) ────────────────
   const agileReports = [
     {
       title: 'Burndown Charts',
-      description: 'Computed project burndown from task data plus Agilebars sprint burndown charts when available',
+      description: 'Hours remaining per work day against the baseline, for a sprint, project or sub-project',
       icon: Activity,
       href: '/dashboard/visualizations/burndown',
       color: 'cyan',
-      features: ['Computed burndown (all products)', 'Sprint charts (Agilebars)', 'Portfolio stacked view', 'Per-project breakdown'],
+      features: ['Published sprint charts', 'Current forecast and baseline', 'Report date line', 'All products'],
     },
   ]
 
@@ -412,7 +404,7 @@ const EnterpriseReportsPage = () => {
       {/* Agile Reports */}
       {renderSection(
         'Agile Reports',
-        'Computed burndown for all products, sprint charts for Agilebars',
+        'Sprint charts published from Agilebars, and a burndown for the projects of every product',
         agileReports,
         'lg:grid-cols-3',
       )}

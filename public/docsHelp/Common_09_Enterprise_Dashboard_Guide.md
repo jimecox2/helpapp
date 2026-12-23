@@ -283,12 +283,24 @@ Comprehensive resource capacity and allocation data drawn from all pubsets in th
 
 ---
 
-### Capacity vs Demand
-**Route:** `/dashboard/reports/capacity-demand`
+### Supply and Demand
+**Route:** `/dashboard/reports/supply-demand`
 
-Side-by-side view of resource supply and demand by week and role, consolidated across all included pubsets. Highlights overloaded or underutilised resource pools so you can rebalance allocations or plan hiring decisions proactively.
+The Supply and Demand grids of the Allocator, for one pubset or a whole source. Choose hours or FTE, weekly or monthly, and group by project, resource, role, department or location. Five rows on top compare the pool with the work:
 
-Supply comes from the source's one resource pool (the customer's master resource pool). Demand comes from allocations in every included pubset. Agilebars pubsets add sprint burndowns but no demand, because Agilebars has no allocations.
+| Row | What it is |
+|-----|------------|
+| Supply Target | Planned capacity: the Generic resources |
+| Supply Pool | Real capacity: the Human resources, less their days off |
+| Variance (ST-SP) | Target minus pool. Positive: hire more |
+| Demand | All allocations in the grid |
+| Variance (SP-D) | Pool minus demand. Negative: more work than people |
+
+Red numbers are over the capacity of that resource or role. **Stacked chart** shows the same demand as bars with the Supply Pool as a line, and **Export CSV** saves the grid. When you pick a role, supply shows that role only.
+
+Supply comes from the source's one resource pool (the customer's master resource pool). Demand comes from allocations in every included pubset. Agilebars has no allocations, so its pubsets add no demand. The first month is the one of the earliest report date in the source; the Projects grid shows each project's own.
+
+See the [Supply and Demand Grids guide](Common_11_Supply_And_Demand_Grids_User_Guide.md) for how to read the numbers.
 
 ---
 
@@ -354,19 +366,13 @@ Interactive pie charts showing resource cost distribution across four dimensions
 
 ---
 
-### Resource Usage Charts
-**Route:** `/dashboard/visualizations/usage-charts`
-
-Bar charts showing resource utilization across six dimensions with weekly breakdowns. Use these alongside the Resource Pool Report and Capacity vs Demand report to understand allocation patterns across the organisation.
-
-> **Prerequisite:** Resource data must be preprocessed. See [Preprocessing Resource Data](#preprocessing-resource-data).
-
----
-
 ### Burndown Charts
 **Route:** `/dashboard/visualizations/burndown`
 
-Sprint burndown charts comparing planned vs forecast progress over time. Includes both computed project burndown from Timebars data and sprint-level charts from Agilebars. Covers all included pubsets in the active source.
+Hours of work remaining per work day, with the Current Forecast against the Planned (Baseline) and a line at the project's own report date. Pick a sprint, project or sub-project at the top.
+
+- A chart you ran in the app and published is shown as it was, one for each report date.
+- **From the published task bars** works the curve out from the tasks with the same rules: each task burns evenly over its own work days. The baseline line needs a baseline.
 
 ---
 
@@ -395,7 +401,7 @@ The Facility Schedule presents facility and shop tasks as a Gantt chart. Filter 
 
 **Route:** `/dashboard/settings/preprocess`
 
-Before the Resource Cost Charts and Resource Usage Charts can display data, the allocation rows in your active dashboard source must be extracted and reshaped into the resource calculations format (`tbrescalcs2`).
+Before the Resource Cost Charts can display data, the allocation rows in your active dashboard source must be extracted and reshaped into the resource calculations format (`tbrescalcs2`).
 
 ### When to preprocess
 
@@ -425,7 +431,7 @@ Before the Resource Cost Charts and Resource Usage Charts can display data, the 
 | Read one project's weekly status | `/dashboard/reports/weekly-status` |
 | Check the critical path and float | `/dashboard/reports/critical-path` |
 | View resource cost charts | `/dashboard/visualizations/cost-charts` |
-| View resource usage charts | `/dashboard/visualizations/usage-charts` |
+| Compare supply and demand | `/dashboard/reports/supply-demand` |
 | View burndown charts | `/dashboard/visualizations/burndown` |
 | Explore project hierarchy | `/dashboard/drilldown/cards` |
 | View the Facility Schedule (Gantt) | `/dashboard/facilities` |

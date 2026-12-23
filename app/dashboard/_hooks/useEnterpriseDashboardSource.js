@@ -88,7 +88,9 @@ export function useEnterpriseDashboardSource({ autoPreprocess = true } = {}) {
     }
 
     fetchActiveDashboardSource()
-  }, [status, session])
+    // Not the session object: it is replaced on every refresh, which would load everything again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, session?.jwt, session?.user?.email])
 
   // Adapt the data to the format expected by display components
   const adaptedData = dashboardSource ? adaptDashboardSourceData(dashboardSource) : null

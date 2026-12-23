@@ -106,9 +106,8 @@ const EnterpriseHeader = ({ user, enterprise = false, areas = [] }) => {
     ],
     resource: [
       { label: 'Resource Pool', href: '/dashboard/reports/resources', icon: Users },
-      { label: 'Capacity vs Demand', href: '/dashboard/reports/capacity-demand', icon: Gauge },
+      { label: 'Supply and Demand', href: '/dashboard/reports/supply-demand', icon: Gauge },
       { label: 'Resource Cost Charts', href: '/dashboard/visualizations/cost-charts', icon: PieChart },
-      { label: 'Resource Usage Charts', href: '/dashboard/visualizations/usage-charts', icon: BarChart3 },
     ],
     agile: [
       { label: 'Burndown Charts', href: '/dashboard/visualizations/burndown', icon: Activity },

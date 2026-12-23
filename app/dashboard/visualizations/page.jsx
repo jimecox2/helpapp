@@ -2,7 +2,7 @@
 'use client'
 
 import Link from 'next/link'
-import { PieChart, BarChart3, Activity, ArrowRight, Eye } from 'lucide-react'
+import { PieChart, Activity, ArrowRight, Eye } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useCanOpen } from '@/app/dashboard/_components/DashboardAreas'
 
@@ -22,20 +22,12 @@ const EnterpriseVisualizationsPage = () => {
       features: ['Cost by project', 'Cost by role', 'Cost by location', 'Cost by department']
     },
     {
-      title: 'Resource Usage Charts',
-      description: 'Bar charts showing resource utilization across six dimensions with weekly breakdowns',
-      icon: BarChart3,
-      href: '/dashboard/visualizations/usage-charts',
-      color: 'teal',
-      features: ['Usage by resource', 'Usage by project', 'Usage by skill', 'Weekly breakdown']
-    },
-    {
       title: 'Burndown Charts',
-      description: 'Sprint burndown charts showing planned vs forecast progress over time',
+      description: 'Hours remaining per work day against the baseline, for a sprint, project or sub-project',
       icon: Activity,
       href: '/dashboard/visualizations/burndown',
       color: 'cyan',
-      features: ['Planned vs forecast', 'Sprint velocity', 'Report date marker', 'Multiple projects']
+      features: ['Planned vs forecast', 'Report date line', 'Published sprint charts', 'Multiple projects']
     },
   ]
 
@@ -47,13 +39,6 @@ const EnterpriseVisualizationsPage = () => {
         border: 'border-indigo-200',
         hover: 'hover:border-indigo-400',
         button: 'bg-indigo-600 hover:bg-indigo-700'
-      },
-      teal: {
-        icon: 'text-teal-600',
-        bg: 'bg-teal-50',
-        border: 'border-teal-200',
-        hover: 'hover:border-teal-400',
-        button: 'bg-teal-600 hover:bg-teal-700'
       },
       cyan: {
         icon: 'text-cyan-600',

@@ -136,7 +136,8 @@ const IncludedPubsetsSection = ({ pubsets, consolidatedData }) => {
       const mergedCharts = []
       pubsets.forEach(p => {
         if (Array.isArray(p.tbcharts) && p.tbcharts.length > 0) {
-          mergedCharts.push(...p.tbcharts)
+          // Ids repeat between pubsets, so each chart says which one it is from
+          mergedCharts.push(...p.tbcharts.map(c => ({ ...c, tbChartPubsetId: p.id })))
         }
       })
       const tbcharts = mergedCharts.length > 0 ? mergedCharts : null

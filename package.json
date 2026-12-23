@@ -15,7 +15,7 @@
     "toc": "node --no-warnings tools/buildHelpToc.mjs",
     "test:help": "node --no-warnings tests/help-sync.mjs",
     "test:connected": "node --no-warnings tests/connected-pubset.mjs",
-    "test:reports": "node --no-warnings tests/report-engines.mjs && node --no-warnings --import ./tests/aliasLoader.mjs tests/report-calendar.mjs",
+    "test:reports": "node --no-warnings tests/report-engines.mjs && node --no-warnings --import ./tests/aliasLoader.mjs tests/report-calendar.mjs && node --no-warnings --import ./tests/aliasLoader.mjs tests/report-burndown.mjs && node --no-warnings --import ./tests/aliasLoader.mjs tests/report-supply-demand.mjs",
     "test:reports:app": "node --no-warnings tests/dashboard-reports-app.mjs",
     "test:areas": "node --no-warnings tests/dashboard-areas.mjs",
     "test:areas:app": "node --no-warnings tests/dashboard-areas-app.mjs",

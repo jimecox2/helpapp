@@ -49,11 +49,11 @@ try {
     const menus = [...html.matchAll(/<button[^>]*rounded-lg[^>]*><span>([^<]+)<\/span>/g)].map(m => m[1])
     assert.deepEqual(menus, ['Project', 'Task', ...['Resource'].filter(x => EXPECT[who].includes(x)), 'Agile', ...['PPM'].filter(x => EXPECT[who].includes(x)), 'Pubsets'], who)
     const res = EXPECT[who].includes('Resource'), ppm = EXPECT[who].includes('PPM')
-    assert.equal(html.includes('href="/dashboard/reports/capacity-demand"'), res, `${who} resource cards`)
+    assert.equal(html.includes('href="/dashboard/reports/supply-demand"'), res, `${who} resource cards`)
     assert.equal(html.includes('href="/dashboard/reports/what-if"'), ppm, `${who} PPM cards`)
     assert.ok(html.includes('href="/dashboard/reports/executive-summary"'), `${who} keeps the Executive Summary`)
     // typed address or bookmark
-    const pages = await Promise.all(['/dashboard/reports/capacity-demand', '/dashboard/reports/what-if', '/dashboard/facilities', '/dashboard/visualizations/burndown'].map(p => get(who, p)))
+    const pages = await Promise.all(['/dashboard/reports/supply-demand', '/dashboard/reports/what-if', '/dashboard/facilities', '/dashboard/visualizations/burndown'].map(p => get(who, p)))
     assert.deepEqual(pages.map(p => p.includes(BLOCKED)), [!res, !ppm, false, false], `${who} pages`)
   }
   if (process.env.SHOTS) {

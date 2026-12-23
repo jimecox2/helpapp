@@ -37,3 +37,24 @@ export const plantPlan = () => [
   task('A1', 'Remove old boiler', 'S1', '02-Nov-2026', '27-Nov-2026', 80, 100, { tbAStart: '02-Nov-2026', tbAFinish: '27-Nov-2026' }),
   task('A2', 'Install new boiler', 'S1', '30-Nov-2026', '18-Dec-2026', 80, 0, { tbPredecessor: 'A1' }),
 ]
+
+const alloc = (id, resID, owner, role, parent, start, finish, work) =>
+  row(id, 'Allocation', owner, parent, start, finish, { tbWork: work, tbCalendar: '8', tbResID: resID, tbOwner: owner, tbMDPrimaryRole: role, tbMDDepartment: 'Engineering', tbMDLocation: 'Ottawa' })
+
+/** Allocations to add to a plan; ids and parents belong to softwarePlan() and plantPlan(). */
+export const softwareAllocations = () => [
+  alloc('L1', '700', 'Joe Invent', 'Developer', 'A2', '14-Dec-2026', '08-Jan-2027', 120),
+  alloc('L2', '700', 'Joe Invent', 'Developer', 'A4', '11-Jan-2027', '21-Jan-2027', 100),
+  alloc('L3', '701', 'Ann Test', 'Tester', 'A4', '11-Jan-2027', '05-Feb-2027', 80),
+].map(r => ({ ...r, tbL2: 'Website' }))
+export const plantAllocations = () => [alloc('L1', '702', 'Bob Weld', 'Welder', 'A2', '30-Nov-2026', '18-Dec-2026', 90)].map(r => ({ ...r, tbL2: 'Boiler' }))
+
+const person = (tbResID, tbResName, tbResPrimaryRole, more = {}) =>
+  ({ tbResID, tbResName, tbResPrimaryRole, tbResLabourType: 'Human', tbResResourceCalendar: '8', tbResQuantity: '1.00', tbResStart: null, tbResFinish: null, tbResDaysNotAvailableByMonth: null, ...more })
+export const pool = () => [
+  person('700', 'Joe Invent', 'Developer', { tbResDaysNotAvailableByMonth: '15Jan27-3, 21Jun27-15' }),
+  person('701', 'Ann Test', 'Tester', { tbResResourceCalendar: '7.5', tbResFinish: '15/Mar/27' }),
+  person('702', 'Bob Weld', 'Welder'),
+  person('810', 'Developer', 'Developer', { tbResLabourType: 'Generic', tbResQuantity: '2' }),
+  person('811', 'Tester', 'Tester', { tbResLabourType: 'Generic', tbResQuantity: '1' }),
+]

@@ -629,6 +629,9 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   `lib/reports/reportCalendar.js` `reportGroups(source)` splits the data by pubset (dates from `tbadminpanel`; in a source they
   are kept in `tbdocuments[].report_date` / `holidays`) and repairs `tbPredecessor`, which combining does not prefix.
   After a build: `npm run test:reports:app`.
+- Burndown (`lib/reports/burndown.js`) and Supply and Demand (`lib/reports/supplyDemand.js`, replaces Capacity vs Demand and
+  Resource Usage Charts; Jim, 23 Dec 2026). Supply and Demand monthly equals tbrun; weekly FTE and weekly pool are corrected on
+  purpose (header of the file). `tests/report-supply-demand.mjs` runs the real tbrunp code next to it.
 - `middleware.js`: `help.`, `dashboard.`, `pubsets.<domain>` 308 to `/help`, `/dashboard`, `/pubsets` on
   `cloud.<domain>`; staging names (`helps.`, `dashboards.`, `pubsetss.`) go to `clouds.<domain>`. On a help host the
   path is kept under `/help` (`help.timebars.com/<slug>` → `/help/<slug>`). Every page except `/`, `/help`,
