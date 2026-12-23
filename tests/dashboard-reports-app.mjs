@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { encode } from 'next-auth/jwt'
-import { panel, softwarePlan, plantPlan, combine, softwareAllocations, plantAllocations, pool } from './fixtures/reportPlans.mjs'
+import { panel, softwarePlan, plantPlan, combine, softwareAllocations, plantAllocations, pool, costbarsPlan } from './fixtures/reportPlans.mjs'
 
 const SECRET = 'test-secret-for-dashboard-reports-0123456789'
 const COOKIE = '__Secure-tbcloud.session-token'
@@ -24,7 +24,9 @@ const catalogue = [
 ]
 const combined = (who, tbdocuments) => ({ id: 1, attributes: { name: 'Both plans', owner: email(who), isActive: true, published_date: '2026-12-20T15:00:00.000Z',
   createdAt: '2026-12-20T15:00:00.000Z', tbmdjoined: combine([7, software], [31, plant]), tbcharts: [{ ...chart, tbChartPubsetId: 7 }], tbresources: pool(), tbdocuments } })
-const SOURCES = { solo: [], both: [combined('both', catalogue)], old: [combined('old', catalogue.map(({ id, name }) => ({ id, name })))] }
+const ppm = { id: 2, attributes: { name: 'All investments', owner: email('ppm'), isActive: true, published_date: '2026-12-20T15:00:00.000Z', tbresources: pool(),
+  tbmdjoined: combine([5, costbarsPlan()], [31, plant]), tbdocuments: [{ id: 5, name: 'Investments', source_product: 'Costbars', report_date: '14-Dec-2026' }, catalogue[1]] } }
+const SOURCES = { ppm: [ppm],  solo: [], both: [combined('both', catalogue)], old: [combined('old', catalogue.map(({ id, name }) => ({ id, name })))] }
 
 const writes = []
 const json = (r, code, body) => { r.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }); r.end(JSON.stringify(body)) }
@@ -111,6 +113,21 @@ try {
   await both.getByLabel('Stacked chart').check()
   await both.locator('.recharts-surface').first().waitFor()
   await shot(both, 'supply-demand-chart')
+
+  // Portfolio Detail: one card per portfolio, one tab open at a time
+  const investor = await pageFor('ppm')
+  text = await open(investor, '/dashboard/reports/portfolio-detail', 'Portfolio Detail Report')
+  has(text, 'All portfolios', 'Growth', 'Plant', 'Report date 14-Dec-2026', 'Report date 30-Nov-2026')
+  const card = investor.locator('article', { hasText: '5-PF' })
+  await card.getByRole('button', { name: 'Portfolio Status' }).click()
+  has(await card.innerText(), 'Two projects need money', 'Doors open', '30 days late', 'New store', 'Awaiting review', 'Risks by project')
+  await shot(investor, 'portfolio-status')
+  await card.getByRole('button', { name: 'Score Cards' }).click()
+  text = await card.innerText()
+  has(text, 'Strategic Priority (SV Score)', 'Project Duration Balance')
+  assert.ok(!text.includes('Risks by project'))
+  await shot(investor, 'portfolio-scorecards')
+  assert.equal((await fetch(`${base}/dashboard/reports/balanced-scorecard`, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports/portfolio-detail')
 
   for (const gone of ['/dashboard/reports/capacity-demand', '/dashboard/visualizations/usage-charts']) assert.equal((await fetch(base + gone, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports/supply-demand')
   assert.equal((await fetch(`${base}/dashboard/analytics/cost`, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports')

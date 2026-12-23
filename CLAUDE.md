@@ -632,6 +632,8 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 - Burndown (`lib/reports/burndown.js`) and Supply and Demand (`lib/reports/supplyDemand.js`, replaces Capacity vs Demand and
   Resource Usage Charts; Jim, 23 Dec 2026). Supply and Demand monthly equals tbrun; weekly FTE and weekly pool are corrected on
   purpose (header of the file). `tests/report-supply-demand.mjs` runs the real tbrunp code next to it.
+- Portfolio Detail Report (`lib/reports/portfolioDetail.js`, score cards `portfolioScorecards.js`; replaces the Balanced Scorecard,
+  Costbars only). Score cards equal tbrun (`tests/report-portfolio.mjs` runs its code); the financial tables differ on purpose (file header).
 - `middleware.js`: `help.`, `dashboard.`, `pubsets.<domain>` 308 to `/help`, `/dashboard`, `/pubsets` on
   `cloud.<domain>`; staging names (`helps.`, `dashboards.`, `pubsetss.`) go to `clouds.<domain>`. On a help host the
   path is kept under `/help` (`help.timebars.com/<slug>` → `/help/<slug>`). Every page except `/`, `/help`,

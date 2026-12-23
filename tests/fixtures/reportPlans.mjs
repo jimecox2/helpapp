@@ -58,3 +58,23 @@ export const pool = () => [
   person('810', 'Developer', 'Developer', { tbResLabourType: 'Generic', tbResQuantity: '2' }),
   person('811', 'Tester', 'Tester', { tbResLabourType: 'Generic', tbResQuantity: '1' }),
 ]
+
+/** A Costbars portfolio with scores, budgets, phases, risks and tags. */
+export const costbarsPlan = () => {
+  const project = (id, name, start, finish, more) => row(id, 'Project', name, 'PF', start, finish, { tbMDStatus: 'New', tbMDState: 'Approved', tbMDPhase: 'Planning', ...more })
+  const risk = (id, parent, score, more = {}) => row(id, 'Task', `Risk ${id}`, parent, '01-Dec-2026', '30-Dec-2026', { tbSubType: 'Risk', tbMDScore: score, ...more })
+  return [
+    row('PF', 'Portfolio', 'Growth', '', '01-Dec-2026', '30-Nov-2028', { tbHierarchyOrder: '01', tbMDHealthOverall: 'Yellow', tbCost: 900000, tbMDDescription: 'Growth projects', tbMDExecutiveSummary: '<p>Two projects need money</p>' }),
+    project('P1', 'New store', '01-Dec-2026', '31-Mar-2027', { tbMDStatus: 'In Progress', tbMDPhase: 'Executing', tbMDPriority: 'Immediate', tbMDHealthOverall: 'Red', tbBudgetCost: 100000, blCost: 110000, tbCost: 121000, tbWork: 1200, blFinish: '01-Mar-2027',
+      tbMDPriorityStrategic: 85, tbMDCostbarsScore: 62, tbMDInvestmentStrategy: 'Digital', tbMDInvestmentObjective: 'Grow the Business', tbMDInvestmentCategory: 'Revenue', tbMDInvestmentInitiative: 'Sales' }),
+    project('P2', 'Payroll', '04-Jan-2027', '30-Sep-2027', { tbBudgetCost: 300000, blCost: 300000, tbCost: 290000, tbWork: 2500, tbPredecessor: 'P1',
+      tbMDPriorityStrategic: 64.5, tbMDCostbarsScore: 41, tbMDInvestmentStrategy: 'Efficiency', tbMDInvestmentObjective: 'Run the Business', tbMDInvestmentCategory: 'Cost', tbMDInvestmentInitiative: 'Savings' }),
+    project('P3', 'New market', '01-Feb-2027', '30-Nov-2028', { tbMDState: 'Awaiting Review', tbMDPhase: 'Initiating', tbCost: 480000, tbWork: 600,
+      tbMDPriorityStrategic: 45, tbMDInvestmentStrategy: 'Digital', tbMDInvestmentObjective: 'Transform the Business', tbMDHealthOverall: 'Green' }),
+    project('P4', 'Old idea', '', '', { tbMDPhase: 'Initiating', tbMDHealth: 'Blocked', tbWork: 90 }),
+    project('P5', 'Finished', '01-Jan-2026', '30-Jun-2026', { tbMDStatus: 'Closed', tbMDPhase: 'Closing', tbMDPriorityStrategic: 90 }),
+    task('A1', 'Fit out', 'P1', '01-Dec-2026', '31-Jan-2027', 600, 50, { tbMDStatus: 'In Progress', tbBudgetCost: 50000, tbMDInvestmentStrategy: 'Digital', tbMDShowIn: '["Key Deliverables"]' }),
+    row('M1', 'Milestone', 'Doors open', 'P1', '31-Mar-2027', '31-Mar-2027', { tbMDShowIn: 'Key Milestones, Other', blFinish: '01-Mar-2027' }),
+    risk('R1', 'P1', 20, { tbMDShowIn: 'Key Risks', tbMDRiskCategory: 'Supplier' }), risk('R2', 'P1', 6), risk('R3', 'P2', 3), risk('R4', 'P3', 0),
+  ]
+}

@@ -23,6 +23,8 @@ const nextConfig = {
       // Replaced by Supply and Demand, the tbrun grids (Jim, 23 Dec 2026)
       { source: '/dashboard/reports/capacity-demand', destination: '/dashboard/reports/supply-demand', permanent: false },
       { source: '/dashboard/visualizations/usage-charts', destination: '/dashboard/reports/supply-demand', permanent: false },
+      // Now the score cards of the Portfolio Detail Report
+      { source: '/dashboard/reports/balanced-scorecard', destination: '/dashboard/reports/portfolio-detail', permanent: false },
       { source: '/tbgenerator', destination: '/help/ask', permanent: true },
       { source: '/aitemp', destination: '/help/ask', permanent: true },
       // Ask AI (Common_06) and AI Do (Common_14_AI_Do_Guide) became one AI Guide (20 Dec 2026).

@@ -170,12 +170,12 @@ const EnterpriseReportsPage = () => {
       features: ['SV vs AE scoring', 'Cost-weighted bubbles', 'Selection algorithm', 'Quadrant analysis'],
     },
     {
-      title: 'Balanced Scorecard',
-      description: 'Portfolio balance assessment across 8 KPI dimensions including investment, risk, and duration',
+      title: 'Portfolio Detail Report',
+      description: 'A card per portfolio with its status report and the PPM score cards (Balanced Scorecard)',
       icon: Scale,
-      href: '/dashboard/reports/balanced-scorecard',
+      href: '/dashboard/reports/portfolio-detail',
       color: 'purple',
-      features: ['8 KPI dimensions', 'Score distributions', 'Investment balance', 'Balance indicators'],
+      features: ['Health, cost and hours', 'Projects needing attention', 'Risks and resources', 'Eight balance score cards'],
     },
     {
       title: 'Financial Summary',

@@ -325,10 +325,15 @@ A strategic scatter plot of **Strategic Value** vs **Ability to Execute** with b
 
 ---
 
-### Balanced Scorecard
-**Route:** `/dashboard/reports/balanced-scorecard`
+### Portfolio Detail Report
+**Route:** `/dashboard/reports/portfolio-detail`
 
-Assesses portfolio balance across eight KPI dimensions including investment strategy alignment, objectives coverage, risk distribution, resource mix, and project duration spread. Surfaces imbalances that may not be visible from individual project views.
+One card per portfolio with its health, planned against forecast cost and hours, and its own report date. A source with more than one portfolio starts with a card for all of them. Open one of the two tabs on a card:
+
+- **Portfolio Status and Balancing Report**: executive summary, budget and forecast, projects requiring attention, milestones, readiness of planned projects and proposals, resources, risks, strategic alignment, decisions and forward look. The written parts are the ones saved on the portfolio in the app.
+- **PPM Analysis Score Cards** (the former Balanced Scorecard): strategic value, ability to execute, investment strategy, objectives and category, risk, resource and duration balance, each with its KPI.
+
+Everything is view only. Change scores, tags and texts in Costbars and publish again.
 
 ---
 

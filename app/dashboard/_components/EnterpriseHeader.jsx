@@ -115,7 +115,7 @@ const EnterpriseHeader = ({ user, enterprise = false, areas = [] }) => {
     ppm: [
       { label: 'Prioritization Matrix', href: '/dashboard/reports/prioritization', icon: Target },
       { label: 'Bubble Chart', href: '/dashboard/reports/bubble-chart', icon: CircleDot },
-      { label: 'Balanced Scorecard', href: '/dashboard/reports/balanced-scorecard', icon: Scale },
+      { label: 'Portfolio Detail', href: '/dashboard/reports/portfolio-detail', icon: Scale },
       { label: 'Financial Summary', href: '/dashboard/reports/financial-summary', icon: DollarSign },
       { label: 'Strategic Alignment', href: '/dashboard/reports/strategic-alignment', icon: Grid3X3 },
       { label: 'What-If Scenarios', href: '/dashboard/reports/what-if', icon: SlidersHorizontal },
