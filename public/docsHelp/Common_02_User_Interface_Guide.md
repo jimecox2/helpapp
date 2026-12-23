@@ -235,11 +235,13 @@ Data limits are enforced by product line and subscription tier. The limits — b
 It calculates the number of days remaining until the license expires by comparing the current date with the expiration date store with the license. If the license is valid, it checks to determine the type of license and performs additional UI trimming based on the license type. For each product and license type, it checks if the bar count exceeds certain limits. If the limits are exceeded, it displays the appropriate user information message and re-establishes a demo license status so the user can continue with nag screens until a valid license is established.
 
 ### About Demo Data
+**The first time you open the app** in a browser, a new database is made and filled with demo data. A popup then asks **Keep the demo data?** Choose **Keep demo data** to explore it, or **Delete demo data** to start with a clean canvas. System data such as tags, fields, resources and settings stays either way. You can delete or load the demo data later from the Start Menu, **Data Actions**.
+
 When the App is loaded for the first time, the demo data is populated as part of the page loading process. This is a one-time thing and it's done only only the very first time you use the product you can and start new with fresh new demo data.
 
 It is important to always start off with demo data because the mandatory seed data is installed. Seed data for the default pick lists (tags/metadata), timescale settings etc. The demo data consists of a demo license for free access to the product for life with data limits as stated in the sales site at www.Timebars.com.
 
-There are two demo data sets, a small demo data set with a few Timebars and there is a large data set with over 350 bars. To load switch demo data, click on the hamburger icon on the top left of the screen to load the admin menu, click Data Actions, click clear demo data. Click either load demo data Small or load core demo data large defined by S or L in Brackets. 
+There are two demo data sets, a small demo data set with a few Timebars and there is a large data set with over 350 bars. To load switch demo data, click on the hamburger icon on the top left of the screen to load the admin menu, click Data Actions. A full backup is made first. Click either load demo data Small or load core demo data large defined by S or L in Brackets. 
 
 The population of demo data includes not only project data but all the seed data. If you make changes to your time Bars by dragging them around the screen and if you create custom fields and other operations you will lose them all when you clear demo data and restore demo data from scratch so you have to be careful.
 
@@ -477,7 +479,7 @@ Control User Guide*; this is the summary.
 | **Import SpreadSheet, CSV or JSON** | opens the drop panel — drop a file, or browse for one |
 | **Bulk Manage Bars** | duplicate a bar and its children, or transfer bars to another product |
 | **Migrate Rich Text** | converts legacy rich text to the current editor format; safe to run any time |
-| **Clear Timebars & Metadata** | a clean canvas, keeping your resources, picklists and configuration |
+| **Delete Project Data** | a clean canvas, keeping your resources, picklists and configuration |
 | **Load Demo Data** | replaces the data with a demo set for this product |
 | **Delete Database** | destroys everything; refresh afterwards to rebuild with demo data |
 | **Download Excel SS / Libre Office Calc SS** | the workbook template |
@@ -485,7 +487,7 @@ Control User Guide*; this is the summary.
 Two things are worth knowing before you use any of them:
 
 - **A Full Backup is taken automatically** before an import, a demo data load, or
-  Clear Timebars & Metadata. **Delete Database is the exception** — it does not
+  Delete Project Data. **Delete Database is the exception** — it does not
   back up for you.
 - **An import replaces each store rather than merging into it.** If you have
   edits in the application that are not yet in the spreadsheet, the application
@@ -501,7 +503,7 @@ database there works too, but **no backup is taken first**. Refresh afterwards
 and a new database is built with demo data; drop one of your backup files on the
 import panel to get back to where you were.
 
-Prefer **Clear Timebars & Metadata** on the menu for the everyday case — it backs
+Prefer **Delete Project Data** on the menu for the everyday case — it backs
 up first and keeps your configuration.
 
 # Core Product Functionality

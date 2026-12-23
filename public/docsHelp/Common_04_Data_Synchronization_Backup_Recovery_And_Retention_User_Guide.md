@@ -226,7 +226,7 @@ The application takes a Full Backup for you, without being asked, before:
 
 - importing a spreadsheet, CSV or JSON file
 - loading Demo Data
-- Clear Timebars & Metadata
+- Delete Project Data
 
 They land in your downloads folder with the same `tbFullBackup_…` naming. This is
 a safety net, not a backup strategy — the files accumulate unsorted among your
@@ -558,7 +558,7 @@ left alone.
 Run it once after upgrading, and again after importing an old backup file. If
 descriptions or business-case sections look like raw markup, this is the fix.
 
-### Clear Timebars & Metadata
+### Delete Project Data
 
 Gives you a clean canvas without losing your configuration. A Full Backup is
 written automatically first, and the action asks for confirmation.
@@ -580,7 +580,7 @@ Backup is written automatically first.
 ### Delete Database
 
 Destroys everything, permanently. Refresh the browser afterwards and a fresh
-database is built with demo data. **Back up first** — this one does not do it
+database is built with demo data, and a popup asks whether to keep the demo data. **Back up first** — this one does not do it
 for you.
 
 ---
@@ -681,7 +681,7 @@ Undo **survives a page refresh**. It is **cleared** whenever the underlying data
 is replaced:
 
 - Loading Demo Data
-- Clear Timebars & Metadata
+- Delete Project Data
 - Restoring a Full Backup
 - Importing a spreadsheet, CSV or JSON that replaces bars
 - Typing a schedule value by hand (above)
@@ -737,7 +737,7 @@ destructive:
 
 - importing a spreadsheet, CSV or JSON file
 - loading Demo Data
-- Clear Timebars & Metadata
+- Delete Project Data
 
 They land in your downloads folder with the same `tbFullBackup_…` name. **This is a safety
 net, not a backup strategy.** The files accumulate unsorted among everything else you have

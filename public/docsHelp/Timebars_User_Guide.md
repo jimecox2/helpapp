@@ -120,7 +120,7 @@ Before creating resource-loaded schedules, familiarize yourself with:
 
 Before building bars by hand, let **AI Create** build your project structure. It is the fastest way to go from an idea to a working, resource-loaded schedule.
 
-**You don't start from a blank page.** When your Timebars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right click here to get started - Use AI"*, running from today for about six months. To begin:
+**You don't start from a blank page.** When your Timebars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right-click here to get started with AI Create"*, running from today for about six months. To begin:
 
 1. **Right-click the bar** and choose **AI Create Assistant**.
 2. **Describe your project** in plain words (paste a Business Case, or type a name and description), or add your documents, and press **Create**.

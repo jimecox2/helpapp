@@ -88,7 +88,7 @@ Costbars extends the core Timebars platform with specialized PPM capabilities:
 
 The quickest way to build your portfolio's project data is to let **AI Create** make it, then refine it for your PPM analysis.
 
-**You don't start from a blank page.** When your Costbars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right click here to get started - Use AI"*, running from today for about six months. To begin:
+**You don't start from a blank page.** When your Costbars canvas is empty, the app places a starter Portfolio (L1) bar near the top, *"Right-click here to get started with AI Create"*, running from today for about six months. To begin:
 
 1. **Right-click the bar** and choose **AI Create Assistant**.
 2. **Describe a project** (paste a Business Case, or type a name and description) and press **Create**.

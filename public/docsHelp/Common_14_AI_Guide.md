@@ -359,7 +359,7 @@ Undo is on the toast. If the message says so, refresh the page (F5) to see the n
 already typed is kept and the document goes after it, so you can add several.
 
 **The Get Started bar.** On an empty Timebars or Costbars canvas the app places one Portfolio (L1) bar,
-*"Right click here to get started - Use AI"*, running from today for about six months. Right-click it,
+*"Right-click here to get started with AI Create"*, running from today for about six months. Right-click it,
 choose **AI Create Assistant**, and describe your first project. Agilebars has no Portfolio level and no
 Get Started bar: start from a Project (sprint backlog) bar.
 
