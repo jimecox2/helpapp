@@ -630,10 +630,11 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   are kept in `tbdocuments[].report_date` / `holidays`) and repairs `tbPredecessor`, which combining does not prefix.
   After a build: `npm run test:reports:app`.
 - Burndown (`lib/reports/burndown.js`) and Supply and Demand (`lib/reports/supplyDemand.js`, replaces Capacity vs Demand and
-  Resource Usage Charts; Jim, 23 Dec 2026). Supply and Demand monthly equals tbrun; weekly FTE and weekly pool are corrected on
-  purpose (header of the file). `tests/report-supply-demand.mjs` runs the real tbrunp code next to it.
+  Resource Usage Charts; Jim, 23 Dec 2026). The rules are `lib/reports/resourceRules.js`, a copy of tbrunp
+  `scripts/reports/resourceRules.js`: both apps show the same numbers. `tests/report-supply-demand.mjs` runs the real tbrunp code next to it.
 - Portfolio Detail Report (`lib/reports/portfolioDetail.js`, score cards `portfolioScorecards.js`; replaces the Balanced Scorecard,
-  Costbars only). Score cards equal tbrun (`tests/report-portfolio.mjs` runs its code); the financial tables differ on purpose (file header).
+  Costbars only). Score cards equal tbrun (`tests/report-portfolio.mjs` runs its code); the financial tables and
+  risk levels are `lib/reports/portfolioStatusRules.js`, a copy of tbrunp's file.
 - `middleware.js`: `help.`, `dashboard.`, `pubsets.<domain>` 308 to `/help`, `/dashboard`, `/pubsets` on
   `cloud.<domain>`; staging names (`helps.`, `dashboards.`, `pubsetss.`) go to `clouds.<domain>`. On a help host the
   path is kept under `/help` (`help.timebars.com/<slug>` → `/help/<slug>`). Every page except `/`, `/help`,

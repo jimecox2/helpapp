@@ -5,6 +5,7 @@ import { register } from 'node:module'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { allocationsOf, buildPeriods, demandRows, overload, summaryRows, supplyDemandCsv } from '../lib/reports/supplyDemand.js'
+import { round2 } from '../lib/reports/resourceRules.js'
 import { reportGroups } from '../lib/reports/reportCalendar.js'
 import { combine, plantAllocations, plantPlan, pool, softwareAllocations, softwarePlan } from './fixtures/reportPlans.mjs'
 
@@ -18,7 +19,7 @@ const run = (unit, timeframe, groupBy, resources = pool()) => {
   return { options, demand, summary: summaryRows(demand, options) }
 }
 
-// Weekly: Joe has 120 h over 20 work days = 30 h in a full week = 0.75 FTE (the app shows 3.75)
+// Weekly: Joe has 120 h over 20 work days = 30 h in a full week = 0.75 FTE
 const weekly = run('FTE', 'Weekly', 'ResourceName')
 assert.equal(weekly.options.periods[0].label, '14 Dec 26')
 assert.equal(weekly.demand.find(r => r.id === '700').values[0], 0.75)
@@ -40,6 +41,15 @@ const both = allocationsOf(reportGroups({ name: 'Both', published_date: '2026-12
   tbdocuments: [{ id: 7, name: 'A', report_date: REPORT_DATE }, { id: 31, name: 'B', report_date: '30-Nov-2026' }] }))
 assert.deepEqual([...new Set(both.map(a => `${a.project}|${a.projectID}|${a.reportDate}`))], ['Website|7-P1|16-Dec-2026', 'Boiler|31-P1|30-Nov-2026'])
 
+// FTE of part of a month is part of a person: Ann has 80 h in January, of 21 days x 7.5 h
+const monthly = run('FTE', 'Monthly', 'ResourceName')
+assert.equal(monthly.demand.find(r => r.id === '701').values[1], round2(60 / (21 * 7.5)))
+// Hire dates in every format the app holds; the supply starts there and is not moved
+for (const start of ['4/Jan/27', '04-Jan-2027', '1/4/27', '2027-01-04']) {
+  const { summary } = run('FTE', 'Monthly', 'Role', [{ ...pool()[2], tbResStart: start }])
+  assert.deepEqual(summary.pool.slice(0, 4), [0, 0.95, 1, 1], start)
+}
+
 const csv = supplyDemandCsv(weekly.summary, [{ id: '1', name: '=1+1', values: [-2] }], weekly.options)
 assert.ok(csv.includes('"1","\'=1+1","-2"'))
 assert.deepEqual(allocationsOf([]), [])
@@ -53,43 +63,51 @@ else {
     : next(s === 'moment' && !/momentStub/.test(c.parentURL) ? ${JSON.stringify(new URL('./fixtures/momentStub.mjs', import.meta.url).href)} : s, c)`)}`)
   globalThis.document = {}
   globalThis.$ = () => ({ on() {} })
-  globalThis.tbrunStores = {
-    tbTimebars: rows, tbResources: pool(), tbResCalcsUsage: [], tbAdminPanel: [{ ap_name: 'Standard Config Settings', apStatusDate: REPORT_DATE }],
-    tbTags: ['Developer', 'Tester'].map(tbTagName => ({ tbTagGroup: 'Primary Role', tbTagName })),
-  }
+  globalThis.tbrunStores = {}
   const log = console.log
   console.log = () => {}
   const load = file => import(pathToFileURL(resolve(TBRUNP, 'scripts', file)).href)
   const { createUnifiedMonthlyUsageData, createUnifiedWeeklyUsageData } = await load('tbResourceUsageCalcs.js')
   const { calculateAndStoreResourceSupply } = await load('tbResourceSupply.js')
-  await calculateAndStoreResourceSupply(REPORT_DATE, null)
-  const key = { Project: 'tbResCalcProject', ResourceName: 'tbResCalcResID', Role: 'tbMDPrimaryRole' }
-  // FTE of a project or role: the app takes the first allocation's calendar for all, so compare on one calendar
-  const oneCalendar = pool().map(r => ({ ...r, tbResResourceCalendar: '8' }))
-  const compare = async (unit, timeframe, groupBy, tbrun, field, count) => {
-    const resources = unit === 'FTE' && groupBy !== 'ResourceName' ? oneCalendar : pool()
-    globalThis.tbrunStores.tbResources = resources
-    await tbrun(groupBy, unit, { apStatusDate: REPORT_DATE })
-    const mine = run(unit, timeframe, groupBy, resources).demand
-    const theirs = globalThis.tbrunStores.tbResCalcsUsage
-    assert.equal(mine.length, theirs.length)
-    for (const t of theirs) {
-      const m = mine.find(r => (groupBy === 'Project' ? r.name : r.id) === t[key[groupBy]])
-      assert.deepEqual(m.values.slice(0, count), Array.from({ length: count }, (_, i) => t[`${field}${i + 1}`]), `${unit} ${timeframe} ${groupBy} ${t[key[groupBy]]}`)
+
+  // Work before the report month, no role, a person who is not in the pool, two projects with one name, hire dates
+  const twin = [
+    { tbID: 'P9', tbType: 'Project', tbName: 'Website', tbSelfKey2: 'PF' },
+    { ...softwareAllocations()[0], tbID: 'L7', tbSelfKey2: 'P9', tbStart: '02-Nov-2026', tbFinish: '19-Feb-2027', tbWork: 301, tbMDPrimaryRole: '' },
+    { ...softwareAllocations()[2], tbID: 'L8', tbSelfKey2: 'P9', tbResID: '999', tbOwner: 'Gone Away' },
+  ]
+  const PLANS = {
+    plain: { rows, resources: pool() },
+    hard: { rows: [...rows, ...twin], resources: [...pool(), { ...pool()[2], tbResID: '703', tbResStart: '9/1/25', tbResFinish: '30-Apr-2027' }, { ...pool()[2], tbResID: '704', tbResStart: '15/Feb/27' }] },
+  }
+  const field = { Monthly: 'tbResCalcMonth', Weekly: 'tbResCalcWeek' }
+  let compared = 0
+  for (const [name, plan] of Object.entries(PLANS)) {
+    const mineOf = allocationsOf(reportGroups({ isConnectedPubset: true, id: 1, tbmdjoined: plan.rows, report_date: REPORT_DATE, holidays: [] }))
+    for (const reportDate of [REPORT_DATE, '01-Jan-2027', '31-Jan-2027']) {
+      Object.assign(globalThis.tbrunStores, { tbTimebars: plan.rows, tbResources: plan.resources, tbAdminPanel: [{ ap_name: 'Standard Config Settings', apStatusDate: reportDate }] })
+      for (const timeframe of ['Monthly', 'Weekly']) for (const unit of ['Hours', 'FTE']) for (const groupBy of ['Project', 'ResourceName', 'Role']) {
+        await (timeframe === 'Monthly' ? createUnifiedMonthlyUsageData : createUnifiedWeeklyUsageData)(groupBy, unit)
+        const options = { periods: buildPeriods(reportDate, timeframe), unit, timeframe, groupBy, resources: plan.resources }
+        const mine = demandRows(mineOf, options)
+        const theirs = globalThis.tbrunStores.tbResCalcsUsage.map(t => ({
+          id: { Project: t.groupByOrTbid, ResourceName: t.tbResCalcResID, Role: t.tbMDPrimaryRole }[groupBy],
+          values: options.periods.map((_, i) => t[`${field[timeframe]}${i + 1}`]),
+        }))
+        const byId = list => [...list].map(({ id, values }) => ({ id, values })).sort((a, b) => a.id.localeCompare(b.id))
+        assert.deepEqual(byId(mine), byId(theirs), `${name} ${reportDate} ${timeframe} ${unit} ${groupBy}`)
+        compared += mine.length
+      }
+      // Generate Supply stores the Supply Pool per month, both units
+      await calculateAndStoreResourceSupply(reportDate, null)
+      for (const [unit, part] of [['Hours', 0], ['FTE', 1]]) {
+        const pooled = summaryRows([], { periods: buildPeriods(reportDate, 'Monthly'), unit, resources: plan.resources }).pool
+        const theirs = pooled.map((_, i) => round2(plan.resources.filter(r => r.tbResLabourType === 'Human').reduce((t, r) => t + Number(r[`tbResMonth${i + 1}`].split('/')[part]), 0)))
+        assert.deepEqual(pooled, theirs, `${name} ${reportDate} pool ${unit}`)
+      }
     }
   }
-  const people = globalThis.tbrunStores.tbResources.filter(r => r.tbResLabourType === 'Human')
-  for (const groupBy of Object.keys(key)) {
-    for (const unit of ['Hours', 'FTE']) await compare(unit, 'Monthly', groupBy, createUnifiedMonthlyUsageData, 'tbResCalcMonth', 24)
-    await compare('Hours', 'Weekly', groupBy, createUnifiedWeeklyUsageData, 'tbResCalcWeek', 32)
-  }
-  // Supply Pool per month, both units
-  for (const [unit, part] of [['Hours', 0], ['FTE', 1]]) {
-    const theirs = Array.from({ length: 24 }, (_, i) => people.reduce((t, r) => t + Number(r[`tbResMonth${i + 1}`].split('/')[part]), 0))
-    run(unit, 'Monthly', 'Role').summary.pool.forEach((v, i) => assert.ok(Math.abs(v - theirs[i]) < 0.005, `pool ${unit} month ${i + 1}: ${v} / ${theirs[i]}`))
-  }
-  await createUnifiedWeeklyUsageData('ResourceName', 'FTE', {})
   console.log = log
-  console.log(`report-supply-demand: monthly demand and supply, and weekly hours, equal tbrun (its weekly FTE for the 0.75 above: ${globalThis.tbrunStores.tbResCalcsUsage.at(-2)?.tbResCalcWeek1})`)
+  console.log(`report-supply-demand: ${compared} demand rows and the supply equal tbrun, weekly and monthly, hours and FTE`)
 }
 console.log('report-supply-demand: all tests passed')

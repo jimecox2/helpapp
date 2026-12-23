@@ -149,8 +149,8 @@ the activity immediately following it.
 
 Full-Time Equivalent — one person working full time for the period in question.
 The unit that makes capacity comparable across people, roles and months. In the
-Timebars supply and demand grids, hours convert to FTE at eight hours a day
-across twenty working days a month.
+Timebars supply and demand grids, hours convert to FTE at the person's own
+calendar hours a day across the work days of that week or month.
 
 ## Generic Resource
 

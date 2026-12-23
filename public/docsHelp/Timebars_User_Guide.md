@@ -524,14 +524,15 @@ At the top of the grid, five critical rows provide aggregated metrics:
 
 **Data source:**
 - Sourced from `tbResources` store (your Resource Pool)
-- Fields: `tbResMonth1` through `tbResMonth24`
-- Each resource has monthly FTE availability defined (typically 1.0 for full-time)
-- Sums ALL resources regardless of the groupBy selection
+- Worked out from each Human resource when the grid opens: start date, finish date, calendar hours per day and days off
+- Generic resources are not counted here
+- A full-time person counts 1.0 for a full month
+- Sums ALL Human resources regardless of the groupBy selection
 
 **Example:** If you have 6 full-time resources (1.0 FTE each), the supply shows 6.0 FTE per month
 
 **Timing considerations:**
-- Resource start dates (`tbResStart`) are factored in – new hires only contribute from their start month
+- Resource start dates (`tbResStart`) are factored in – a new hire counts from the start day
 - Resource finish dates (`tbResFinish`) are factored in – departing resources stop contributing
 - Allows forward planning for known hiring or departures
 
@@ -550,7 +551,7 @@ At the top of the grid, five critical rows provide aggregated metrics:
 2. Each task's total work distributed across its duration
 3. Work hours per day calculated: `totalWork / numberOfWorkDays`
 4. Monthly hours summed for each resource
-5. Converted to FTE: `monthlyHours / (8 hours/day × 20 work days/month)`
+5. Converted to FTE: `hours / (the person's calendar hours per day × work days in that month)`. A person who works only the second half of a month shows about 0.5 for it
 
 #### **3. Variance (S-D) Row – Yellow Background**
 
@@ -598,7 +599,7 @@ At the top of the grid, five critical rows provide aggregated metrics:
 
 **Hours:**
 - Detailed view for tactical planning
-- Shows actual work hours (e.g., 160 hours/month for 1.0 FTE)
+- Shows actual work hours (e.g., 176 hours for 1.0 FTE in a month of 22 work days)
 - Useful for detailed project scheduling
 - Helps with billing and time-tracking analysis
 
@@ -607,7 +608,7 @@ At the top of the grid, five critical rows provide aggregated metrics:
 FTE = Hours / (Calendar hours per day × Working days per period)
 
 For monthly:
-FTE = Hours / (8 hours/day × 20 days/month) = Hours / 160
+FTE = Hours / (8 hours/day × 22 work days in that month) = Hours / 176
 
 For weekly:
 FTE = Hours / (8 hours/day × 5 days/week) = Hours / 40

@@ -8,6 +8,8 @@ const COPIES = {
   'lib/reports/criticalPathEngine.js': 'scripts/reports/criticalPathEngine.js',
   'lib/reports/burndownCalcs.js': 'scripts/tbkanbanBurndownCalcs.js',
   'lib/reports/riskScoring.js': 'scripts/reports/riskScoring.js',
+  'lib/reports/resourceRules.js': 'scripts/reports/resourceRules.js',
+  'lib/reports/portfolioStatusRules.js': 'scripts/reports/portfolioStatusRules.js',
   'lib/reports/tbdateutils.js': 'scripts/tbdateutils.js',
 }
 const TBRUNP = process.env.TBRUNP_DIR || '../tbrunp'

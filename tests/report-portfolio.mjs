@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { approvedNotStarted, criticalProjects, financialsBy, financialSummary, healthCounts, poolByRole, portfoliosOf, proposals, riskProfile, taggedBars, allocatedHours } from '../lib/reports/portfolioDetail.js'
 import { scoreCards } from '../lib/reports/portfolioScorecards.js'
+import { projectFinder } from '../lib/reports/portfolioStatusRules.js'
 import { getRiskBand } from '../lib/reports/riskScoring.js'
 import { reportGroups } from '../lib/reports/reportCalendar.js'
 import { combine, costbarsPlan, plantAllocations, plantPlan, pool, softwarePlan } from './fixtures/reportPlans.mjs'
@@ -39,6 +40,12 @@ const risks = riskProfile(rows)
 assert.deepEqual(risks.summary, { name: 'All risks', high: 1, medium: 1, low: 1, notAssessed: 1, total: 4, exposure: 50 })
 assert.deepEqual([risks.top[0].tbID, risks.key.length, risks.byProject[0].name], ['R1', 1, 'New store'])
 
+// Risk under a task counts for its project; an average score of 9.7 (5 to 9 = moderate) takes 5 points off
+const deep = [...rows, { tbID: 'R5', tbType: 'Task', tbSubType: 'Risk', tbName: 'Deep', tbSelfKey2: 'A1', tbMDScore: 9.7 }]
+assert.equal(riskProfile(deep).byProject.find(p => p.name === 'New store').total, 3)
+const riskCard = scoreCards(deep).find(c => c.key === 'risk')
+assert.equal(riskCard.total[3], '9.7')
+
 // --- the score cards through the tbrun code: its functions write HTML into a stand-in document ----------------
 const file = `${process.env.TBRUNP_DIR || '../tbrunp'}/scripts/ppm/ppmScoreCard.js`
 if (!existsSync(file)) console.log('report-portfolio: tbrun comparison skipped, no tbrunp checkout')
@@ -46,13 +53,13 @@ else {
   const source = readFileSync(file, 'utf8')
   const functions = source.slice(source.indexOf('function populateCScoreBalance'), source.indexOf('export function bscHelpHtml'))
   const severity = source.match(/const SEVERITY_BY_BAND = \{[^}]+\};/)[0]
-  const tbrun = new Function('document', 'getRiskBand', `${severity}\n${functions}\nreturn { strategic: populatePScoreBalance, execute: populateCScoreBalance, strategy: populateInvestmentStrategy,
+  const tbrun = new Function('document', 'getRiskBand', 'projectFinder', `${severity}\n${functions}\nreturn { strategic: populatePScoreBalance, execute: populateCScoreBalance, strategy: populateInvestmentStrategy,
     objective: populateInvestmentObjectivesPercent, category: populateInvestmentCategory, risk: populateRiskBalance, resource: populateResourceBalance, duration: populateTimeHorizonBalance }`)
   const element = { innerHTML: '' }
-  const populate = tbrun({ getElementById: () => element }, getRiskBand)
+  const populate = tbrun({ getElementById: () => element }, getRiskBand, projectFinder)
   const cellsOf = html => [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(tr => [...tr[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(td => td[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())).filter(r => r.length)
   const same = v => v.replace(/\.0(?=%|$)/, '').replace(/^0%$/, '0')   // "0%" and "0.0%" are the same
-  for (const [name, plan] of [['costbars', rows], ['no scores', softwarePlan()], ['all', two[0].rows]]) {
+  for (const [name, plan] of [['costbars', rows], ['deep risk', deep], ['no scores', softwarePlan()], ['all', two[0].rows]]) {
     for (const card of scoreCards(plan)) {
       populate[card.key](plan, '')
       if (card.empty) { assert.ok(element.innerHTML.includes(card.empty)); continue }

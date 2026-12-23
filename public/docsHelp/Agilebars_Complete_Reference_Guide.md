@@ -1952,8 +1952,8 @@ the activity immediately following it.
 
 Full-Time Equivalent — one person working full time for the period in question.
 The unit that makes capacity comparable across people, roles and months. In the
-Timebars supply and demand grids, hours convert to FTE at eight hours a day
-across twenty working days a month.
+Timebars supply and demand grids, hours convert to FTE at the person's own
+calendar hours a day across the work days of that week or month.
 
 ### Generic Resource
 
@@ -9221,10 +9221,9 @@ The Timebars Enterprise Dashboard provides a consolidated, organisation-wide vie
 7. [Reports](#reports)
 8. [Visualizations](#visualizations)
 9. [Drilldown](#drilldown)
-10. [Analytics](#analytics)
-11. [Shop Schedule (Gantt)](#shop-schedule-gantt)
-12. [Preprocessing Resource Data](#preprocessing-resource-data)
-13. [Quick Reference](#quick-reference)
+10. [Facility Schedule (Gantt)](#facility-schedule-gantt)
+11. [Preprocessing Resource Data](#preprocessing-resource-data)
+12. [Quick Reference](#quick-reference)
 
 ---
 
@@ -9387,6 +9386,51 @@ If no source is active, you will be guided to create one via the Manage Pubsets 
 
 Navigate to **Dashboard → Reports** (`/dashboard/reports`) to access the full report catalogue.
 
+#### Menus by product
+
+The dashboard shows the menus that go with the products you are licensed for:
+
+| Menu | Agilebars | Timebars | Costbars |
+|------|-----------|----------|----------|
+| Project, Task, Agile, Pubsets | Yes | Yes | Yes |
+| Resource | No | Yes | Yes |
+| PPM | No | No | Yes |
+
+With licences for more than one product you see every menu that any of them includes.
+
+#### Report dates
+
+Each project keeps its own report date: the Report Date that was set in the app when its pubset was published. A dashboard source that combines pubsets can hold several, so reports that measure against a date show it per project.
+
+The dates are saved with the dashboard source. For a source saved before this was added, the reports use the day the source was saved and say so. Save the source again to use the real report dates.
+
+#### Weekly Status
+**Route:** `/dashboard/reports/weekly-status`
+
+One project's week, the same report as Weekly Status in the app:
+
+- health colours: the ones stored on the project, or a suggested colour when none is set
+- an executive summary and a status summary written from the project's data, with the project manager's own saved text under them
+- progress, variance to baseline, overdue tasks, top risks and issues, and the next two weeks
+
+Pick the project at the top. **Copy as text** puts the whole report on the clipboard for an email. The report is view only: edit the summaries in the app and publish again.
+
+---
+
+#### Critical Path Analysis
+**Route:** `/dashboard/reports/critical-path`
+
+The same report as Critical Path Analysis in the app, for one project or all of them:
+
+- **Projects**: report date, project finish, forecast finish, project float, and the number of critical items, problems and stale items
+- **Longest path**: the chain of linked items that sets the finish
+- **Task float**: total and free float in work days; red rows are critical
+- **Schedule problems** and **Stale data**, each with a suggested fix
+
+Work days leave out weekends and the holidays published with the project. The project finish is the Project Finish milestone (◆); without one the Project bar's finish is used (⚠). The report is view only: make the fixes in the app and publish again.
+
+---
+
 #### Project Status Report
 **Route:** `/dashboard/reports/projects`
 
@@ -9437,12 +9481,24 @@ Comprehensive resource capacity and allocation data drawn from all pubsets in th
 
 ---
 
-#### Capacity vs Demand
-**Route:** `/dashboard/reports/capacity-demand`
+#### Supply and Demand
+**Route:** `/dashboard/reports/supply-demand`
 
-Side-by-side view of resource supply and demand by week and role, consolidated across all included pubsets. Highlights overloaded or underutilised resource pools so you can rebalance allocations or plan hiring decisions proactively.
+The Supply and Demand grids of the Allocator, for one pubset or a whole source. Choose hours or FTE, weekly or monthly, and group by project, resource, role, department or location. Five rows on top compare the pool with the work:
 
-Supply comes from the source's one resource pool (the customer's master resource pool). Demand comes from allocations in every included pubset. Agilebars pubsets add sprint burndowns but no demand, because Agilebars has no allocations.
+| Row | What it is |
+|-----|------------|
+| Supply Target | Planned capacity: the Generic resources |
+| Supply Pool | Real capacity: the Human resources, less their days off |
+| Variance (ST-SP) | Target minus pool. Positive: hire more |
+| Demand | All allocations in the grid |
+| Variance (SP-D) | Pool minus demand. Negative: more work than people |
+
+Red numbers are over the capacity of that resource or role. **Stacked chart** shows the same demand as bars with the Supply Pool as a line, and **Export CSV** saves the grid. When you pick a role, supply shows that role only.
+
+Supply comes from the source's one resource pool (the customer's master resource pool). Demand comes from allocations in every included pubset. Agilebars has no allocations, so its pubsets add no demand. The first month is the one of the earliest report date in the source; the Projects grid shows each project's own.
+
+See the [Supply and Demand Grids guide](https://help.timebars.com/common-11-supply-and-demand-grids-user-guide) for how to read the numbers.
 
 ---
 
@@ -9467,10 +9523,15 @@ A strategic scatter plot of **Strategic Value** vs **Ability to Execute** with b
 
 ---
 
-#### Balanced Scorecard
-**Route:** `/dashboard/reports/balanced-scorecard`
+#### Portfolio Detail Report
+**Route:** `/dashboard/reports/portfolio-detail`
 
-Assesses portfolio balance across eight KPI dimensions including investment strategy alignment, objectives coverage, risk distribution, resource mix, and project duration spread. Surfaces imbalances that may not be visible from individual project views.
+One card per portfolio with its health, planned against forecast cost and hours, and its own report date. A source with more than one portfolio starts with a card for all of them. Open one of the two tabs on a card:
+
+- **Portfolio Status and Balancing Report**: executive summary, budget and forecast, projects requiring attention, milestones, readiness of planned projects and proposals, resources, risks, strategic alignment, decisions and forward look. The written parts are the ones saved on the portfolio in the app.
+- **PPM Analysis Score Cards** (the former Balanced Scorecard): strategic value, ability to execute, investment strategy, objectives and category, risk, resource and duration balance, each with its KPI.
+
+Everything is view only. Change scores, tags and texts in Costbars and publish again.
 
 ---
 
@@ -9508,19 +9569,13 @@ Interactive pie charts showing resource cost distribution across four dimensions
 
 ---
 
-#### Resource Usage Charts
-**Route:** `/dashboard/visualizations/usage-charts`
-
-Bar charts showing resource utilization across six dimensions with weekly breakdowns. Use these alongside the Resource Pool Report and Capacity vs Demand report to understand allocation patterns across the organisation.
-
-> **Prerequisite:** Resource data must be preprocessed. See [Preprocessing Resource Data](#preprocessing-resource-data).
-
----
-
 #### Burndown Charts
 **Route:** `/dashboard/visualizations/burndown`
 
-Sprint burndown charts comparing planned vs forecast progress over time. Includes both computed project burndown from Timebars data and sprint-level charts from Agilebars. Covers all included pubsets in the active source.
+Hours of work remaining per work day, with the Current Forecast against the Planned (Baseline) and a line at the project's own report date. Pick a sprint, project or sub-project at the top.
+
+- A chart you ran in the app and published is shown as it was, one for each report date.
+- **From the published task bars** works the curve out from the tasks with the same rules: each task burns evenly over its own work days. The baseline line needs a baseline.
 
 ---
 
@@ -9537,19 +9592,11 @@ Navigate through your combined portfolio in four levels: **Portfolio → Project
 
 ---
 
-### Analytics
+### Facility Schedule (Gantt)
 
-**Route:** `/dashboard/analytics`
+**Menu:** Task → Facility Schedule. **Route:** `/dashboard/facilities`
 
-The Analytics section is planned for a future phase. It will provide performance and cost analytics for data-driven project decisions. Check this section for updates as new capabilities are released.
-
----
-
-### Shop Schedule (Gantt)
-
-**Route:** `/dashboard/facilities`
-
-The Shop Schedule presents facility and shop tasks as a Gantt chart. Filter by schedule type and task status to focus on specific workstreams. Use this view for operational planning when projects involve physical facilities, workshops, or lab schedules.
+The Facility Schedule presents facility and shop tasks as a Gantt chart. Filter by schedule type and task status to focus on specific workstreams. Use this view for operational planning when projects involve physical facilities, workshops, or lab schedules.
 
 ---
 
@@ -9557,7 +9604,7 @@ The Shop Schedule presents facility and shop tasks as a Gantt chart. Filter by s
 
 **Route:** `/dashboard/settings/preprocess`
 
-Before the Resource Cost Charts and Resource Usage Charts can display data, the allocation rows in your active dashboard source must be extracted and reshaped into the resource calculations format (`tbrescalcs2`).
+Before the Resource Cost Charts can display data, the allocation rows in your active dashboard source must be extracted and reshaped into the resource calculations format (`tbrescalcs2`).
 
 #### When to preprocess
 
@@ -9584,11 +9631,13 @@ Before the Resource Cost Charts and Resource Usage Charts can display data, the 
 | Browse all reports | `/dashboard/reports` |
 | Create a dashboard source | `/dashboard/pubsets` |
 | Switch active source | `/dashboard/sources` |
+| Read one project's weekly status | `/dashboard/reports/weekly-status` |
+| Check the critical path and float | `/dashboard/reports/critical-path` |
 | View resource cost charts | `/dashboard/visualizations/cost-charts` |
-| View resource usage charts | `/dashboard/visualizations/usage-charts` |
+| Compare supply and demand | `/dashboard/reports/supply-demand` |
 | View burndown charts | `/dashboard/visualizations/burndown` |
 | Explore project hierarchy | `/dashboard/drilldown/cards` |
-| View shop/Gantt schedule | `/dashboard/facilities` |
+| View the Facility Schedule (Gantt) | `/dashboard/facilities` |
 | Refresh resource chart data | `/dashboard/settings/preprocess` |
 | Manage user roles | Strapi Admin → Content Manager → Users |
 
