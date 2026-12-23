@@ -9771,10 +9771,14 @@ Your plan has five levels, and AI Create works one step down from the bar you st
 
 ### 12. Opening AI Create and the Get Started bar
 
-Right-click a bar and choose **AI Create Assistant**. The dialog shows the bar's ID, name and level at the
-top, and its **Options** for that level. Type in the big box, add a file where the option allows it, and
-press **Create**. A running log shows each step, then a summary of what was made and anything skipped.
+Right-click a bar and choose **AI Create Assistant**. The dialog shows the bar's ID and the limits of that
+level at the top, and its **Options**. Click an option and the grey text in the big box says what to put
+there. Where the title says *(optional)* you can leave the box empty: the AI works from the existing fields.
+Press **Create** when you are ready. A running log shows each step, then a summary of what was made and anything skipped.
 Undo is on the toast. If the message says so, refresh the page (F5) to see the new bars.
+
+**Add file and Insert sample** put the text of the document into the box, the same as pasting it in. Text you
+already typed is kept and the document goes after it, so you can add several.
 
 **The Get Started bar.** On an empty Timebars or Costbars canvas the app places one Portfolio (L1) bar,
 *"Right click here to get started - Use AI"*, running from today for about six months. Right-click it,
@@ -9803,8 +9807,8 @@ Five options. Pick one.
 
 #### Build the WBS (the scope is short or not written yet)
 
-1. Keep **Build the WBS** selected. Type how the work should be broken down, for example *"a design
-   phase, a build phase and a testing phase"*, or leave it to the AI.
+1. Keep **Build the WBS** selected. Leave the box empty to let the AI work from the Project's fields, or type
+   how the work should be broken down, for example *"a design phase, a build phase and a testing phase"*.
 2. Tick-boxes:
    - **Write the AI-drafted scope into Objectives and Scope** (ticked at the start). After the build,
      Objectives and Scope gets a scope summary under the heading **"AI-drafted scope, (date), please
@@ -9832,8 +9836,9 @@ Analysis, benefits and financials) are not used for the breakdown. Your own text
 
 1. Select **Build the WBS from a file**.
 2. Press **Add file** (or drop the file on the box): your scope of supply or estimate as **.docx**,
-   **.xlsx**, **.csv**, **.md** or **.txt** (save an old Word .doc as .docx first). Type any notes with
-   it, for example *"group by discipline"*.
+   **.xlsx**, **.csv**, **.md** or **.txt** (save an old Word .doc as .docx first). Type any notes above
+   the file's text, for example *"group by discipline"*. Pasted text alone is read as notes: this option
+   needs a file.
 3. Optional: **Assign Generic roles**, so each new Task also gets Generic role Allocations sized from its
    Budget Hours (section 17).
 4. Press **Build from file**. Check the preview and the coverage line (for example *"42 scope items found,
@@ -9852,14 +9857,15 @@ How the file is used:
 
 #### The other three Project options
 
-- **Extract known Risks**: your text is the risk list. Each risk is created under the Project exactly as
+- **Extract known Risks**: paste the text of your risk list, or add a file with it. Each risk is created under the Project exactly as
   written; nothing is invented, merged or dropped.
-- **Update this Project's fields**: reads your text as charter content and fills the Project's own fields.
-  It creates no rows. **Only fill fields that are empty** is ticked at the start; untick it to let your
-  text replace content, and you get a preview to approve first.
+- **Update this Project's fields**: writes your charter text into the Project's existing fields. It adds no
+  new bars. **Only fill fields that are empty** is ticked at the start, so fields that already have text are
+  kept, except a field you name (*"Executive Sponsor: Jane Doe"*). Untick it to let your text replace
+  existing text. Before anything is replaced you see the changes and press **Apply**.
 - **Create a Resource Plan**: one *"Resource Plan"* Task with Generic role Allocations for the roles the
-  Project needs (section 17). Type what it should lean on first, for example *"use the Background and
-  Scope"*.
+  Project needs (section 17). Leave the box empty and the AI uses the Project's existing fields, or type what
+  the plan should be based on, for example *"use the Background and Scope"*.
 
 #### Links between the new rows
 
@@ -9872,8 +9878,8 @@ to its Task's finish, and the preview shows *"after (name)"*.
 
 Three options:
 
-- **Create the Tasks**: Tasks (L4) and Milestones for the Work Package from your text, up to six Tasks a
-  time. Tick **Create Allocations for the Tasks (assign people)** to staff them with named people. The AI
+- **Create the Tasks**: Tasks (L4) and Milestones for the Work Package, up to six Tasks a time. Leave the box
+  empty to work from its fields, or type, paste or add a file with the Tasks you want. Tick **Create Allocations for the Tasks (assign people)** to staff them with named people. The AI
   reads the Work Package's fields and the main fields of its Project, so a Work Package with little text
   of its own still gets Tasks that fit.
 - **Create a Resource Plan**: as on a Project, under the Work Package.
@@ -9889,7 +9895,8 @@ option. This is how you build a resource-loaded schedule one Work Package at a t
 
 ### 16. From a Task (L4): people
 
-Type the roles you need, for example *"add a developer and a tester"*. The AI finds the matching people
+Leave the box empty and the AI picks the best person for the Task, or type the roles you need, for example
+*"add a developer and a tester"*. The AI finds the matching people
 in your Resource Pool and adds them as **Allocations (L5)** under the Task, one for each matching role
 (*"a developer"* can give a Senior Developer and a Web Developer). New allocations appear below the task.
 
