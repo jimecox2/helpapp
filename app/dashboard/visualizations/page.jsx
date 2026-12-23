@@ -4,12 +4,14 @@
 import Link from 'next/link'
 import { PieChart, BarChart3, Activity, ArrowRight, Eye } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useCanOpen } from '@/app/dashboard/_components/DashboardAreas'
 
 /**
  * Enterprise Visualizations Landing Page
  * Lists all available visualization reports
  */
 const EnterpriseVisualizationsPage = () => {
+  const canOpen = useCanOpen()
   const visualizations = [
     {
       title: 'Resource Cost Charts',
@@ -86,7 +88,7 @@ const EnterpriseVisualizationsPage = () => {
 
       {/* Visualization Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {visualizations.map((viz) => {
+        {visualizations.filter(v => canOpen(v.href)).map((viz) => {
           const colors = getColorClasses(viz.color)
           const Icon = viz.icon
 

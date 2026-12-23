@@ -620,6 +620,9 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 | `/admin/*` | Notifications (settings, history, tests) and `/admin/users` (Users, Roles & Seats, Administrator only) | yes |
 | `/update-help` | Push `public/docsHelp` into Strapi help-articles: Create / Update per guide, Update All (existing articles only), checkbox to also update title, description, tags and SEO (`app/update-help/`, `/api/help-sync`, `lib/help/strapiSync.js`). Strapi Administrator whose email is in `HELP_EDITORS` | yes |
 
+- Dashboard menus by product (Jim, 23 Dec 2026): `lib/license/dashboardAreas.js` lists the Resource pages (Timebars, Costbars)
+  and PPM pages (Costbars only); the menu, the report cards and `DashboardAreaGate` read it. A page not listed is open to
+  every product: add a new Resource or PPM page there. Tests: `npm run test:areas`, after a build `npm run test:areas:app`.
 - `middleware.js`: `help.`, `dashboard.`, `pubsets.<domain>` 308 to `/help`, `/dashboard`, `/pubsets` on
   `cloud.<domain>`; staging names (`helps.`, `dashboards.`, `pubsetss.`) go to `clouds.<domain>`. On a help host the
   path is kept under `/help` (`help.timebars.com/<slug>` → `/help/<slug>`). Every page except `/`, `/help`,

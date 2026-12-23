@@ -8,6 +8,7 @@ import {
   DollarSign, Grid3X3, SlidersHorizontal,
 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useCanOpen } from '@/app/dashboard/_components/DashboardAreas'
 
 /**
  * Enterprise Reports Landing Page
@@ -16,6 +17,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
  * to their product mix (Agilebars / Timebars / Costbars).
  */
 const EnterpriseReportsPage = () => {
+  const canOpen = useCanOpen()
+
   // ── General Reports (all products) ──────────────────────────────────
   const generalReports = [
     {
@@ -41,6 +44,14 @@ const EnterpriseReportsPage = () => {
       href: '/dashboard/reports/variance',
       color: 'amber',
       features: ['Baseline comparison', 'Schedule variance', 'Cost variance', 'Deviation highlighting'],
+    },
+    {
+      title: 'Executive Portfolio Summary',
+      description: 'At-a-glance portfolio health for executive decision makers with health indicators and financial summaries',
+      icon: Briefcase,
+      href: '/dashboard/reports/executive-summary',
+      color: 'slate',
+      features: ['7-dimension health', 'Cost & schedule summary', 'Risk & issue counts', 'Status classification'],
     },
   ]
 
@@ -134,14 +145,6 @@ const EnterpriseReportsPage = () => {
 
   // ── PPM Decision Making (Costbars primarily) ────────────────────────
   const ppmReports = [
-    {
-      title: 'Executive Portfolio Summary',
-      description: 'At-a-glance portfolio health for executive decision makers with health indicators and financial summaries',
-      icon: Briefcase,
-      href: '/dashboard/reports/executive-summary',
-      color: 'slate',
-      features: ['7-dimension health', 'Cost & schedule summary', 'Risk & issue counts', 'Status classification'],
-    },
     {
       title: 'Prioritization Matrix',
       description: 'Composite scoring to identify projects to continue, restructure, or terminate',
@@ -322,14 +325,14 @@ const EnterpriseReportsPage = () => {
     )
   }
 
-  /** Render a section with heading, optional subtitle, and report cards */
-  const renderSection = (title, subtitle, reports, gridCols = 'lg:grid-cols-3') => (
+  /** Render a section with heading, optional subtitle, and the report cards the licence includes (none = no section) */
+  const renderSection = (title, subtitle, reports, gridCols = 'lg:grid-cols-3') => reports.some(r => canOpen(r.href)) && (
     <>
       <h2 className="text-2xl font-semibold text-gray-800 mb-1 mt-10">{title}</h2>
       {subtitle && <p className="text-sm text-gray-500 mb-4">{subtitle}</p>}
       {!subtitle && <div className="mb-4" />}
       <div className={`grid grid-cols-1 md:grid-cols-2 ${gridCols} gap-6`}>
-        {reports.map(renderReportCard)}
+        {reports.filter(r => canOpen(r.href)).map(renderReportCard)}
       </div>
     </>
   )

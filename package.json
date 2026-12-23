@@ -15,6 +15,8 @@
     "toc": "node --no-warnings tools/buildHelpToc.mjs",
     "test:help": "node --no-warnings tests/help-sync.mjs",
     "test:connected": "node --no-warnings tests/connected-pubset.mjs",
+    "test:areas": "node --no-warnings tests/dashboard-areas.mjs",
+    "test:areas:app": "node --no-warnings tests/dashboard-areas-app.mjs",
     "test:tier": "node --no-warnings tests/license-tier.mjs",
     "test:pubsets": "node --no-warnings tests/pubset-list-query.mjs",
     "test:license": "node --no-warnings tests/license-expiry.mjs && node --no-warnings tests/license-signin.mjs",

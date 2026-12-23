@@ -36,13 +36,14 @@ import {
   SlidersHorizontal,
   CalendarRange,
 } from 'lucide-react'
+import { canOpen } from '@/lib/license/dashboardAreas'
 
 /**
  * Enterprise Header Component
  * Blue gradient header with title, dropdown navigation and breadcrumbs.
  * The profile menu and Sign Out are in the Cloud nav (components/AppNavbar.jsx), not here.
  */
-const EnterpriseHeader = ({ user, enterprise = false }) => {
+const EnterpriseHeader = ({ user, enterprise = false, areas = [] }) => {
   const [openDropdown, setOpenDropdown] = useState(null)
   const pathname = usePathname()
 
@@ -54,6 +55,9 @@ const EnterpriseHeader = ({ user, enterprise = false }) => {
     setOpenDropdown(null)
   }
 
+  // Page folders whose menu has another name
+  const breadcrumbLabels = { facilities: 'Task' }
+
   // Generate breadcrumbs from pathname
   const getBreadcrumbs = () => {
     const paths = pathname.split('/').filter(Boolean)
@@ -63,7 +67,7 @@ const EnterpriseHeader = ({ user, enterprise = false }) => {
     paths.slice(1).forEach(path => {
       currentPath += `/${path}`
       breadcrumbs.push({
-        label: path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' '),
+        label: breadcrumbLabels[path] || path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' '),
         href: `/dashboard${currentPath}`
       })
     })
@@ -76,7 +80,7 @@ const EnterpriseHeader = ({ user, enterprise = false }) => {
   // Display labels for menu categories (handles PPM capitalization)
   const menuLabels = {
     project: 'Project',
-    facilities: 'Facilities',
+    task: 'Task',
     resource: 'Resource',
     agile: 'Agile',
     ppm: 'PPM',
@@ -95,7 +99,7 @@ const EnterpriseHeader = ({ user, enterprise = false }) => {
       { label: 'Executive Summary', href: '/dashboard/reports/executive-summary', icon: Briefcase },
       { label: 'Project Cards', href: '/dashboard/drilldown/cards', icon: Layers },
     ],
-    facilities: [
+    task: [
       { label: 'Facility Schedule', href: '/dashboard/facilities', icon: CalendarRange },
     ],
     resource: [
@@ -128,6 +132,11 @@ const EnterpriseHeader = ({ user, enterprise = false }) => {
     ],
   }
 
+  // Reports outside the user's licensed products are left out; a menu left empty is hidden
+  const visibleMenus = Object.entries(menuItems)
+    .map(([key, items]) => [key, items.filter(item => canOpen(item.href, areas))])
+    .filter(([, items]) => items.length > 0)
+
   return (
     <>
       {/* Blue Gradient Header */}
@@ -149,7 +158,7 @@ const EnterpriseHeader = ({ user, enterprise = false }) => {
 
           {/* Navigation Dropdowns */}
           <div className="flex items-center gap-1 pb-3 border-t border-blue-800 pt-3">
-            {Object.entries(menuItems).map(([key, items]) => (
+            {visibleMenus.map(([key, items]) => (
               <div key={key} className="relative">
                 <button
                   onClick={() => toggleDropdown(key)}

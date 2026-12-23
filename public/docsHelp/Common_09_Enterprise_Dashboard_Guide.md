@@ -24,7 +24,7 @@ The Timebars Enterprise Dashboard provides a consolidated, organisation-wide vie
 8. [Visualizations](#visualizations)
 9. [Drilldown](#drilldown)
 10. [Analytics](#analytics)
-11. [Shop Schedule (Gantt)](#shop-schedule-gantt)
+11. [Facility Schedule (Gantt)](#facility-schedule-gantt)
 12. [Preprocessing Resource Data](#preprocessing-resource-data)
 13. [Quick Reference](#quick-reference)
 
@@ -189,6 +189,18 @@ If no source is active, you will be guided to create one via the Manage Pubsets 
 
 Navigate to **Dashboard → Reports** (`/dashboard/reports`) to access the full report catalogue.
 
+### Menus by product
+
+The dashboard shows the menus that go with the products you are licensed for:
+
+| Menu | Agilebars | Timebars | Costbars |
+|------|-----------|----------|----------|
+| Project, Task, Agile, Pubsets | Yes | Yes | Yes |
+| Resource | No | Yes | Yes |
+| PPM | No | No | Yes |
+
+With licences for more than one product you see every menu that any of them includes.
+
 ### Project Status Report
 **Route:** `/dashboard/reports/projects`
 
@@ -347,11 +359,11 @@ The Analytics section is planned for a future phase. It will provide performance
 
 ---
 
-## Shop Schedule (Gantt)
+## Facility Schedule (Gantt)
 
-**Route:** `/dashboard/facilities`
+**Menu:** Task → Facility Schedule. **Route:** `/dashboard/facilities`
 
-The Shop Schedule presents facility and shop tasks as a Gantt chart. Filter by schedule type and task status to focus on specific workstreams. Use this view for operational planning when projects involve physical facilities, workshops, or lab schedules.
+The Facility Schedule presents facility and shop tasks as a Gantt chart. Filter by schedule type and task status to focus on specific workstreams. Use this view for operational planning when projects involve physical facilities, workshops, or lab schedules.
 
 ---
 
@@ -390,7 +402,7 @@ Before the Resource Cost Charts and Resource Usage Charts can display data, the 
 | View resource usage charts | `/dashboard/visualizations/usage-charts` |
 | View burndown charts | `/dashboard/visualizations/burndown` |
 | Explore project hierarchy | `/dashboard/drilldown/cards` |
-| View shop/Gantt schedule | `/dashboard/facilities` |
+| View the Facility Schedule (Gantt) | `/dashboard/facilities` |
 | Refresh resource chart data | `/dashboard/settings/preprocess` |
 | Manage user roles | Strapi Admin → Content Manager → Users |
 

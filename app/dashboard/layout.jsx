@@ -2,7 +2,10 @@
 import { auth } from "@/auth/auth"
 import { redirect } from "next/navigation"
 import EnterpriseHeader from "./_components/EnterpriseHeader"
-import { getLicenseTier, isEnterpriseTier } from "@/lib/license/tier"
+import { DashboardAreaGate } from "./_components/DashboardAreas"
+import { getActiveProductCodes, highestTier, isEnterpriseTier } from "@/lib/license/tier"
+import { areasForProducts } from "@/lib/license/dashboardAreas"
+import { isGlobalAdmin } from "@/lib/activity/globalAdmin"
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -21,12 +24,15 @@ export default async function EnterpriseLayout({ children }) {
   }
 
   // Enterprise edition (tier 3) shows Manage Pubsets and Manage Sources in the nav
-  const enterprise = isEnterpriseTier(await getLicenseTier(session.user.email, session.jwt))
+  const codes = await getActiveProductCodes(session.user.email, session.jwt)
+  const enterprise = isEnterpriseTier(codes ? highestTier(codes) : null)
+  // Resource and PPM reports depend on the licensed products (lib/license/dashboardAreas.js)
+  const areas = areasForProducts(codes, { globalAdmin: isGlobalAdmin(session.user.email) })
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <EnterpriseHeader user={session.user} enterprise={enterprise} />
-      <main>{children}</main>
+      <EnterpriseHeader user={session.user} enterprise={enterprise} areas={areas} />
+      <main><DashboardAreaGate areas={areas}>{children}</DashboardAreaGate></main>
     </div>
   )
 }

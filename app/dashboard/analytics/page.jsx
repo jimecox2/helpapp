@@ -4,12 +4,14 @@
 import Link from 'next/link'
 import { TrendingUp, Activity, ArrowRight, LineChart } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useCanOpen } from '@/app/dashboard/_components/DashboardAreas'
 
 /**
  * Enterprise Analytics Landing Page
  * Lists all available analytics reports
  */
 const EnterpriseAnalyticsPage = () => {
+  const canOpen = useCanOpen()
   const analytics = [
     {
       title: 'Performance Analytics',
@@ -68,7 +70,7 @@ const EnterpriseAnalyticsPage = () => {
 
       {/* Analytics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {analytics.map((item) => {
+        {analytics.filter(a => canOpen(a.href)).map((item) => {
           const colors = getColorClasses(item.color)
           const Icon = item.icon
 
