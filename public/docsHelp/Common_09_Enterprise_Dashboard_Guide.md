@@ -23,10 +23,9 @@ The Timebars Enterprise Dashboard provides a consolidated, organisation-wide vie
 7. [Reports](#reports)
 8. [Visualizations](#visualizations)
 9. [Drilldown](#drilldown)
-10. [Analytics](#analytics)
-11. [Facility Schedule (Gantt)](#facility-schedule-gantt)
-12. [Preprocessing Resource Data](#preprocessing-resource-data)
-13. [Quick Reference](#quick-reference)
+10. [Facility Schedule (Gantt)](#facility-schedule-gantt)
+11. [Preprocessing Resource Data](#preprocessing-resource-data)
+12. [Quick Reference](#quick-reference)
 
 ---
 
@@ -201,6 +200,39 @@ The dashboard shows the menus that go with the products you are licensed for:
 
 With licences for more than one product you see every menu that any of them includes.
 
+### Report dates
+
+Each project keeps its own report date: the Report Date that was set in the app when its pubset was published. A dashboard source that combines pubsets can hold several, so reports that measure against a date show it per project.
+
+The dates are saved with the dashboard source. For a source saved before this was added, the reports use the day the source was saved and say so. Save the source again to use the real report dates.
+
+### Weekly Status
+**Route:** `/dashboard/reports/weekly-status`
+
+One project's week, the same report as Weekly Status in the app:
+
+- health colours: the ones stored on the project, or a suggested colour when none is set
+- an executive summary and a status summary written from the project's data, with the project manager's own saved text under them
+- progress, variance to baseline, overdue tasks, top risks and issues, and the next two weeks
+
+Pick the project at the top. **Copy as text** puts the whole report on the clipboard for an email. The report is view only: edit the summaries in the app and publish again.
+
+---
+
+### Critical Path Analysis
+**Route:** `/dashboard/reports/critical-path`
+
+The same report as Critical Path Analysis in the app, for one project or all of them:
+
+- **Projects**: report date, project finish, forecast finish, project float, and the number of critical items, problems and stale items
+- **Longest path**: the chain of linked items that sets the finish
+- **Task float**: total and free float in work days; red rows are critical
+- **Schedule problems** and **Stale data**, each with a suggested fix
+
+Work days leave out weekends and the holidays published with the project. The project finish is the Project Finish milestone (◆); without one the Project bar's finish is used (⚠). The report is view only: make the fixes in the app and publish again.
+
+---
+
 ### Project Status Report
 **Route:** `/dashboard/reports/projects`
 
@@ -351,14 +383,6 @@ Navigate through your combined portfolio in four levels: **Portfolio → Project
 
 ---
 
-## Analytics
-
-**Route:** `/dashboard/analytics`
-
-The Analytics section is planned for a future phase. It will provide performance and cost analytics for data-driven project decisions. Check this section for updates as new capabilities are released.
-
----
-
 ## Facility Schedule (Gantt)
 
 **Menu:** Task → Facility Schedule. **Route:** `/dashboard/facilities`
@@ -398,6 +422,8 @@ Before the Resource Cost Charts and Resource Usage Charts can display data, the 
 | Browse all reports | `/dashboard/reports` |
 | Create a dashboard source | `/dashboard/pubsets` |
 | Switch active source | `/dashboard/sources` |
+| Read one project's weekly status | `/dashboard/reports/weekly-status` |
+| Check the critical path and float | `/dashboard/reports/critical-path` |
 | View resource cost charts | `/dashboard/visualizations/cost-charts` |
 | View resource usage charts | `/dashboard/visualizations/usage-charts` |
 | View burndown charts | `/dashboard/visualizations/burndown` |

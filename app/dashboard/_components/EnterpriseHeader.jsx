@@ -7,7 +7,6 @@ import {
   ChevronDown,
   LayoutDashboard,
   Database,
-  TrendingUp,
   FileText,
   BarChart3,
   PieChart,
@@ -21,7 +20,6 @@ import {
   RefreshCw,
   Eye,
   MousePointerClick,
-  LineChart,
   ShieldAlert,
   ShieldCheck,
   AlertOctagon,
@@ -35,6 +33,8 @@ import {
   Grid3X3,
   SlidersHorizontal,
   CalendarRange,
+  CalendarCheck,
+  Route,
 } from 'lucide-react'
 import { canOpen } from '@/lib/license/dashboardAreas'
 
@@ -90,6 +90,8 @@ const EnterpriseHeader = ({ user, enterprise = false, areas = [] }) => {
   const menuItems = {
     project: [
       { label: 'All Reports', href: '/dashboard/reports', icon: BarChart3 },
+      { label: 'Weekly Status', href: '/dashboard/reports/weekly-status', icon: CalendarCheck },
+      { label: 'Critical Path Analysis', href: '/dashboard/reports/critical-path', icon: Route },
       { label: 'Project Status', href: '/dashboard/reports/projects', icon: FileText },
       { label: 'Portfolio Status', href: '/dashboard/reports/portfolio', icon: PieChart },
       { label: 'Variance Report', href: '/dashboard/reports/variance', icon: GitCompare },
@@ -110,7 +112,6 @@ const EnterpriseHeader = ({ user, enterprise = false, areas = [] }) => {
     ],
     agile: [
       { label: 'Burndown Charts', href: '/dashboard/visualizations/burndown', icon: Activity },
-      { label: 'Performance Analytics', href: '/dashboard/analytics/performance', icon: TrendingUp },
     ],
     ppm: [
       { label: 'Prioritization Matrix', href: '/dashboard/reports/prioritization', icon: Target },
@@ -119,7 +120,6 @@ const EnterpriseHeader = ({ user, enterprise = false, areas = [] }) => {
       { label: 'Financial Summary', href: '/dashboard/reports/financial-summary', icon: DollarSign },
       { label: 'Strategic Alignment', href: '/dashboard/reports/strategic-alignment', icon: Grid3X3 },
       { label: 'What-If Scenarios', href: '/dashboard/reports/what-if', icon: SlidersHorizontal },
-      { label: 'Cost Analytics', href: '/dashboard/analytics/cost', icon: LineChart },
     ],
     settings: [
       // Enterprise edition (tier 3) only; below it the sources page holds the connected-pubset choice

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { API_URL } from '@/config/site';
 import ConsolidatedReportComponent from "@/components/Dashboard/Reports/ConsolidatedReportComponent.jsx"
 import IncludedPubsetsSection from "./_components/IncludedPubsetsSection"
+import { calendarFromAdminPanel } from '@/lib/reports/reportCalendar'
 import { enterpriseGate } from "../../_components/EnterpriseNotice"
 
 /**
@@ -20,10 +21,10 @@ const fetchPubsetsByIds = async (ids, jwt) => {
   }
 
   try {
-    const baseFields = `fields[0]=name&fields[1]=owner&fields[2]=tbmdjoined&fields[3]=source_product&fields[4]=publish_status&fields[5]=aggregation_level&fields[6]=division&fields[7]=cost_center&fields[8]=geographic_region&fields[9]=tbresources&fields[10]=tbtags&fields[11]=tbcharts&fields[12]=isActive`
+    const baseFields = `fields[0]=name&fields[1]=owner&fields[2]=tbmdjoined&fields[3]=source_product&fields[4]=publish_status&fields[5]=aggregation_level&fields[6]=division&fields[7]=cost_center&fields[8]=geographic_region&fields[9]=tbresources&fields[10]=tbtags&fields[11]=tbcharts&fields[12]=isActive&fields[13]=tbadminpanel`
     const fetchPubset = async id => {
       const init = { headers: { 'Authorization': `Bearer ${jwt}` }, cache: 'no-store' }
-      const res = await fetch(`${API_URL}/timebars/${id}?${baseFields}&fields[13]=is_master_pool`, init)
+      const res = await fetch(`${API_URL}/timebars/${id}?${baseFields}&fields[14]=is_master_pool`, init)
       // Strapi refuses an unknown field: until is_master_pool is added to timebars, read without it.
       if (res.status === 400) return fetch(`${API_URL}/timebars/${id}?${baseFields}`, init)
       return res
@@ -43,6 +44,9 @@ const fetchPubsetsByIds = async (ids, jwt) => {
 
       const data = await res.json();
 
+      // Only the report date and holidays are kept, not the pubset's whole admin panel
+      const { reportDate, holidays } = calendarFromAdminPanel(data.data.attributes.tbadminpanel);
+
       pubsets.push({
         id: data.data.id,
         name: data.data.attributes.name || 'Untitled',
@@ -51,6 +55,8 @@ const fetchPubsetsByIds = async (ids, jwt) => {
         tbresources: data.data.attributes.tbresources || null,
         tbtags: data.data.attributes.tbtags || null,
         tbcharts: data.data.attributes.tbcharts || null,
+        report_date: reportDate,
+        holidays,
         source_product: data.data.attributes.source_product || null,
         isActive: data.data.attributes.isActive === true,
         is_master_pool: data.data.attributes.is_master_pool === true,

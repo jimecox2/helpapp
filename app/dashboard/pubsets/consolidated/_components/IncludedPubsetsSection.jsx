@@ -141,13 +141,16 @@ const IncludedPubsetsSection = ({ pubsets, consolidatedData }) => {
       })
       const tbcharts = mergedCharts.length > 0 ? mergedCharts : null
 
-      // Create pubset catalog stored in tbdocuments (name and id for each pubset)
+      // Create pubset catalog stored in tbdocuments (name and id for each pubset). Its report date and
+      // holidays are read by the reports: each project keeps its own (lib/reports/reportCalendar.js).
       const pubsetCatalog = pubsets.map(p => ({
         id: p.id,
         name: p.name,
         owner: p.owner,
         source_product: p.source_product,
         publish_status: p.publish_status,
+        report_date: p.report_date,
+        holidays: p.holidays,
       }))
 
       // Aggregate unique values from all pubsets for the four fields
@@ -300,6 +303,7 @@ const IncludedPubsetsSection = ({ pubsets, consolidatedData }) => {
                 <span className="font-mono text-gray-600 font-semibold">ID: {pubset.id}</span>
                 <span className="font-medium text-gray-900">{pubset.name}</span>
                 <span className="text-gray-600">Owner: {pubset.owner}</span>
+                <span className="text-gray-600">Report date: {pubset.report_date || 'not set'}</span>
               </div>
               <div className="flex items-center gap-3 flex-wrap text-xs">
                 {pubset.source_product && (

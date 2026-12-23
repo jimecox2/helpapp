@@ -623,6 +623,12 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 - Dashboard menus by product (Jim, 23 Dec 2026): `lib/license/dashboardAreas.js` lists the Resource pages (Timebars, Costbars)
   and PPM pages (Costbars only); the menu, the report cards and `DashboardAreaGate` read it. A page not listed is open to
   every product: add a new Resource or PPM page there. Tests: `npm run test:areas`, after a build `npm run test:areas:app`.
+- Reports copied from tbrun (Jim, 23 Dec 2026): Weekly Status, Critical Path Analysis. **View only**: Cloud never changes
+  project data. Rules are copies of tbrunp files in `lib/reports/` (change both; `npm run test:reports` compares them), parts in
+  `components/Dashboard/Tbrun/`. Every project keeps **its own report date** and holidays, shown on the report:
+  `lib/reports/reportCalendar.js` `reportGroups(source)` splits the data by pubset (dates from `tbadminpanel`; in a source they
+  are kept in `tbdocuments[].report_date` / `holidays`) and repairs `tbPredecessor`, which combining does not prefix.
+  After a build: `npm run test:reports:app`.
 - `middleware.js`: `help.`, `dashboard.`, `pubsets.<domain>` 308 to `/help`, `/dashboard`, `/pubsets` on
   `cloud.<domain>`; staging names (`helps.`, `dashboards.`, `pubsetss.`) go to `clouds.<domain>`. On a help host the
   path is kept under `/help` (`help.timebars.com/<slug>` → `/help/<slug>`). Every page except `/`, `/help`,

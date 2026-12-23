@@ -5,7 +5,7 @@ import Link from 'next/link'
 import {
   FileText, PieChart, Users, BarChart3, ArrowRight, GitCompare, Layers, Activity,
   ShieldAlert, AlertOctagon, FilePenLine, Briefcase, Target, CircleDot, Scale, Gauge,
-  DollarSign, Grid3X3, SlidersHorizontal,
+  DollarSign, Grid3X3, SlidersHorizontal, CalendarCheck, Route,
 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useCanOpen } from '@/app/dashboard/_components/DashboardAreas'
@@ -21,6 +21,22 @@ const EnterpriseReportsPage = () => {
 
   // ── General Reports (all products) ──────────────────────────────────
   const generalReports = [
+    {
+      title: 'Weekly Status',
+      description: "One project's week: progress, variance to baseline, overdue tasks, top risks and issues, and the next two weeks",
+      icon: CalendarCheck,
+      href: '/dashboard/reports/weekly-status',
+      color: 'teal',
+      features: ['Written summary, ready to copy', 'Health colours', 'Overdue tasks', "Project's own report date"],
+    },
+    {
+      title: 'Critical Path Analysis',
+      description: 'Longest path, project float and task float in work days, with schedule problems and stale data',
+      icon: Route,
+      href: '/dashboard/reports/critical-path',
+      color: 'red',
+      features: ['Longest path', 'Total and free float', 'Schedule problems', 'Stale data'],
+    },
     {
       title: 'Project Status Report',
       description: 'Detailed project and portfolio status with timelines, budgets, and health metrics',

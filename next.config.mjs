@@ -18,6 +18,8 @@ const nextConfig = {
     return [
       { source: '/personaldashboard', destination: '/dashboard', permanent: true },
       { source: '/personaldashboard/:path*', destination: '/dashboard', permanent: true },
+      // The two analytics pages were never built and are off the menu (Jim, 23 Dec 2026)
+      { source: '/dashboard/analytics/:path*', destination: '/dashboard/reports', permanent: false },
       { source: '/tbgenerator', destination: '/help/ask', permanent: true },
       { source: '/aitemp', destination: '/help/ask', permanent: true },
       // Ask AI (Common_06) and AI Do (Common_14_AI_Do_Guide) became one AI Guide (20 Dec 2026).
