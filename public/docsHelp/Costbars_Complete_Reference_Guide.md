@@ -9780,7 +9780,8 @@ Press **Create** when you are ready. A running log shows each step, then a summa
 Undo is on the toast. If the message says so, refresh the page (F5) to see the new bars.
 
 **Add file and Insert sample** put the text of the document into the box, the same as pasting it in. Text you
-already typed is kept and the document goes after it, so you can add several.
+already typed is kept and the document goes after it, so you can add several. The two buttons show only for the
+options that use a document. *Build the WBS*, *Create Allocations* and a Task take typed instructions only.
 
 **The Get Started bar.** On an empty Timebars or Costbars canvas the app places one Portfolio (L1) bar,
 *"Right-click here to get started with AI Create"*, running from today for about six months. Right-click it,
@@ -9897,8 +9898,9 @@ option. This is how you build a resource-loaded schedule one Work Package at a t
 
 ### 16. From a Task (L4): people
 
-Leave the box empty and the AI picks the best person for the Task, or type the roles you need, for example
-*"add a developer and a tester"*. The AI finds the matching people
+Leave the box empty and the AI adds the one best person for the Task, or type who you want: names, roles, skills,
+how many and % time on, for example *"a senior developer at 50% and two testers"*. Each Allocation gets the Task's
+dates; change its dates or hours on the Allocation afterwards. The AI finds the matching people
 in your Resource Pool and adds them as **Allocations (L5)** under the Task, one for each matching role
 (*"a developer"* can give a Senior Developer and a Web Developer). New allocations appear below the task.
 
