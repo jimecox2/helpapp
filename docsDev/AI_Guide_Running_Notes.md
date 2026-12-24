@@ -93,3 +93,4 @@ Keep this file for changes after that, and add them to the guide too. The origin
 - 20 Dec 2026: combined AI Guide written (Part 1 AI Do, Part 2 AI Create, Part 3 AI Help, troubleshooting,
   Coming later: lag / lead, Gantt and network diagrams, resource levelling). Glossary (Common_02a) added to the
   Complete Reference Guides; guide links may now hold a hyphen in the file name.
+- 24 Dec 2026: markdown from AI or a document is saved as formatted text with tables; AI Create log is below the box.

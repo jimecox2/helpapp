@@ -478,7 +478,7 @@ Control User Guide*; this is the summary.
 | **Export to JSON** | writes 15 JSON files, one per store, for integrations |
 | **Import SpreadSheet, CSV or JSON** | opens the drop panel — drop a file, or browse for one |
 | **Bulk Manage Bars** | duplicate a bar and its children, or transfer bars to another product |
-| **Migrate Rich Text** | converts legacy rich text to the current editor format; safe to run any time |
+| **Migrate Rich Text** | converts legacy rich text and markdown to formatted text; safe to run any time |
 | **Delete Project Data** | a clean canvas, keeping your resources, picklists and configuration |
 | **Load Demo Data** | replaces the data with a demo set for this product |
 | **Delete Database** | destroys everything; refresh afterwards to rebuild with demo data |

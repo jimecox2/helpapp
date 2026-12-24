@@ -552,7 +552,8 @@ portfolio item.
 ### Migrate Rich Text
 
 Converts legacy rich text from the old Quill format to the current editor's
-format. **Safe to run at any time** — already-converted and plain-text fields are
+format, and turns markdown (`##` headings, `**bold**`, lists, `| tables |`) in
+rich text fields into formatted text. **Safe to run at any time** — already-converted and plain-text fields are
 left alone.
 
 Run it once after upgrading, and again after importing an old backup file. If

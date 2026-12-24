@@ -147,7 +147,7 @@ await t('administrator: accounts from the pool get one-time passwords and seats 
   const preview = await accountsFromPool(strapi, admin.id, { rows }, NOW)
   assert.deepEqual(preview.rows.map(x => [x.email, x.status]), [['new1@acme.com', 'new'], ['u1@x.com', 'join'], ['u2@x.com', 'other'], ['new2@acme.com', 'new']])
   assert.equal(preview.defaultContractId, c.contract.id)
-  assert.match(preview.rows[1].roleNote, /one Administrator/)
+  assert.match(preview.rows[1].roleNote, /not given by an import/)
   assert.equal(db.users.size, 4) // nothing made yet
 
   const done = await accountsFromPool(strapi, admin.id, { rows: rows.map(x => ({ ...x, contractId: c.contract.id })), apply: true }, NOW)

@@ -352,12 +352,18 @@ Your plan has five levels, and AI Create works one step down from the bar you st
 Right-click a bar and choose **AI Create Assistant**. The dialog shows the bar's ID and the limits of that
 level at the top, and its **Options**. Click an option and the grey text in the big box says what to put
 there. Where the title says *(optional)* you can leave the box empty: the AI works from the existing fields.
-Press **Create** when you are ready. A running log shows each step, then a summary of what was made and anything skipped.
+Press **Create** when you are ready. A running log below the box shows each step, then a summary of what was made and anything skipped.
 Undo is on the toast. If the message says so, refresh the page (F5) to see the new bars.
 
 **Add file and Insert sample** put the text of the document into the box, the same as pasting it in. Text you
 already typed is kept and the document goes after it, so you can add several. The two buttons show only for the
 options that use a document. *Build the WBS*, *Create Allocations* and a Task take typed instructions only.
+
+**Formatted text and tables.** When a document or the AI's answer has headings, lists, bold text or tables, they
+are saved as formatted text in rich text fields such as Description or Objectives and Scope, and a table stays a
+table. The same happens with AI Do, the Charter fill and text you paste into a rich text box. Plain fields, such
+as names and picklists, keep plain text. For text saved earlier that still shows marks such as `##` or `|---|`,
+run **Migrate Rich Text** once (Start → Data Actions).
 
 **The Get Started bar.** On an empty Timebars or Costbars canvas the app places one Portfolio (L1) bar,
 *"Right-click here to get started with AI Create"*, running from today for about six months. Right-click it,

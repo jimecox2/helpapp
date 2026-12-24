@@ -3974,7 +3974,7 @@ Control User Guide*; this is the summary.
 | **Export to JSON** | writes 15 JSON files, one per store, for integrations |
 | **Import SpreadSheet, CSV or JSON** | opens the drop panel — drop a file, or browse for one |
 | **Bulk Manage Bars** | duplicate a bar and its children, or transfer bars to another product |
-| **Migrate Rich Text** | converts legacy rich text to the current editor format; safe to run any time |
+| **Migrate Rich Text** | converts legacy rich text and markdown to formatted text; safe to run any time |
 | **Delete Project Data** | a clean canvas, keeping your resources, picklists and configuration |
 | **Load Demo Data** | replaces the data with a demo set for this product |
 | **Delete Database** | destroys everything; refresh afterwards to rebuild with demo data |
@@ -6115,7 +6115,8 @@ portfolio item.
 #### Migrate Rich Text
 
 Converts legacy rich text from the old Quill format to the current editor's
-format. **Safe to run at any time** — already-converted and plain-text fields are
+format, and turns markdown (`##` headings, `**bold**`, lists, `| tables |`) in
+rich text fields into formatted text. **Safe to run at any time** — already-converted and plain-text fields are
 left alone.
 
 Run it once after upgrading, and again after importing an old backup file. If
@@ -7599,6 +7600,10 @@ to save. Use this for fine-tuning.
 Rich text fields use **Tiptap**. (Earlier documentation referred to Quill, which
 was replaced.) Whether a field is a rich text editor is set by its type here, and
 for the Core Form by a list in the application — see [The Core Form](#14-the-core-form).
+
+The toolbar can insert a **table**. Click inside a table and buttons to add or remove
+a row or column, or remove the table, appear. Markdown that you paste, tables
+included, becomes formatted text.
 
 ---
 
@@ -9789,12 +9794,18 @@ Your plan has five levels, and AI Create works one step down from the bar you st
 Right-click a bar and choose **AI Create Assistant**. The dialog shows the bar's ID and the limits of that
 level at the top, and its **Options**. Click an option and the grey text in the big box says what to put
 there. Where the title says *(optional)* you can leave the box empty: the AI works from the existing fields.
-Press **Create** when you are ready. A running log shows each step, then a summary of what was made and anything skipped.
+Press **Create** when you are ready. A running log below the box shows each step, then a summary of what was made and anything skipped.
 Undo is on the toast. If the message says so, refresh the page (F5) to see the new bars.
 
 **Add file and Insert sample** put the text of the document into the box, the same as pasting it in. Text you
 already typed is kept and the document goes after it, so you can add several. The two buttons show only for the
 options that use a document. *Build the WBS*, *Create Allocations* and a Task take typed instructions only.
+
+**Formatted text and tables.** When a document or the AI's answer has headings, lists, bold text or tables, they
+are saved as formatted text in rich text fields such as Description or Objectives and Scope, and a table stays a
+table. The same happens with AI Do, the Charter fill and text you paste into a rich text box. Plain fields, such
+as names and picklists, keep plain text. For text saved earlier that still shows marks such as `##` or `|---|`,
+run **Migrate Rich Text** once (Start → Data Actions).
 
 **The Get Started bar.** On an empty Timebars or Costbars canvas the app places one Portfolio (L1) bar,
 *"Right-click here to get started with AI Create"*, running from today for about six months. Right-click it,
@@ -11405,7 +11416,15 @@ My Orders), which goes to the Costbars Enterprise page:
 - **Add seats or a product now**: more seats, or a product the company does not have yet, charged for the
   months left. Everything still ends on the company's date.
 
-**Timebars Cloud.** The Administrator can also manage people on **Users, Roles & Seats**
+**More than one Administrator.** A company can have several Administrators, for example two people in the PMO.
+The person first joins with the join code and takes a seat. Then an Administrator opens **Your organisation**
+(also linked from the Organisation popup on My Orders), picks the person under **Administrators** and presses
+**Make Administrator**. Any Administrator can also press **Remove Administrator role** for another one, the
+original buyer included, who then becomes a Project Manager and keeps their seat. The last Administrator cannot
+be removed. The contract, its order and its receipts stay with the person who paid. When another Administrator
+renews, the new contract and its receipt belong to them, and the earlier buyer keeps a normal seat.
+
+**Timebars Cloud.** An Administrator can also manage people on **Users, Roles & Seats**
 (menu of the same name, cloud.timebars.com): set each person's role, tick or untick their seat of each product,
 and set a new one-time password. **Import people from the resource pool** shows what will happen to each person
 (new account with a one-time password and a seat, Timebars by default; role update; seat given) and one

@@ -704,7 +704,8 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   (`accountsFromPool`: Create account / Move in / Update role / Give seat / No change / Skip) and one Apply runs it.
   Existing accounts move in only from their own individual organisation when alone. A new account needs a seat
   (TBT03 by default, `defaultContract()`); with no seat left it is skipped (Jim, 16 Nov 2026); members without a seat
-  get one (default TBT03). The pool's Administrator role is never given (one Administrator per organisation).
+  get one (default TBT03). The pool's Administrator role is never given: a company may have
+  several Administrators (Jim, 24 Dec 2026), added and removed on tbwww Your organisation only.
   One-time passwords are shown once and never stored. `/admin/licences` shows only products (and account groups
   for a licence manager).
 - `/account/password`: Change password through Strapi `/auth/change-password` with the user's own login (the

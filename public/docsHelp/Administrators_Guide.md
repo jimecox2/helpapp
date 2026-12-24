@@ -466,6 +466,11 @@ apps read seat and contract orders like any other licence (owner email, product,
 checkout session, and each saves the payment id in `stripe_payment_id`. Orders are written only by the
 websites' servers with the server key, never with a user's login.
 
+A company can have **several Administrators** (`primary_role` Administrator, same organisation). They are added and
+removed on www.timebars.com, **Your organisation**, by any Administrator of the company: the person needs a seat
+first, and the last Administrator cannot be removed. Orders do not move when the role changes. When another
+Administrator renews, the new contract's owner is that person, and the earlier owner gets a seat order.
+
 **Sales mode (default).** Companies buy, renew and add seats at www.timebars.com (Cloud Publishing Guide,
 section 9). The company's Administrator manages people on Timebars Cloud, **Users, Roles & Seats**
 (`/admin/users`, menu of the same name): one table with each person's role, a seat checkbox per product, the

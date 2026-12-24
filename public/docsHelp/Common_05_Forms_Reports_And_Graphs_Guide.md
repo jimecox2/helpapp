@@ -1075,6 +1075,10 @@ Rich text fields use **Tiptap**. (Earlier documentation referred to Quill, which
 was replaced.) Whether a field is a rich text editor is set by its type here, and
 for the Core Form by a list in the application — see [The Core Form](#14-the-core-form).
 
+The toolbar can insert a **table**. Click inside a table and buttons to add or remove
+a row or column, or remove the table, appear. Markdown that you paste, tables
+included, becomes formatted text.
+
 ---
 
 ## 14. The Core Form

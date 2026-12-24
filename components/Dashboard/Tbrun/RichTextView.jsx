@@ -24,13 +24,25 @@ const marked = (text, marks = []) => marks.reduce((node, m) => {
   return node
 }, text)
 
-const TAGS = { paragraph: 'p', bulletList: 'ul', orderedList: 'ol', listItem: 'li', blockquote: 'blockquote', codeBlock: 'pre' }
+const TAGS = {
+  paragraph: 'p', bulletList: 'ul', orderedList: 'ol', listItem: 'li', blockquote: 'blockquote', codeBlock: 'pre',
+  tableRow: 'tr', tableHeader: 'th', tableCell: 'td',
+}
+const CELL = 'border border-gray-300 px-2 py-1 text-left align-top [&_p]:my-0'
+const span = n => (Number(n) > 1 ? Number(n) : undefined)
 
 const Node = ({ node }) => {
   if (node.type === 'text') return marked(node.text, node.marks)
   if (node.type === 'hardBreak') return <br />
   if (node.type === 'horizontalRule') return <hr />
   const children = (node.content || []).map((n, i) => <Node key={i} node={n} />)
+  if (node.type === 'table') {
+    return <div className="overflow-x-auto"><table className="my-2 w-full border-collapse"><tbody>{children}</tbody></table></div>
+  }
+  if (node.type === 'tableHeader' || node.type === 'tableCell') {
+    const Cell = TAGS[node.type]
+    return <Cell className={node.type === 'tableHeader' ? `${CELL} bg-gray-100 font-semibold` : CELL} colSpan={span(node.attrs?.colspan)} rowSpan={span(node.attrs?.rowspan)}>{children}</Cell>
+  }
   const Tag = node.type === 'heading' ? 'h4' : TAGS[node.type] || Fragment
   return <Tag>{children}</Tag>
 }

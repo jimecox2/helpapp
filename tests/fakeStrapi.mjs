@@ -49,7 +49,9 @@ export function fakeStrapi() {
     }
     if (method === 'GET' && p === '/users' && url.searchParams.has('filters[organisation][id][$eq]')) {
       const id = Number(url.searchParams.get('filters[organisation][id][$eq]'))
-      return [...db.users.values()].filter(u => u.organisation === id).map(u => ({ id: u.id }))
+      const fields = [...url.searchParams].filter(([k]) => k.startsWith('fields')).map(([, v]) => v)
+      return [...db.users.values()].filter(u => u.organisation === id)
+        .map(u => ({ id: u.id, ...Object.fromEntries(fields.map(k => [k, u[k]])) }))
     }
     if ((m = p.match(/^\/(organisations|orders|products)(?:\/(\d+))?$/))) {
       const [, table, id] = m

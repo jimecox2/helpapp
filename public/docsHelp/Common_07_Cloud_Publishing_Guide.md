@@ -306,7 +306,15 @@ My Orders), which goes to the Costbars Enterprise page:
 - **Add seats or a product now**: more seats, or a product the company does not have yet, charged for the
   months left. Everything still ends on the company's date.
 
-**Timebars Cloud.** The Administrator can also manage people on **Users, Roles & Seats**
+**More than one Administrator.** A company can have several Administrators, for example two people in the PMO.
+The person first joins with the join code and takes a seat. Then an Administrator opens **Your organisation**
+(also linked from the Organisation popup on My Orders), picks the person under **Administrators** and presses
+**Make Administrator**. Any Administrator can also press **Remove Administrator role** for another one, the
+original buyer included, who then becomes a Project Manager and keeps their seat. The last Administrator cannot
+be removed. The contract, its order and its receipts stay with the person who paid. When another Administrator
+renews, the new contract and its receipt belong to them, and the earlier buyer keeps a normal seat.
+
+**Timebars Cloud.** An Administrator can also manage people on **Users, Roles & Seats**
 (menu of the same name, cloud.timebars.com): set each person's role, tick or untick their seat of each product,
 and set a new one-time password. **Import people from the resource pool** shows what will happen to each person
 (new account with a one-time password and a seat, Timebars by default; role update; seat given) and one
