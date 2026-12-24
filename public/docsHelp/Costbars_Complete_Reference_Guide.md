@@ -11417,9 +11417,10 @@ My Orders), which goes to the Costbars Enterprise page:
   months left. Everything still ends on the company's date.
 
 **More than one Administrator.** A company can have several Administrators, for example two people in the PMO.
-The person first joins with the join code and takes a seat. Then an Administrator opens **Your organisation**
-(also linked from the Organisation popup on My Orders), picks the person under **Administrators** and presses
-**Make Administrator**. Any Administrator can also press **Remove Administrator role** for another one, the
+The person first joins with the join code and takes a seat. Then an Administrator signs in at
+www.timebars.com, opens the account menu (your email, top right) and clicks **Set Administrators** (the same
+button is on My Orders), picks the person and presses **Make Administrator**. This is also how a buyer who
+does not use the products hands the role to someone who does. Any Administrator can also press **Remove Administrator role** for another one, the
 original buyer included, who then becomes a Project Manager and keeps their seat. The last Administrator cannot
 be removed. The contract, its order and its receipts stay with the person who paid. When another Administrator
 renews, the new contract and its receipt belong to them, and the earlier buyer keeps a normal seat.
