@@ -857,7 +857,7 @@ The Reports menu launches editable HTML reports that you can:
 | **General Card View** | Card view with search and filtering |
 | **Print WBS** | Work Breakdown Structure in markdown format (copy/paste into markdown editor) – includes number, name, and description |
 
-#### **Portfolio Reports**
+#### **PPM Reports**
 
 | Report | Description |
 |--------|-------------|
@@ -869,8 +869,11 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Project Status** | Lists all Projects with Green/Yellow/Red health indicators |
-| **All Tabular** | One large table with all columns and all rows available – comprehensive data export |
+| **General Tabular View** | One table with every level and a choice of column sets |
+| **Detail Cards** | A card per bar with health, dates, cost, hours and status |
+| **Baseline Variance** | Dates, cost and hours against the baseline |
+| **Critical Path Analysis** | Longest path, float, schedule problems and stale data |
+| **Weekly Status** | One project's week, with drafted summaries |
 
 #### **Task Reports**
 
@@ -883,7 +886,8 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Resource Usage** | Resource Allocation Supply and Demand Grids and Charts – comprehensive capacity analysis |
+| **Resource Usage** | Demand per resource, role, department or project, as a table and stacked charts |
+| **Supply and Demand Grids** | Capacity of the resource pool against the allocated work, in hours or FTE |
 | **Shared Resource Pool** | All Resources in the tbResources Store – complete list with metadata |
 
 ### **Project Trends (Timebars Cloud)**

@@ -102,7 +102,7 @@ const BubbleChartPage = () => {
   if (isLoading) {
     return (
       <EnterpriseLoading
-        title="Project Selection Bubble Chart"
+        title="Bubble Chart"
         icon={Circle}
         message="Loading project scoring data..."
       />
@@ -114,18 +114,18 @@ const BubbleChartPage = () => {
   }
 
   if (!dashboardSource) {
-    return <EnterpriseNoSource title="Project Selection Bubble Chart" icon={Circle} />
+    return <EnterpriseNoSource title="Bubble Chart" icon={Circle} />
   }
 
   if (error) {
-    return <EnterpriseError title="Project Selection Bubble Chart" icon={Circle} error={error} />
+    return <EnterpriseError title="Bubble Chart" icon={Circle} error={error} />
   }
 
   const allRows = dashboardSource.tbmdjoined || []
 
   // Get Project-level rows (L2) with scoring data
   const projectRows = allRows.filter(row =>
-    row.tbType === 'Project' || row.tbType === 'Portfolio'
+    row.tbType === 'Project' // a portfolio's cost is the sum of its projects
   )
 
   // Build chart data - parse SV and AE scores
@@ -181,7 +181,7 @@ const BubbleChartPage = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
           <Circle className="w-8 h-8 text-blue-600" />
-          Project Selection Bubble Chart
+          Bubble Chart
         </h1>
         <p className="text-gray-600">
           Source: <span className="font-medium">{dashboardSource.name}</span>

@@ -25,7 +25,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const nameOf = x => `${x.milestone ? '◆ ' : ''}${x.pinned ? '📌 ' : ''}${x.tbName}`
 
 const PROJECT_COLUMNS = [
-  { label: 'Project' },
+  { label: 'ID' }, { label: 'Project' },
   { label: 'Report date', title: "The project's own report date, from the pubset it was published in" },
   { label: 'Project finish', title: "The Project Finish milestone's date (◆). ⚠ = no such milestone: the Project bar's finish is used." },
   { label: 'Forecast finish' },
@@ -114,7 +114,7 @@ const CriticalPathPage = () => {
       <ReportTable columns={PROJECT_COLUMNS} empty="No Projects with Tasks or Milestones to analyse." rows={projects.map(p => ({
         key: p.tbID,
         cells: [
-          <Fragment key="n"><button type="button" className="text-blue-700 hover:underline" onClick={() => setPicked(p.tbID)}>{p.tbName}</button> <Muted>{p.tbID}</Muted></Fragment>,
+          p.tbID, <button key="n" type="button" className="text-left text-blue-700 hover:underline" onClick={() => setPicked(p.tbID)}>{p.tbName}</button>,
           `${formatReportDate(p.group.reportDate)}${p.group.assumed ? ' ⚠' : ''}`,
           <span key="f" title={p.finishMilestone ? `From the Project Finish milestone ${p.finishMilestone.tbID} ${p.finishMilestone.tbName}` : p.finishWarning}>
             {p.projectFinish} {p.finishMilestone ? <Muted>◆</Muted> : <span className="text-amber-700">⚠</span>}

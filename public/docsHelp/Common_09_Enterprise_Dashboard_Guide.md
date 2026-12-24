@@ -21,11 +21,14 @@ The Timebars Enterprise Dashboard provides a consolidated, organisation-wide vie
 5. [Managing Pubsets](#managing-pubsets)
 6. [The Executive Dashboard Home](#the-executive-dashboard-home)
 7. [Reports](#reports)
-8. [Visualizations](#visualizations)
-9. [Drilldown](#drilldown)
-10. [Facility Schedule (Gantt)](#facility-schedule-gantt)
-11. [Preprocessing Resource Data](#preprocessing-resource-data)
-12. [Quick Reference](#quick-reference)
+8. [PPM reports](#ppm-reports)
+9. [Project reports](#project-reports)
+10. [Task reports](#task-reports)
+11. [Resource reports](#resource-reports)
+12. [Agile reports](#agile-reports)
+13. [Facility Schedule (Gantt)](#facility-schedule-gantt)
+14. [Preprocessing Resource Data](#preprocessing-resource-data)
+15. [Quick Reference](#quick-reference)
 
 ---
 
@@ -186,7 +189,7 @@ If no source is active, you will be guided to create one via the Manage Pubsets 
 
 ## Reports
 
-Navigate to **Dashboard → Reports** (`/dashboard/reports`) to access the full report catalogue.
+**Project → All Reports** (`/dashboard/reports`) shows every report with a short description.
 
 ### Menus by product
 
@@ -194,9 +197,9 @@ The dashboard shows the menus that go with the products you are licensed for:
 
 | Menu | Agilebars | Timebars | Costbars |
 |------|-----------|----------|----------|
+| PPM | No | No | Yes |
 | Project, Task, Agile, Pubsets | Yes | Yes | Yes |
 | Resource | No | Yes | Yes |
-| PPM | No | No | Yes |
 
 With licences for more than one product you see every menu that any of them includes.
 
@@ -206,16 +209,116 @@ Each project keeps its own report date: the Report Date that was set in the app 
 
 The dates are saved with the dashboard source. For a source saved before this was added, the reports use the day the source was saved and say so. Save the source again to use the real report dates.
 
-### Weekly Status
-**Route:** `/dashboard/reports/weekly-status`
+### Names, icons and view only
 
-One project's week, the same report as Weekly Status in the app:
+The menus are **PPM**, **Project**, **Task**, **Resource**, **Agile** and **Pubsets**. A report has the same name in the menu and at the top of its page, and the same name as in the app where it is the same report.
 
-- health colours: the ones stored on the project, or a suggested colour when none is set
-- an executive summary and a status summary written from the project's data, with the project manager's own saved text under them
-- progress, variance to baseline, overdue tasks, top risks and issues, and the next two weeks
+Nothing can be changed in Timebars Cloud. Where the app opens an edit form, the Cloud opens a printable report. Two icons stand beside the ID of a bar:
 
-Pick the project at the top. **Copy as text** puts the whole report on the clipboard for an email. The report is view only: edit the summaries in the app and publish again.
+- **Metadata Dossier**, on every level: all the fields the Core Form shows for that level, by section
+- **Charter Brief**, on projects: the project charter
+
+Both have a **Print** button and an **Only fields with data** box; untick it to see what is still missing. To correct something, change it in the app and publish again.
+
+---
+
+## PPM reports
+
+### Projects by Portfolio
+**Route:** `/dashboard/reports/projects-by-portfolio`
+
+Portfolios and their projects in one table. Choose a column set (PPM, charter, investment, variance and others), filter, sort any column and tick a level to see what is under a project. **Export CSV** saves what you see.
+
+---
+
+### PPM Cards Report
+**Route:** `/dashboard/reports/ppm-cards`
+
+A decision card per project: strategic value, ability to execute, final score (60 % and 40 %), the system decision, whether management selected it, investment alignment, health, cost and hours. Sort by any score or by cost.
+
+---
+
+### Drilldown from Portfolio
+**Route:** `/dashboard/reports/portfolio-drilldown`
+
+Open a portfolio down to its allocations with dates, cost, hours and health on every line. **Open to** shows a whole level at once.
+
+---
+
+### Portfolio Detail Report
+**Route:** `/dashboard/reports/portfolio-detail`
+
+One card per portfolio with its health, planned against forecast cost and hours, and its own report date. A source with more than one portfolio starts with a card for all of them. Open one of the two tabs on a card:
+
+- **Portfolio Status and Balancing Report**: executive summary, budget and forecast, projects requiring attention, milestones, readiness of planned projects and proposals, resources, risks, strategic alignment, decisions and forward look. The written parts are the ones saved on the portfolio in the app.
+- **PPM Analysis Score Cards** (the former Balanced Scorecard): strategic value, ability to execute, investment strategy, objectives and category, risk, resource and duration balance, each with its KPI.
+
+Everything is view only. Change scores, tags and texts in Costbars and publish again.
+
+---
+
+### Portfolio Status and Balancing Report
+**Route:** `/dashboard/reports/portfolio-status`
+
+The full written report of one portfolio with its balance score cards, ready to print. It opens on the first portfolio; pick another one at the top. The same report is a tab on each card of the Portfolio Detail Report.
+
+---
+
+### Prioritization Matrix
+**Route:** `/dashboard/reports/prioritization`
+
+Composite scoring of every project based on health, cost performance, schedule performance, and risk level. Helps leadership decide which projects to continue as-is, restructure, or terminate. Output is a ranked list with a recommended action for each project.
+
+---
+
+### Bubble Chart
+**Route:** `/dashboard/reports/bubble-chart`
+
+A strategic scatter plot of **Strategic Value** vs **Ability to Execute** with bubble size representing project cost. Includes a selection algorithm and quadrant analysis to guide portfolio optimisation decisions. Adjust weights and thresholds interactively to simulate different selection scenarios.
+
+---
+
+### Financial Summary
+**Route:** `/dashboard/reports/financial-summary`
+
+Aggregates financial data across the entire portfolio including NPV, IRR, Payback Period, and ROM Estimates. Provides a single source of truth for portfolio cost analysis and investment return tracking across all included pubsets.
+
+---
+
+### Strategic Alignment
+**Route:** `/dashboard/reports/strategic-alignment`
+
+A heat map of **Investment Objective vs Category** showing where portfolio spend is concentrated. Quickly reveals whether the portfolio is aligned to your organisation's strategic priorities or skewed towards certain objectives.
+
+---
+
+### What-If Scenarios
+**Route:** `/dashboard/reports/what-if`
+
+An interactive simulation tool. Adjust Strategic Value and Ability to Execute weights and scoring thresholds to model different portfolio decisions and see the financial and health impact of each scenario. Useful for pre-planning workshops and scenario analysis.
+
+---
+
+## Project reports
+
+### General Tabular View
+**Route:** `/dashboard/reports/general-tabular`
+
+Every bar from portfolio to allocation in one table, with eleven column sets, filters, level switches, sorting and **Export CSV**. The first column set follows the product: Agile, Schedule or PPM.
+
+---
+
+### Detail Cards
+**Route:** `/dashboard/reports/detail-cards`
+
+A card per bar with the seven health lights, planned, forecast and actual dates, cost and hours, status fields, and the description and notes. It starts with projects; tick another level for its cards.
+
+---
+
+### Baseline Variance
+**Route:** `/dashboard/reports/baseline-variance`
+
+The forecast against the baseline. Start and finish variances are work days: a minus is later than the baseline. Red is late or over. **Show** narrows the table to what starts late, finishes late, takes longer, or is over in hours or cost, and finds the bars without a baseline.
 
 ---
 
@@ -233,32 +336,30 @@ Work days leave out weekends and the holidays published with the project. The pr
 
 ---
 
-### Project Status Report
-**Route:** `/dashboard/reports/projects`
+### Weekly Status
+**Route:** `/dashboard/reports/weekly-status`
 
-Detailed project and portfolio status drawn from the active dashboard source. Shows timelines, budgets, and health indicators for every project in the portfolio — spanning all pubsets included in the active source. Use this report for regular project review meetings.
+One project's week, the same report as Weekly Status in the app:
+
+- health colours: the ones stored on the project, or a suggested colour when none is set
+- an executive summary and a status summary written from the project's data, with the project manager's own saved text under them
+- progress, variance to baseline, overdue tasks, top risks and issues, and the next two weeks
+
+Pick the project at the top. **Copy as text** puts the whole report on the clipboard for an email. The report is view only: edit the summaries in the app and publish again.
 
 ---
 
-### Portfolio Status Report
-**Route:** `/dashboard/reports/portfolio`
+### Print WBS
+**Route:** `/dashboard/reports/print-wbs`
 
-Portfolio-level insights and strategic analysis across all projects in the active source. Provides cross-project comparisons and helps identify which projects are on track, at risk, or in trouble. Ideal for portfolio review sessions.
+The work breakdown structure of a portfolio or project as a numbered outline with dates, hours and cost. Choose how deep it goes, tick **Descriptions** for a WBS dictionary, then **Print** or save as PDF. Risks, issues and change requests are left out.
 
----
-
-### Variance Report
-**Route:** `/dashboard/reports/variance`
-
-Compares current project data against baseline plans to identify schedule and cost deviations across all pubsets in the active source. Quickly highlights where projects are running ahead or behind plan, and by how much.
-
-> This report is unique to the Enterprise Dashboard in that it covers all pubsets in your Dashboard Source.
 ---
 
 ### Risk Register
 **Route:** `/dashboard/reports/risks`
 
-A consolidated view of all identified risks across the entire portfolio (all pubsets in the active source). Each risk is scored for probability and impact. Includes mitigation plans and escalation tracking so risk owners can take action before issues materialise.
+A consolidated view of all identified risks across the entire portfolio (all pubsets in the active source). Each risk is scored for probability and impact. Includes mitigation plans and escalation tracking so risk owners can take action before issues materialise. The worst score comes first; the counts at the top filter the table.
 
 ---
 
@@ -276,14 +377,25 @@ Formal change requests affecting project scope, schedule, or budget. Tracks appr
 
 ---
 
-### Resource Pool Report
-**Route:** `/dashboard/reports/resources`
+## Task reports
 
-Comprehensive resource capacity and allocation data drawn from all pubsets in the active source. Shows availability by role, location, and department alongside current assignments. Use this report to understand where your resource capacity sits across the organisation.
+### Task Tabular Report
+**Route:** `/dashboard/reports/task-tabular`
+
+Sub-projects, tasks and milestones with a choice of columns. **Show** has two shortcuts: **Overdue** (a start or finish before the project's own report date with no actual date entered) and **Milestone Horizon** (every milestone by date).
 
 ---
 
-### Supply and Demand
+### Gantt Report
+**Route:** `/dashboard/reports/gantt`
+
+The published schedule on a scale of weeks, months or quarters. The dark part of a bar is what is complete, the grey line under it is the baseline, the red dashed line is the report date of that project. A predecessor link is red when a bar starts before its predecessor finishes.
+
+---
+
+## Resource reports
+
+### Supply and Demand Grids
 **Route:** `/dashboard/reports/supply-demand`
 
 The Supply and Demand grids of the Allocator, for one pubset or a whole source. Choose hours or FTE, weekly or monthly, and group by project, resource, role, department or location. Five rows on top compare the pool with the work:
@@ -304,63 +416,12 @@ See the [Supply and Demand Grids guide](Common_11_Supply_And_Demand_Grids_User_G
 
 ---
 
-### Executive Portfolio Summary
-**Route:** `/dashboard/reports/executive-summary`
+### Shared Resource Pool
+**Route:** `/dashboard/reports/resources`
 
-An at-a-glance summary built for executive audiences. Presents portfolio health across seven key dimensions and includes a financial summary. Designed to be shared in board-level or steering committee meetings with minimal preparation.
-
----
-
-### Project Prioritization Matrix
-**Route:** `/dashboard/reports/prioritization`
-
-Composite scoring of every project based on health, cost performance, schedule performance, and risk level. Helps leadership decide which projects to continue as-is, restructure, or terminate. Output is a ranked list with a recommended action for each project.
+Comprehensive resource capacity and allocation data drawn from all pubsets in the active source. Shows availability by role, location, and department alongside current assignments. Use this report to understand where your resource capacity sits across the organisation.
 
 ---
-
-### Project Selection Bubble Chart
-**Route:** `/dashboard/reports/bubble-chart`
-
-A strategic scatter plot of **Strategic Value** vs **Ability to Execute** with bubble size representing project cost. Includes a selection algorithm and quadrant analysis to guide portfolio optimisation decisions. Adjust weights and thresholds interactively to simulate different selection scenarios.
-
----
-
-### Portfolio Detail Report
-**Route:** `/dashboard/reports/portfolio-detail`
-
-One card per portfolio with its health, planned against forecast cost and hours, and its own report date. A source with more than one portfolio starts with a card for all of them. Open one of the two tabs on a card:
-
-- **Portfolio Status and Balancing Report**: executive summary, budget and forecast, projects requiring attention, milestones, readiness of planned projects and proposals, resources, risks, strategic alignment, decisions and forward look. The written parts are the ones saved on the portfolio in the app.
-- **PPM Analysis Score Cards** (the former Balanced Scorecard): strategic value, ability to execute, investment strategy, objectives and category, risk, resource and duration balance, each with its KPI.
-
-Everything is view only. Change scores, tags and texts in Costbars and publish again.
-
----
-
-### Portfolio Financial Summary
-**Route:** `/dashboard/reports/financial-summary`
-
-Aggregates financial data across the entire portfolio including NPV, IRR, Payback Period, and ROM Estimates. Provides a single source of truth for portfolio cost analysis and investment return tracking across all included pubsets.
-
----
-
-### Strategic Alignment Heatmap
-**Route:** `/dashboard/reports/strategic-alignment`
-
-A heatmap of **Investment Objective vs Category** showing where portfolio spend is concentrated. Quickly reveals whether the portfolio is aligned to your organisation's strategic priorities or skewed towards certain objectives.
-
----
-
-### What-If Scenario Dashboard
-**Route:** `/dashboard/reports/what-if`
-
-An interactive simulation tool. Adjust Strategic Value and Ability to Execute weights and scoring thresholds to model different portfolio decisions and see the financial and health impact of each scenario. Useful for pre-planning workshops and scenario analysis.
-
----
-
-## Visualizations
-
-Navigate to **Dashboard → Visualizations** (`/dashboard/visualizations`) to access interactive chart views. All visualization data is drawn from the active Dashboard Source.
 
 ### Resource Cost Charts
 **Route:** `/dashboard/visualizations/cost-charts`
@@ -371,6 +432,8 @@ Interactive pie charts showing resource cost distribution across four dimensions
 
 ---
 
+## Agile reports
+
 ### Burndown Charts
 **Route:** `/dashboard/visualizations/burndown`
 
@@ -378,19 +441,6 @@ Hours of work remaining per work day, with the Current Forecast against the Plan
 
 - A chart you ran in the app and published is shown as it was, one for each report date.
 - **From the published task bars** works the curve out from the tasks with the same rules: each task burns evenly over its own work days. The baseline line needs a baseline.
-
----
-
-## Drilldown
-
-Navigate to **Dashboard → Drilldown** (`/dashboard/drilldown`) to explore the portfolio hierarchy interactively.
-
-### Project Cards Drilldown
-**Route:** `/dashboard/drilldown/cards`
-
-Navigate through your combined portfolio in four levels: **Portfolio → Project → Work Package → Task**. Each card displays health indicators, status, and key metrics. At the task level, tabbed sections show related risks and issues. This view covers all pubsets consolidated in the active Dashboard Source.
-
-> The [Personal Dashboard](Common_08_Personal_Dashboard_Guide.md) offers an equivalent drilldown scoped to your single active pubset.
 
 ---
 
@@ -438,7 +488,9 @@ Before the Resource Cost Charts can display data, the allocation rows in your ac
 | View resource cost charts | `/dashboard/visualizations/cost-charts` |
 | Compare supply and demand | `/dashboard/reports/supply-demand` |
 | View burndown charts | `/dashboard/visualizations/burndown` |
-| Explore project hierarchy | `/dashboard/drilldown/cards` |
+| Explore the hierarchy | `/dashboard/reports/portfolio-drilldown` or `/dashboard/reports/general-tabular` |
+| See everything about one bar | the Metadata Dossier icon beside its ID |
+| Print a project charter | the Charter Brief icon beside the project's ID |
 | View the Facility Schedule (Gantt) | `/dashboard/facilities` |
 | Refresh resource chart data | `/dashboard/settings/preprocess` |
 | Manage user roles | Strapi Admin → Content Manager → Users |

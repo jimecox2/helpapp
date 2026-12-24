@@ -20,7 +20,7 @@ import { allocationsOf, buildPeriods, demandRows, overload, summaryRows, supplyD
  * Rules: lib/reports/supplyDemand.js. Demand comes from every pubset of the source, supply from its one resource pool.
  */
 
-const TITLE = 'Supply and Demand'
+const TITLE = 'Supply and Demand Grids'
 const GROUPINGS = { Project: 'Projects', ResourceName: 'Resources', Role: 'Roles', Department: 'Departments', Location: 'Locations' }
 const HEADINGS = { Project: 'Project', ResourceName: 'Resource', Role: 'Role', Department: 'Department', Location: 'Location' }
 const SUMMARY = [

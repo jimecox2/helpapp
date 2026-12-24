@@ -10,11 +10,12 @@ import {
   EnterpriseNoSource,
   EnterpriseError,
 } from '@/app/dashboard/_components/EnterprisePageStates'
-import { AssumedDateNote, Figure, formatReportDate, Muted, ReportHeader, ReportTable } from '@/components/Dashboard/Tbrun/ReportParts'
+import { AssumedDateNote, formatReportDate, ReportHeader } from '@/components/Dashboard/Tbrun/ReportParts'
 import RichTextView, { hasRichText } from '@/components/Dashboard/Tbrun/RichTextView'
 import PortfolioStatus from '@/components/Dashboard/Tbrun/PortfolioStatus'
 import PortfolioScoreCards from '@/components/Dashboard/Tbrun/PortfolioScoreCards'
-import { HealthDot } from '@/components/Dashboard/Tbrun/HealthDot'
+import { CostHours, Facts, HealthLights } from '@/components/Dashboard/Tbrun/BarParts'
+import { RowID } from '@/app/dashboard/_components/RowReports'
 import { reportGroups } from '@/lib/reports/reportCalendar'
 import { portfoliosOf } from '@/lib/reports/portfolioDetail'
 
@@ -25,32 +26,6 @@ import { portfoliosOf } from '@/lib/reports/portfolioDetail'
 
 const TITLE = 'Portfolio Detail Report'
 const TABS = { status: 'Portfolio Status and Balancing Report', scorecards: 'PPM Analysis Score Cards' }
-const HEALTH = ['Overall', 'Scope', 'Schedule', 'Cost', 'Hours', 'Risk', 'Issues']
-
-const num = v => Number(v) || 0
-const n1 = v => num(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const cur = v => `${num(v) < 0 ? '-' : ''}$${Math.round(Math.abs(num(v))).toLocaleString('en-US')}`
-const date = v => (v ? formatReportDate(v) : '')
-
-const CostHours = ({ bar }) => {
-  const baselined = Boolean(bar.blStart || bar.blFinish)
-  const over = (f, p, format) => baselined && <Figure value={format(num(f) - num(p))} bad={num(f) > num(p)} />
-  const planned = v => (baselined ? v : '')
-  const rows = [
-    ['Planned', date(bar.blStart), date(bar.blFinish), planned(n1(bar.blDuration)), planned(cur(bar.blCost)), planned(cur(bar.blCostRemaining)), planned(n1(bar.blWork)), planned(n1(bar.blWorkRemaining)), planned(`${n1(bar.blPercentComplete)}%`)],
-    ['Forecast', date(bar.tbStart), date(bar.tbFinish), n1(bar.tbDuration), cur(bar.tbCost), cur(bar.tbCostRemaining), n1(bar.tbWork), n1(bar.tbWorkRemaining), `${n1(bar.tbPercentComplete)}%`],
-    ['Actual', date(bar.tbAStart), date(bar.tbAFinish), '', cur(bar.tbACost), '', n1(bar.tbAWork), '', ''],
-    ['Forecast less planned', bar.blStartVariance != null && `${bar.blStartVariance} days`, bar.blFinishVariance != null && `${bar.blFinishVariance} days`, over(bar.tbDuration, bar.blDuration, n1),
-      over(bar.tbCost, bar.blCost, cur), over(bar.tbCostRemaining, bar.blCostRemaining, cur), over(bar.tbWork, bar.blWork, n1), over(bar.tbWorkRemaining, bar.blWorkRemaining, n1), ''],
-  ]
-  return (
-    <>
-      <ReportTable columns={['', 'Start', 'Finish', 'Work days', 'Cost', 'Cost left', 'Hours', 'Hours left', '% complete'].map(label => ({ label }))}
-        rows={rows.filter((r, i) => baselined || i === 1 || i === 2).map(cells => ({ key: cells[0], cells }))} />
-      <Muted>{baselined ? 'Start and finish differences are work days: a minus is later than planned.' : 'No baseline for this portfolio.'}</Muted>
-    </>
-  )
-}
 
 const PortfolioCard = ({ portfolio, combined, tab, onTab, resources }) => {
   const { bar, rows, groups } = portfolio
@@ -61,7 +36,7 @@ const PortfolioCard = ({ portfolio, combined, tab, onTab, resources }) => {
       <div className="space-y-3 p-4">
         <div>
           <h2 className="text-lg font-medium text-gray-900">
-            {bar && <><span className="mr-2 rounded bg-tbBlue px-1.5 py-0.5 text-xs text-white">Portfolio</span>{portfolio.tbID} - </>}{portfolio.tbName}
+            {bar && <><span className="mr-2 rounded bg-tbBlue px-1.5 py-0.5 text-xs text-white">Portfolio</span><RowID id={portfolio.tbID} /> - </>}{portfolio.tbName}
           </h2>
           <p className="text-sm text-gray-600">
             {bar
@@ -72,16 +47,9 @@ const PortfolioCard = ({ portfolio, combined, tab, onTab, resources }) => {
         {bar && (
           <>
             {hasRichText(bar.tbMDDescription) && <RichTextView value={bar.tbMDDescription} />}
-            <div className="flex flex-wrap gap-5">
-              {HEALTH.map(h => <HealthDot key={h} label={h} value={bar[`tbMDHealth${h}`]} />)}
-            </div>
+            <HealthLights bar={bar} />
             <CostHours bar={bar} />
-            <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-gray-200 pt-2 text-sm text-gray-800">
-              {[['Owner', bar.tbOwner], ['Status', bar.tbMDStatus], ['State', bar.tbMDState], ['Stage', bar.tbMDStage], ['Category', bar.tbMDRiskCategory],
-                ['Schedule health', bar.tbMDHealth], ['Priority', bar.tbMDPriority], ['Escalation', bar.tbMDEscalationLevel]].map(([label, value]) => (
-                <span key={label}><Muted>{label}:</Muted> {value || 'not set'}</span>
-              ))}
-            </p>
+            <div className="border-t border-gray-200 pt-2"><Facts bar={bar} /></div>
           </>
         )}
       </div>

@@ -3,6 +3,7 @@
 import moment from 'moment'
 import { AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { RowID } from '@/app/dashboard/_components/RowReports'
 
 // The look of the tbrun report pages (mfm header, tbdt tables, wsr / cpa blocks in tbrunp css/tbapp.css),
 // for the view-only copies in Timebars Cloud.
@@ -11,9 +12,11 @@ export const formatReportDate = d => (d ? moment(new Date(d)).format('DD-MMM-YYY
 
 export const Muted = ({ className, ...props }) => <span className={cn('text-xs font-normal text-gray-500', className)} {...props} />
 
-export const ReportHeader = ({ title, subtitle, sourceName, children }) => (
+/** The title is the name in the menu (lib/reports/reportList.js); `name` is the project or bar it is about, on its own line. */
+export const ReportHeader = ({ title, name, subtitle, sourceName, children }) => (
   <div className="mb-4">
     <h1 className="text-xl font-medium text-[#013cbb]">{title}</h1>
+    {name && <p className="flex items-center gap-2 text-lg font-medium text-gray-900">{name}</p>}
     <p className="text-sm text-gray-500">{subtitle}</p>
     <p className="text-sm text-gray-500">Source: <span className="font-medium text-gray-700">{sourceName}</span></p>
     <div className="mt-2 flex flex-wrap items-center gap-3">{children}</div>
@@ -54,6 +57,7 @@ export const SectionHeading = ({ children, note }) => (
 )
 
 /**
+ * An ID column gets the Dossier and Charter links of its bar.
  * @param {{ label: string, title?: string }[]} columns
  * @param {{ key: string, cells: ReactNode[], className?: string }[]} rows
  */
@@ -72,7 +76,7 @@ export const ReportTable = ({ columns, rows, empty }) => rows.length === 0
         <tbody>
           {rows.map(r => (
             <tr key={r.key} className={cn('border-b border-gray-100 last:border-0', r.className)}>
-              {r.cells.map((cell, i) => <td key={columns[i].label} className={cn('px-2 py-1 align-top text-gray-800', columns[i].label === 'ID' && 'whitespace-nowrap')}>{cell}</td>)}
+              {r.cells.map((cell, i) => <td key={columns[i].label} className={cn('px-2 py-1 align-top text-gray-800', columns[i].label === 'ID' && 'whitespace-nowrap')}>{columns[i].label === 'ID' ? <RowID id={cell} /> : cell}</td>)}
             </tr>
           ))}
         </tbody>

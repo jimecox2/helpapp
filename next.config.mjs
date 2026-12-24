@@ -25,6 +25,13 @@ const nextConfig = {
       { source: '/dashboard/visualizations/usage-charts', destination: '/dashboard/reports/supply-demand', permanent: false },
       // Now the score cards of the Portfolio Detail Report
       { source: '/dashboard/reports/balanced-scorecard', destination: '/dashboard/reports/portfolio-detail', permanent: false },
+      // Replaced by the tbrun reports of the same kind (Jim, 24 Dec 2026)
+      { source: '/dashboard/reports/projects', destination: '/dashboard/reports/general-tabular', permanent: false },
+      { source: '/dashboard/reports/portfolio', destination: '/dashboard/reports/general-tabular', permanent: false },
+      { source: '/dashboard/reports/variance', destination: '/dashboard/reports/baseline-variance', permanent: false },
+      { source: '/dashboard/reports/executive-summary', destination: '/dashboard', permanent: false },
+      { source: '/dashboard/drilldown/:path*', destination: '/dashboard/reports/detail-cards', permanent: false },
+      { source: '/dashboard/visualizations', destination: '/dashboard/reports', permanent: false },
       { source: '/tbgenerator', destination: '/help/ask', permanent: true },
       { source: '/aitemp', destination: '/help/ask', permanent: true },
       // Ask AI (Common_06) and AI Do (Common_14_AI_Do_Guide) became one AI Guide (20 Dec 2026).

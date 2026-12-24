@@ -3,6 +3,7 @@ import { auth } from "@/auth/auth"
 import { redirect } from "next/navigation"
 import EnterpriseHeader from "./_components/EnterpriseHeader"
 import { DashboardAreaGate } from "./_components/DashboardAreas"
+import { RowReportsProvider } from "./_components/RowReports"
 import { getActiveProductCodes, highestTier, isEnterpriseTier } from "@/lib/license/tier"
 import { areasForProducts } from "@/lib/license/dashboardAreas"
 import { isGlobalAdmin } from "@/lib/activity/globalAdmin"
@@ -32,7 +33,7 @@ export default async function EnterpriseLayout({ children }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <EnterpriseHeader user={session.user} enterprise={enterprise} areas={areas} />
-      <main><DashboardAreaGate areas={areas}>{children}</DashboardAreaGate></main>
+      <main><DashboardAreaGate areas={areas}><RowReportsProvider>{children}</RowReportsProvider></DashboardAreaGate></main>
     </div>
   )
 }

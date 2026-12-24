@@ -13,6 +13,7 @@ import {
   AssumedDateNote, Figure, Muted, ProjectSelect, ReportButton, ReportHeader, ReportTable, SectionHeading,
 } from '@/components/Dashboard/Tbrun/ReportParts'
 import RichTextView, { hasRichText } from '@/components/Dashboard/Tbrun/RichTextView'
+import { RowLinks } from '@/app/dashboard/_components/RowReports'
 import { reportGroups, projectsOfGroups } from '@/lib/reports/reportCalendar'
 import { buildWeeklyStatus } from '@/lib/reports/weeklyStatusEngine'
 import { weeklyStatusText } from '@/lib/reports/weeklyStatusText'
@@ -123,7 +124,7 @@ const WeeklyStatusPage = () => {
   const { project: p, progress, health, risks, issues, crs, score } = status
   return (
     <div className="container mx-auto p-6">
-      <ReportHeader title={`Weekly Status: ${p.tbName}`} sourceName={dashboardSource.name}
+      <ReportHeader title={TITLE} name={<>{p.tbName} <RowLinks id={p.tbID} /></>} sourceName={dashboardSource.name}
         subtitle={<><b className="text-gray-800">Report date {status.reportDate}</b> · Owner {p.tbOwner || 'not set'} · Status {p.tbMDStatus || 'not set'}</>}>
         <ProjectSelect projects={projects} value={project.tbID} onChange={id => { setPicked(id); setCopied('') }} />
         <ReportButton onClick={copy} title="Copy the whole report as plain text, for an email">Copy as text</ReportButton>

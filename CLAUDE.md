@@ -620,9 +620,16 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
 | `/admin/*` | Notifications (settings, history, tests) and `/admin/users` (Users, Roles & Seats, Administrator only) | yes |
 | `/update-help` | Push `public/docsHelp` into Strapi help-articles: Create / Update per guide, Update All (existing articles only), checkbox to also update title, description, tags and SEO (`app/update-help/`, `/api/help-sync`, `lib/help/strapiSync.js`). Strapi Administrator whose email is in `HELP_EDITORS` | yes |
 
-- Dashboard menus by product (Jim, 23 Dec 2026): `lib/license/dashboardAreas.js` lists the Resource pages (Timebars, Costbars)
-  and PPM pages (Costbars only); the menu, the report cards and `DashboardAreaGate` read it. A page not listed is open to
-  every product: add a new Resource or PPM page there. Tests: `npm run test:areas`, after a build `npm run test:areas:app`.
+- **One report list** (Jim, 24 Dec 2026): `lib/reports/reportList.js` holds every dashboard report (menu, name, address, icon, text).
+  The menu, All Reports, the breadcrumbs and the licence areas (`lib/license/dashboardAreas.js`: Resource = Timebars and
+  Costbars, PPM = Costbars) read it. A report's name in the menu is the first line of its page and tbrun's name for the same
+  report; longer text goes on the second line. Add a report there. Tests: `npm run test:areas`, after a build `test:areas:app`.
+- **Dossier instead of edit forms** (Jim, 24 Dec 2026): where tbrun opens the Core Form, Cloud opens the Metadata Dossier, and on
+  a Project also the Charter Brief: `RowLinks` / `RowID` (`app/dashboard/_components/RowReports.jsx`, page `RowReport.jsx`). An ID
+  column of `ReportTable` gets them by itself. Fields come from the pubset's `tbcorereport`, else `lib/reports/coreReportDefault.js`.
+- New view-only reports use `components/Dashboard/Tbrun/ReportPage.jsx` (loading, heading, report dates) and `ColumnTable.jsx` (column
+  sets of `columnConfig.js`, filters, levels, CSV); rows come from `reportTree()` in `lib/reports/reportRows.js`. Numbers may be text
+  with commas ("10,518.80"): read them with `toNumber()`. Cost totals count Projects only, never Portfolio rows too.
 - Reports copied from tbrun (Jim, 23 Dec 2026): Weekly Status, Critical Path Analysis. **View only**: Cloud never changes
   project data. Rules are copies of tbrunp files in `lib/reports/` (change both; `npm run test:reports` compares them), parts in
   `components/Dashboard/Tbrun/`. Every project keeps **its own report date** and holidays, shown on the report:

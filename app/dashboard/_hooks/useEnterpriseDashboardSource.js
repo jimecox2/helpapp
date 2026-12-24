@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { getAllDashboardSources, preprocessDashboardSourceData } from '@/lib/crud/coreCrud'
 import { resolveDashboardData } from '@/lib/crud/dashboardData'
+import { useRowReportSource } from '@/app/dashboard/_components/RowReports'
 import { adaptDashboardSourceData } from '@/lib/crud/enterpriseDataAdapter'
 
 /**
@@ -91,6 +92,9 @@ export function useEnterpriseDashboardSource({ autoPreprocess = true } = {}) {
     // Not the session object: it is replaced on every refresh, which would load everything again
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, session?.jwt, session?.user?.email])
+
+  // The Dossier and Charter links of every row read the same data
+  useRowReportSource(dashboardSource)
 
   // Adapt the data to the format expected by display components
   const adaptedData = dashboardSource ? adaptDashboardSourceData(dashboardSource) : null

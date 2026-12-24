@@ -14,9 +14,10 @@ assert.deepEqual(areasForProducts(null, { globalAdmin: true }), ['resource', 'pp
 assert.equal(areaOfPath('/dashboard/reports/what-if'), 'ppm')
 assert.equal(areaOfPath('/dashboard/reports/resources/'), 'resource')
 assert.equal(areaOfPath('/dashboard/reports/risks'), null)
+for (const p of ['projects-by-portfolio', 'ppm-cards', 'portfolio-drilldown', 'portfolio-status']) assert.equal(areaOfPath(`/dashboard/reports/${p}`), 'ppm', p)
 assert.equal(canOpen('/dashboard/reports/bubble-chart', ['resource']), false)
 assert.equal(canOpen('/dashboard/reports/supply-demand', ['resource']), true)
-for (const p of ['/dashboard', '/dashboard/reports', '/dashboard/facilities', '/dashboard/visualizations/burndown', '/dashboard/reports/executive-summary']) {
+for (const p of ['/dashboard', '/dashboard/reports', '/dashboard/facilities', '/dashboard/visualizations/burndown', '/dashboard/reports/general-tabular']) {
   assert.equal(canOpen(p, []), true, p)
 }
 console.log('dashboard-areas: all tests passed')

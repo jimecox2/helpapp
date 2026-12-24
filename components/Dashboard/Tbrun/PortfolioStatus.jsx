@@ -87,7 +87,8 @@ const RiskTable = ({ list, projectOf, empty }) => (
     }))} />
 )
 
-const PortfolioStatus = ({ portfolio, resources }) => {
+/** @param {ReactNode} balance - the score cards, when they are not already a tab beside the report */
+const PortfolioStatus = ({ portfolio, resources, balance }) => {
   const { bar, rows } = portfolio
   const projectOf = projectNamer(rows)
   const names = new Map(rows.map(r => [String(r.tbID), r.tbName]))
@@ -139,7 +140,7 @@ const PortfolioStatus = ({ portfolio, resources }) => {
         <Allocated rows={rows} by="role" label="Role" />
         <Allocated rows={rows} by="project" label="Project" />
         <Allocated rows={rows} by="resource" label="Resource" />
-        <p className="mt-2 text-sm">For capacity against demand per month see <Link className="text-tbBlue underline" href="/dashboard/reports/supply-demand">Supply and Demand</Link>.</p>
+        <p className="mt-2 text-sm">For capacity against demand per month see <Link className="text-tbBlue underline" href="/dashboard/reports/supply-demand">Supply and Demand Grids</Link>.</p>
         {bar && <Written title="Resource commentary" value={bar.tbMDResourceCommentary} empty="No commentary written." />}
       </Part>
 
@@ -163,7 +164,7 @@ const PortfolioStatus = ({ portfolio, resources }) => {
           rows={alignment(rows).map(({ row, final }) => ({
             key: row.tbID, cells: [row.tbID, row.tbName, [row.tbMDState, row.tbMDPhase].filter(Boolean).join(' / '), row.tbMDYesNoSelector, row.tbMDInvestmentObjective, row.tbMDInvestmentStrategy, row.tbMDInvestmentInitiative, row.tbMDInvestmentCategory, score(strategicScore(row)), score(executeScore(row)), score(final)],
           }))} />
-        <p className="mt-2"><Muted>The balance of the portfolio is on the PPM Analysis Score Cards tab.</Muted></p>
+        {balance ? <><SectionHeading>Portfolio balance</SectionHeading>{balance}</> : <p className="mt-2"><Muted>The balance of the portfolio is on the PPM Analysis Score Cards tab.</Muted></p>}
       </Part>
 
       {bar && <Part title="9. Portfolio decisions required"><Written value={bar.tbMDDecisionsRequired} empty="No decisions written." /></Part>}

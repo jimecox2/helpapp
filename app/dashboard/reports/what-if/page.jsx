@@ -10,6 +10,7 @@ import {
   PolarAngleAxis, PolarRadiusAxis, Legend,
 } from 'recharts'
 import { useEnterpriseDashboardSource } from '@/app/dashboard/_hooks/useEnterpriseDashboardSource'
+import { RowID } from '@/app/dashboard/_components/RowReports'
 import {
   EnterpriseLoading,
   EnterpriseUnauthenticated,
@@ -18,7 +19,7 @@ import {
 } from '@/app/dashboard/_components/EnterprisePageStates'
 
 /**
- * Enterprise What-If Scenario Dashboard
+ * Enterprise What-If Scenarios
  *
  * Enables executives to:
  *   1. See current portfolio health profile (radar chart of health dimensions)
@@ -111,7 +112,7 @@ const WhatIfPage = () => {
   if (isLoading) {
     return (
       <EnterpriseLoading
-        title="What-If Scenario Dashboard"
+        title="What-If Scenarios"
         icon={SlidersHorizontal}
         message="Loading portfolio data..."
       />
@@ -123,18 +124,18 @@ const WhatIfPage = () => {
   }
 
   if (!dashboardSource) {
-    return <EnterpriseNoSource title="What-If Scenario Dashboard" icon={SlidersHorizontal} />
+    return <EnterpriseNoSource title="What-If Scenarios" icon={SlidersHorizontal} />
   }
 
   if (error) {
-    return <EnterpriseError title="What-If Scenario Dashboard" icon={SlidersHorizontal} error={error} />
+    return <EnterpriseError title="What-If Scenarios" icon={SlidersHorizontal} error={error} />
   }
 
   const allRows = dashboardSource.tbmdjoined || []
 
   // Filter for Project-level rows
   const projectRows = allRows.filter(row =>
-    row.tbType === 'Project' || row.tbType === 'Portfolio'
+    row.tbType === 'Project' // a portfolio's cost is the sum of its projects
   )
 
   // Build project dataset
@@ -266,7 +267,7 @@ const WhatIfPage = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
           <SlidersHorizontal className="w-8 h-8 text-blue-600" />
-          What-If Scenario Dashboard
+          What-If Scenarios
         </h1>
         <p className="text-gray-600">
           Source: <span className="font-medium">{dashboardSource.name}</span>
@@ -459,7 +460,7 @@ const WhatIfPage = () => {
                     <tr key={p.tbID || idx} className={`border-b border-gray-100 ${p.changed ? 'bg-purple-50' : 'hover:bg-gray-50'}`}>
                       <td className="px-3 py-2">
                         <div className="font-medium text-gray-900">{p.tbName}</div>
-                        <div className="text-xs text-gray-500">{p.tbID}</div>
+                        <div className="text-xs text-gray-500"><RowID id={p.tbID} /></div>
                       </td>
                       <td className="px-3 py-2 text-center font-mono text-sm">
                         {p.svScore !== null ? p.svScore : <span className="text-gray-400">--</span>}

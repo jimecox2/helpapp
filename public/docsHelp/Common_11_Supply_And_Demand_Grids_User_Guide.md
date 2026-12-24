@@ -64,7 +64,7 @@ The gap between supply and demand reveals critical resource management issues:
 
 ## The Five Summary Rows
 
-At the top of the Resource Demand Grids, five critical rows provide aggregated metrics:
+Open the grids from **Report Menu > Resource > Supply and Demand Grids**, or from the Resource Allocator. At the top of the Supply and Demand Grids, five critical rows provide aggregated metrics:
 
 ![Supply vs. Demand Grid](/images/help/tb-resource-demand-grid2.png)
 

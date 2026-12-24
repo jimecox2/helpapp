@@ -97,3 +97,10 @@
 .cards-container {
   @apply grid grid-cols-1 md:grid-cols-2 gap-6;
 }
+
+/* A Dossier or Charter (app/dashboard/_components/RowReport.jsx) covers the dashboard and prints alone */
+body.row-report-open { overflow: hidden; }
+@media print {
+  body.row-report-open { overflow: visible; }
+  body.row-report-open > :not(.row-report) { display: none !important; }
+}

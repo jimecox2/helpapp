@@ -12,6 +12,7 @@ import {
   EnterpriseError,
 } from '@/app/dashboard/_components/EnterprisePageStates'
 import { AssumedDateNote, formatReportDate, ProjectSelect, ReportHeader, ReportTable, SectionHeading } from '@/components/Dashboard/Tbrun/ReportParts'
+import { RowLinks } from '@/app/dashboard/_components/RowReports'
 import { reportGroups } from '@/lib/reports/reportCalendar'
 import { burndownBars, publishedCharts, reportDateLabel, seriesOfBars, seriesOfChart } from '@/lib/reports/burndown'
 
@@ -20,7 +21,7 @@ import { burndownBars, publishedCharts, reportDateLabel, seriesOfBars, seriesOfC
  * or the same curve worked out from the published bars. Rules: lib/reports/burndown.js.
  */
 
-const TITLE = 'Burndown Chart'
+const TITLE = 'Burndown Charts'
 const PLANNED = 'Planned (Baseline)'
 const FORECAST = 'Current Forecast'
 const FROM_BARS = 'bars'
@@ -52,7 +53,7 @@ const BurndownPage = () => {
 
   return (
     <div className="container mx-auto p-6">
-      <ReportHeader title={`Burndown: ${entry.tbName}`} sourceName={dashboardSource.name}
+      <ReportHeader title={TITLE} name={<>{entry.tbName} <RowLinks id={entry.tbID} /></>} sourceName={dashboardSource.name}
         subtitle={<><b className="text-gray-800">Report date {formatReportDate(`${reportDate}T00:00:00`)}</b> · {formatReportDate(entry.bar.tbStart)} to {formatReportDate(entry.bar.tbFinish)}</>}>
         <ProjectSelect projects={bars} value={entry.tbID} onChange={id => { setPicked(id); setSnapshot('') }} />
         {charts.length > 0 && (

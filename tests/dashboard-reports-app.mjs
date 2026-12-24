@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { encode } from 'next-auth/jwt'
+import { REPORTS } from '../lib/reports/reportList.js'
 import { panel, softwarePlan, plantPlan, combine, softwareAllocations, plantAllocations, pool, costbarsPlan } from './fixtures/reportPlans.mjs'
 
 const SECRET = 'test-secret-for-dashboard-reports-0123456789'
@@ -66,8 +67,8 @@ try {
   const has = (text, ...parts) => parts.forEach(p => assert.ok(text.includes(p), `missing on the page: ${p}\n${text.slice(0, 1500)}`))
 
   const solo = await pageFor('solo')
-  let text = await open(solo, '/dashboard/reports/weekly-status', 'Weekly Status: Website')
-  has(text, 'Report date 16-Dec-2026', 'Written by the project manager', 'Vendor is late', 'Top risks and issues')
+  let text = await open(solo, '/dashboard/reports/weekly-status', 'Weekly Status')
+  has(text, 'Website', 'Report date 16-Dec-2026', 'Written by the project manager', 'Vendor is late', 'Top risks and issues')
   assert.ok(!text.includes('No report date is stored'))
   await shot(solo, 'weekly-status')
   text = await open(solo, '/dashboard/reports/critical-path', 'Critical Path Analysis')
@@ -75,30 +76,30 @@ try {
   await shot(solo, 'critical-path')
 
   const both = await pageFor('both')
-  text = await open(both, '/dashboard/reports/weekly-status', 'Weekly Status: Boiler')
-  has(text, 'Report date 30-Nov-2026')
+  text = await open(both, '/dashboard/reports/weekly-status', 'Weekly Status')
+  has(text, 'Boiler', 'Report date 30-Nov-2026')
   await both.getByLabel('Project').selectOption('7-P1')
-  has(await both.locator('body').innerText(), 'Weekly Status: Website', 'Report date 16-Dec-2026')
+  has(await both.locator('main').last().innerText(), 'Website', 'Report date 16-Dec-2026')
   text = await open(both, '/dashboard/reports/critical-path', 'Critical Path Analysis')
   has(text, 'Report date: see each project below', '16-Dec-2026', '30-Nov-2026', '7-A2')
   assert.ok(!text.includes('Predecessor not found'))
   await shot(both, 'critical-path-combined')
 
   const old = await pageFor('old')
-  has(await open(old, '/dashboard/reports/weekly-status', 'Weekly Status: Boiler'), 'No report date is stored for Plant upgrade', '20-Dec-2026')
+  has(await open(old, '/dashboard/reports/weekly-status', 'Weekly Status'), 'No report date is stored for Plant upgrade', '20-Dec-2026')
 
   // Burndown: the published chart, then the same bar worked out; a project without a chart is worked out at once
-  text = await open(both, '/dashboard/visualizations/burndown', 'Burndown: Website')
-  has(text, 'Report date 16-Dec-2026', 'as it was run in the app', 'Planned (Baseline)', '96 h')
+  text = await open(both, '/dashboard/visualizations/burndown', 'Burndown Charts')
+  has(text, 'Website', 'Report date 16-Dec-2026', 'as it was run in the app', 'Planned (Baseline)', '96 h')
   await shot(both, 'burndown')
   await both.getByLabel('Report date').selectOption('bars')
   has(await both.locator('body').innerText(), 'From the published task bars', 'Worked out from the published task bars')
   await both.getByLabel('Project').selectOption('31-P1')
-  has(await both.locator('body').innerText(), 'Burndown: Boiler', 'Report date 30-Nov-2026', '160 h')
+  has(await both.locator('body').innerText(), 'Boiler', 'Report date 30-Nov-2026', '160 h')
   await shot(both, 'burndown-bars')
 
   // Supply and Demand over both pubsets, starting at the earliest report date
-  text = await open(both, '/dashboard/reports/supply-demand', 'Supply and Demand')
+  text = await open(both, '/dashboard/reports/supply-demand', 'Supply and Demand Grids')
   has(text, 'Starts at report date 30-Nov-2026', 'Report date 16-Dec-2026', 'Supply Target', 'Variance (SP-D)', 'Website', 'Boiler', 'Nov 2026')
   await both.getByLabel('Group by').selectOption('ResourceName')
   await both.getByLabel('Weekly').check()
@@ -129,6 +130,79 @@ try {
   await shot(investor, 'portfolio-scorecards')
   assert.equal((await fetch(`${base}/dashboard/reports/balanced-scorecard`, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports/portfolio-detail')
 
+  // Every report opens, its first line is the name in the menu, and nothing on it can be edited
+  const editable = '[contenteditable=true], textarea, main input[type=text]'
+  const [first, second] = [investor, both]
+  await Promise.all([first, second].map(async page => {
+    for (const r of REPORTS) {
+      await page.goto(base + r.href)
+      await page.getByText('Source:').first().waitFor()
+      assert.equal((await page.locator('main h1').first().innerText()).trim(), r.name, r.href)
+      assert.equal(await page.locator(editable).count(), 0, `${r.href} has nothing to edit`)
+      await shot(page, `${page === first ? 'cb' : 'tb'}-${r.href.split('/').pop()}`)
+    }
+  }))
+
+  // Dossier on every level, the Charter beside it on a project only
+  text = await open(investor, '/dashboard/reports/general-tabular', 'General Tabular View')
+  has(text, 'Growth', 'New store', 'Fit out', 'Report dates')
+  assert.equal(await investor.getByRole('button', { name: 'Charter Brief of 5-P1' }).count(), 1)
+  assert.equal(await investor.getByRole('button', { name: 'Charter Brief of 5-A1' }).count(), 0)
+  await investor.getByRole('button', { name: 'Metadata Dossier of 5-A1' }).click()
+  const report = investor.getByRole('dialog')
+  has(await report.innerText(), 'L4 Metadata Dossier', 'Fit out', '14-Dec-2026')
+  await investor.keyboard.press('Escape')
+  assert.equal(await report.count(), 0)
+  await investor.getByRole('button', { name: 'Metadata Dossier of 5-P1' }).click()
+  has(await report.innerText(), 'L2 Metadata Dossier', 'New store')
+  await shot(investor, 'dossier')
+  await report.getByRole('button', { name: 'Charter Brief' }).click()
+  has(await report.innerText(), 'Charter Summary', 'New store')
+  await report.getByLabel('Only fields with data').uncheck()
+  has(await report.innerText(), 'Not entered', 'Resource Requirements')
+  await shot(investor, 'charter')
+  await investor.emulateMedia({ media: 'print' })
+  assert.equal(await investor.locator('main h1').first().isVisible(), false, 'only the Charter prints')
+  assert.equal(await report.isVisible(), true)
+  await investor.emulateMedia({ media: 'screen' })
+  await report.getByRole('button', { name: 'Close' }).click()
+
+  // Tables: filters, sort, column sets, levels, CSV
+  const rowsOf = page => page.locator('main tbody tr').count()
+  const allRows = await rowsOf(investor)
+  await investor.getByLabel('Pubset').selectOption('Plant upgrade')
+  assert.ok(await rowsOf(investor) < allRows)
+  await investor.getByRole('button', { name: 'Clear filters' }).click()
+  assert.equal(await rowsOf(investor), allRows)
+  await investor.getByLabel('Columns').selectOption({ label: 'Investment Metadata' })
+  await investor.getByLabel('Name or ID').fill('payroll')
+  assert.equal(await rowsOf(investor), 1)
+  const [csv] = await Promise.all([investor.waitForEvent('download'), investor.getByRole('button', { name: 'Export CSV' }).click()])
+  assert.equal(csv.suggestedFilename(), 'general_tabular_view.csv')
+
+  await open(both, '/dashboard/reports/task-tabular', 'Task Tabular Report')
+  await both.getByLabel('Show').selectOption('overdue')
+  has(await both.locator('main').last().innerText(), '7-A3', 'Load content')
+  assert.equal(await rowsOf(both), 1)
+  await both.getByLabel('Show').selectOption('milestones')
+  has(await both.locator('main').last().innerText(), 'Project Finish')
+
+  await open(investor, '/dashboard/reports/portfolio-drilldown', 'Drilldown from Portfolio')
+  assert.ok(!(await investor.locator('main').last().innerText()).includes('Fit out'))
+  await investor.getByRole('button', { name: 'Open New store' }).click()
+  has(await investor.locator('main').last().innerText(), 'Fit out')
+
+  text = await open(investor, '/dashboard/reports/portfolio-status', 'Portfolio Status and Balancing Report')
+  has(text, 'Growth', 'Report date 14-Dec-2026', 'Two projects need money', 'Portfolio balance', 'Project Duration Balance')
+  await investor.getByLabel('Portfolio').selectOption('31-PF')
+  has(await investor.locator('main').last().innerText(), 'Report date 30-Nov-2026')
+
+  text = await open(investor, '/dashboard/reports/ppm-cards', 'PPM Cards Report')
+  has(text, 'New store', '85.0', '62.0', '75.8', 'System decision')
+
+  for (const [from, to] of [['reports/projects', 'reports/general-tabular'], ['reports/variance', 'reports/baseline-variance'], ['drilldown/cards', 'reports/detail-cards'], ['reports/executive-summary', '']]) {
+    assert.equal((await fetch(`${base}/dashboard/${from}`, { redirect: 'manual' })).headers.get('location'), `/dashboard${to && `/${to}`}`)
+  }
   for (const gone of ['/dashboard/reports/capacity-demand', '/dashboard/visualizations/usage-charts']) assert.equal((await fetch(base + gone, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports/supply-demand')
   assert.equal((await fetch(`${base}/dashboard/analytics/cost`, { redirect: 'manual' })).headers.get('location'), '/dashboard/reports')
   assert.deepEqual(writes, [], 'the reports never write')

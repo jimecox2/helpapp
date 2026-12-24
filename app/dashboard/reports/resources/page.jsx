@@ -11,7 +11,7 @@ import {
 } from '@/app/dashboard/_components/EnterprisePageStates'
 
 /**
- * Enterprise Resource Pool Report
+ * Enterprise Shared Resource Pool
  * Shows tabular view of resource pool from the active dashboard source.
  *
  * Uses shared hook for consistent loading/caching behaviour.
@@ -25,7 +25,7 @@ const ResourceReportsPage = () => {
   if (isLoading) {
     return (
       <EnterpriseLoading
-        title="Resource Pool Report"
+        title="Shared Resource Pool"
         icon={Users}
         message="Loading resource data..."
       />
@@ -37,11 +37,11 @@ const ResourceReportsPage = () => {
   }
 
   if (!dashboardSource) {
-    return <EnterpriseNoSource title="Resource Pool Report" icon={Users} />
+    return <EnterpriseNoSource title="Shared Resource Pool" icon={Users} />
   }
 
   if (error) {
-    return <EnterpriseError title="Resource Pool Report" icon={Users} error={error} />
+    return <EnterpriseError title="Shared Resource Pool" icon={Users} error={error} />
   }
 
   const resources = Array.isArray(dashboardSource.tbresources) ? dashboardSource.tbresources : []
@@ -55,7 +55,7 @@ const ResourceReportsPage = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
           <Users className="w-8 h-8 text-blue-600" />
-          Resource Pool Report
+          Shared Resource Pool
         </h1>
         <p className="text-gray-600">
           Source: <span className="font-medium">{dashboardSource.name}</span>

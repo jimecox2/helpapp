@@ -47,7 +47,7 @@
 
 **Local Reports Menu**
 
-1. [Portfolio, Project and Task Reports](#portfolio-project-and-task-reports)
+1. [PPM, Project and Task Reports](#ppm-project-and-task-reports)
 2. [Resource Reports](#resource-reports)
 3. [Other](#other)
 4. [Joining tbTimebars and tbMetaData Stores](#joining-tbtimebars-and-tbmetadata-stores)
@@ -759,17 +759,17 @@ Use FOCD to add or remove fields in the form to customize it according to specif
 
 # Local Reports Menu
 The Reports Menu gives access to tabular reports, charts and the configuration
-tables. It is grouped into five menus: **Portfolio**, **Project**, **Task**,
+tables. It is grouped into five menus: **PPM**, **Project**, **Task**,
 **Resource** and **Other**.
 
-## Portfolio, Project and Task Reports
-Projects by Portfolio, Drilldown from Portfolio and Portfolio Detail at portfolio
-level; the General Tabular View and Baseline Variance at project level; the Task
+## PPM, Project and Task Reports
+Projects by Portfolio, Drilldown from Portfolio, Portfolio Detail and Portfolio Status
+and Balancing at portfolio level; the General Tabular View, Detail Cards, Baseline
+Variance, Critical Path Analysis and Weekly Status at project level; the Task
 Tabular Report and the Gantt Report at task level.
 
 ## Resource Reports
-Resource Usage — the supply and demand grids and charts — and the Shared Resource
-Pool.
+Resource Usage, the Supply and Demand Grids and the Shared Resource Pool.
 
 ## Other
 Print WBS, and the five configuration reports: Picklist Values, Fields Values,

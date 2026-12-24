@@ -2150,9 +2150,10 @@ Before generating the report, make sure your project data is up-to-date:
 #### **Step 2: Navigate to the Report**
 
 Access the Portfolio Status and Balancing Report through:
-- The Reports menu in Costbars
-- The dashboard view, if configured
-- The main navigation under "Portfolio Reports"
+- **Report Menu > PPM > Portfolio Status and Balancing Report**: opens on the first portfolio; pick another one at the top
+- The menu of a Portfolio bar (right-click): opens on that portfolio
+- A tab on each card of the **Portfolio Detail Report**
+- In Timebars Cloud, **PPM > Portfolio Status and Balancing Report** (view only)
 
 #### **Step 3: Configure Report Parameters** (if applicable)
 

@@ -49,13 +49,13 @@ menus:
 
 | Menu | Contains |
 |---|---|
-| **Portfolio** | Projects by Portfolio, PPM Cards Report, Drilldown from Portfolio, Portfolio Detail Report |
-| **Project** | General Tabular View, Detail Cards, Baseline Variance |
+| **PPM** | Projects by Portfolio, PPM Cards Report, Drilldown from Portfolio, Portfolio Detail Report, Portfolio Status and Balancing Report (the last two in Costbars) |
+| **Project** | General Tabular View, Detail Cards, Baseline Variance, Critical Path Analysis, Weekly Status |
 | **Task** | Task Tabular Report, Gantt Report |
-| **Resource** | Resource Usage, Shared Resource Pool |
+| **Resource** | Resource Usage, Supply and Demand Grids, Shared Resource Pool |
 | **Other** | Print WBS, Picklist Values, Fields Values, Schema Values, CoreReport Values, Config Integrity |
 
-Most reports offer search, filtering, sorting and export. Reports can be published
+Every report carries the name it has in the menu. Most reports offer search, filtering, sorting and export. Reports can be published
 to the Timebars Cloud Dashboard with one click.
 
 > **If you are looking for a report you remember by name**, several that used to
@@ -65,7 +65,7 @@ to the Timebars Cloud Dashboard with one click.
 > |---|---|
 > | Items Overdue, Milestone Horizon | tick-box filters inside the **Task Tabular Report**, and on the **Gantt Schedule View** header (reached from the Main Menu, not the Report Menu) |
 > | Project Charter, Project Assessment | embedded on Project cards in **Detail Cards** |
-> | Portfolio Status and Balancing | embedded per portfolio in **Portfolio Detail Report** |
+> | Portfolio Status and Balancing Report | its own item under **PPM**, on the menu of a Portfolio bar, and a tab per portfolio in **Portfolio Detail Report** |
 > | Editable Grids / Data Management Grids | **removed** — each store now has its own report, see *Configuration reports* below |
 
 ## 2. Report Categories
@@ -110,7 +110,12 @@ to the Timebars Cloud Dashboard with one click.
 - Validates parent-child relationships and identifies orphaned items
 - Export hierarchy as diagrams (Mermaid or GraphViz formats)
 
-### Portfolio Reports
+### PPM Reports
+
+**Portfolio Status and Balancing Report** (Costbars)
+- The full written report of one portfolio: performance, project status, readiness, resources, risks, optimization, decisions and forward look
+- From the Report Menu it opens on the first portfolio in the hierarchy; pick another one at the top
+- From the menu of a Portfolio bar (right-click) it opens on that portfolio
 
 **PPM Tabular Report**
 - Strategic portfolio analysis with dual scoring dimensions
@@ -142,6 +147,9 @@ to the Timebars Cloud Dashboard with one click.
 - Exception-based management view
 
 ### Project Reports
+
+**Critical Path Analysis** and **Weekly Status**
+- The two icons beside an ID open the bar's Core Form and its Cost and Hours form, as in the other project reports
 
 **Project Status**
 - High-level summary of all projects
@@ -319,6 +327,10 @@ picklists at once, so the report can be extended without redesigning the panel.
 - Identify over/under allocation patterns
 - Forecast hiring needs
 - Balance workloads across teams
+
+**Supply and Demand Grids**
+- Capacity of the resource pool against the allocated work, by project, resource or role, in hours or FTE
+- The same grids as the ones opened from the Resource Allocator; see the [Supply and Demand Grids guide](Common_11_Supply_And_Demand_Grids_User_Guide.md)
 
 **Resource Usage Stacked Charts By:**
 - **Resource Name**: Individual allocation patterns

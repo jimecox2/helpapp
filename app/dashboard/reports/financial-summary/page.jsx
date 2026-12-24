@@ -9,6 +9,7 @@ import {
   ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import { useEnterpriseDashboardSource } from '@/app/dashboard/_hooks/useEnterpriseDashboardSource'
+import { RowID } from '@/app/dashboard/_components/RowReports'
 import {
   EnterpriseLoading,
   EnterpriseUnauthenticated,
@@ -17,7 +18,7 @@ import {
 } from '@/app/dashboard/_components/EnterprisePageStates'
 
 /**
- * Enterprise Portfolio Financial Summary
+ * Enterprise Financial Summary
  *
  * Aggregates financial data across the portfolio:
  *   - NPV, IRR, Payback Period, Financial Score
@@ -27,7 +28,7 @@ import {
  *
  * Uses fields: tbMDNetPresentValue, tbMDInternalRateOfReturn, tbMDPaybackPeriod,
  * tbMDFinancialScore, tbMDROMEstimate, tbMDEstimationClass, tbMDBenefitCostRatio,
- * tbMDEcnomicValueAdded, tbMDOpportunityCost, tbCost, tbMDDecisionStrategic,
+ * tbMDEconomicValueAdded, tbMDOpportunityCost, tbCost, tbMDDecisionStrategic,
  * tbMDCostbarsScore, tbMDPriorityStrategic
  */
 
@@ -78,7 +79,7 @@ const FinancialSummaryPage = () => {
   if (isLoading) {
     return (
       <EnterpriseLoading
-        title="Portfolio Financial Summary"
+        title="Financial Summary"
         icon={DollarSign}
         message="Loading financial data..."
       />
@@ -90,18 +91,18 @@ const FinancialSummaryPage = () => {
   }
 
   if (!dashboardSource) {
-    return <EnterpriseNoSource title="Portfolio Financial Summary" icon={DollarSign} />
+    return <EnterpriseNoSource title="Financial Summary" icon={DollarSign} />
   }
 
   if (error) {
-    return <EnterpriseError title="Portfolio Financial Summary" icon={DollarSign} error={error} />
+    return <EnterpriseError title="Financial Summary" icon={DollarSign} error={error} />
   }
 
   const allRows = dashboardSource.tbmdjoined || []
 
   // Filter for Project-level rows
   const projectRows = allRows.filter(row =>
-    row.tbType === 'Project' || row.tbType === 'Portfolio'
+    row.tbType === 'Project' // a portfolio's cost is the sum of its projects
   )
 
   // Build financial dataset
@@ -117,7 +118,7 @@ const FinancialSummaryPage = () => {
     romEstimate: row.tbMDROMEstimate || null,
     estimationClass: row.tbMDEstimationClass || null,
     bcr: parseNum(row.tbMDBenefitCostRatio),
-    eva: parseNum(row.tbMDEcnomicValueAdded),
+    eva: parseNum(row.tbMDEconomicValueAdded),
     opportunityCost: parseNum(row.tbMDOpportunityCost),
     svScore: parseNum(row.tbMDPriorityStrategic),
     aeScore: parseNum(row.tbMDCostbarsScore),
@@ -229,7 +230,7 @@ const FinancialSummaryPage = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
           <DollarSign className="w-8 h-8 text-blue-600" />
-          Portfolio Financial Summary
+          Financial Summary
         </h1>
         <p className="text-gray-600">
           Source: <span className="font-medium">{dashboardSource.name}</span>
@@ -388,7 +389,7 @@ const FinancialSummaryPage = () => {
                     <tr key={p.tbID || idx} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="px-3 py-2">
                         <div className="font-medium text-gray-900">{p.tbName}</div>
-                        <div className="text-xs text-gray-500">{p.tbID}</div>
+                        <div className="text-xs text-gray-500"><RowID id={p.tbID} /></div>
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-gray-900">{formatCurrency(p.cost)}</td>
                       <td className="px-3 py-2 text-right font-mono">

@@ -6,6 +6,7 @@ import { Target, ArrowUpDown, Info } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useEnterpriseDashboardSource } from '@/app/dashboard/_hooks/useEnterpriseDashboardSource'
+import { RowID } from '@/app/dashboard/_components/RowReports'
 import {
   EnterpriseLoading,
   EnterpriseUnauthenticated,
@@ -14,7 +15,7 @@ import {
 } from '@/app/dashboard/_components/EnterprisePageStates'
 
 /**
- * Project Prioritization Matrix
+ * Prioritization Matrix
  *
  * Computes a composite score for each Portfolio/Project based on:
  * - Health indicators (7 dimensions)
@@ -130,7 +131,7 @@ const PrioritizationPage = () => {
   if (isLoading) {
     return (
       <EnterpriseLoading
-        title="Project Prioritization Matrix"
+        title="Prioritization Matrix"
         icon={Target}
         message="Computing prioritization scores..."
       />
@@ -142,16 +143,16 @@ const PrioritizationPage = () => {
   }
 
   if (!dashboardSource) {
-    return <EnterpriseNoSource title="Project Prioritization Matrix" icon={Target} />
+    return <EnterpriseNoSource title="Prioritization Matrix" icon={Target} />
   }
 
   if (error) {
-    return <EnterpriseError title="Project Prioritization Matrix" icon={Target} error={error} />
+    return <EnterpriseError title="Prioritization Matrix" icon={Target} error={error} />
   }
 
   const allRows = dashboardSource.tbmdjoined || []
   const projectRows = allRows.filter(row =>
-    row.tbType === 'Portfolio' || row.tbType === 'Project'
+    row.tbType === 'Project'
   )
 
   // Count risks and issues per project
@@ -218,7 +219,7 @@ const PrioritizationPage = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
           <Target className="w-8 h-8 text-indigo-600" />
-          Project Prioritization Matrix
+          Prioritization Matrix
         </h1>
         <p className="text-gray-600">
           Source: <span className="font-medium">{dashboardSource.name}</span>
@@ -334,7 +335,7 @@ const PrioritizationPage = () => {
                   </TableCell>
                   <TableCell>
                     <div className="font-medium text-gray-900">{project.tbName}</div>
-                    <div className="text-xs text-gray-500">{project.tbID}</div>
+                    <div className="text-xs text-gray-500"><RowID id={project.tbID} /></div>
                   </TableCell>
                   <TableCell className="text-sm">{project.tbType}</TableCell>
                   <TableCell className="text-sm">{project.tbMDPM || '-'}</TableCell>

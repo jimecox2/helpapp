@@ -138,7 +138,7 @@ export default function AppNavbar() {
   return (
     <nav
       className={cn(
-        'sticky top-0 z-50 w-full border-b shadow-md bg-gradient-to-r',
+        'sticky top-0 z-50 w-full print:hidden border-b shadow-md bg-gradient-to-r',
         IS_PROD ? 'border-blue-300/40 from-blue-900 via-blue-700 to-blue-500' : 'border-red-300/40 from-red-950 via-red-900 to-red-700',
       )}
     >

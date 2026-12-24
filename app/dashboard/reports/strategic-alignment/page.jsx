@@ -9,6 +9,7 @@ import {
   ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import { useEnterpriseDashboardSource } from '@/app/dashboard/_hooks/useEnterpriseDashboardSource'
+import { RowID } from '@/app/dashboard/_components/RowReports'
 import {
   EnterpriseLoading,
   EnterpriseUnauthenticated,
@@ -17,7 +18,7 @@ import {
 } from '@/app/dashboard/_components/EnterprisePageStates'
 
 /**
- * Enterprise Strategic Alignment Heatmap
+ * Enterprise Strategic Alignment
  *
  * Matrix view of portfolio investment alignment:
  *   Rows: Investment Objectives (Run / Grow / Transform the Business)
@@ -74,7 +75,7 @@ const StrategicAlignmentPage = () => {
   if (isLoading) {
     return (
       <EnterpriseLoading
-        title="Strategic Alignment Heatmap"
+        title="Strategic Alignment"
         icon={Grid3X3}
         message="Loading strategic alignment data..."
       />
@@ -86,18 +87,18 @@ const StrategicAlignmentPage = () => {
   }
 
   if (!dashboardSource) {
-    return <EnterpriseNoSource title="Strategic Alignment Heatmap" icon={Grid3X3} />
+    return <EnterpriseNoSource title="Strategic Alignment" icon={Grid3X3} />
   }
 
   if (error) {
-    return <EnterpriseError title="Strategic Alignment Heatmap" icon={Grid3X3} error={error} />
+    return <EnterpriseError title="Strategic Alignment" icon={Grid3X3} error={error} />
   }
 
   const allRows = dashboardSource.tbmdjoined || []
 
   // Filter for Project-level rows
   const projectRows = allRows.filter(row =>
-    row.tbType === 'Project' || row.tbType === 'Portfolio'
+    row.tbType === 'Project' // a portfolio's cost is the sum of its projects
   )
 
   // Build project data
@@ -177,7 +178,7 @@ const StrategicAlignmentPage = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
           <Grid3X3 className="w-8 h-8 text-blue-600" />
-          Strategic Alignment Heatmap
+          Strategic Alignment
         </h1>
         <p className="text-gray-600">
           Source: <span className="font-medium">{dashboardSource.name}</span>
@@ -321,6 +322,7 @@ const StrategicAlignmentPage = () => {
                                 {cell.projects.map(p => (
                                   <div key={p.tbID} className="flex items-center gap-3 text-xs bg-white rounded px-3 py-1.5">
                                     <div className={`w-2 h-2 rounded-full ${getDecisionDot(p.decision)}`} />
+                                    <RowID id={p.tbID} />
                                     <span className="font-medium text-gray-900 flex-1">{p.tbName}</span>
                                     <span className="text-gray-500">{formatCurrency(p.cost)}</span>
                                     {p.svScore !== null && <span className="text-blue-600">SV:{p.svScore}</span>}
