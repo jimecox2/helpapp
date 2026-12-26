@@ -144,7 +144,7 @@ Project's baseline history, BL01 to BLnn: set on, by, note, dates, totals). Fiel
 Project is keyed by its Project Number (`tbMDProjectNumber`, trimmed, upper case); a Project with no number, or with a
 number used twice in the pubset, is left out with its bars (`skipped`). Field version 5 (Jim, 17 Dec 2026): each Project
 row adds `finish_milestone_id`, `_name`, `_date`, `_baseline`, `_variance_days` and `bars_after_finish` (the latest
-milestone under the Project named with "project" or "contract" and "finish"; empty when there is none).
+milestone under the Project named with "finish" and "project" / "proj" or "contract" / "cont"; empty when there is none).
 Answer:
 
 ```json

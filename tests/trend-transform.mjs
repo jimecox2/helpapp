@@ -226,12 +226,23 @@ assert.equal(p1.finish_milestone_id, ''); assert.equal(p1.finish_milestone_date,
     { tbId: 'X', name: 'Project Finish', type: 'Milestone', order: '01.02.03.00.00', date: '2028-01-01', baselined: true },  // another project
     { tbId: 'T', name: 'Task', type: 'Task', order: '01.01.04.00.00', date: '2027-05-01', finish: '2027-06-15' },
   ]
-  const r = findFinishMilestone('01.01.00.00.00', bars)
+  const r = findFinishMilestone({ tbId: 'P', order: '01.01.00.00.00' }, bars)
   assert.equal(r.milestone.tbId, 'M2', 'the latest one wins, inside a Sub-Project too')
   assert.equal(r.problem, 'not-baselined')
   assert.deepEqual(r.later.map(b => b.tbId), ['T'], "M1's odd finish date is not read: a milestone's date is its start")
-  assert.equal(findFinishMilestone('01.02.00.00.00', bars.slice(0, 3)).problem, 'missing')
+  assert.equal(findFinishMilestone({ tbId: 'P2', order: '01.02.00.00.00' }, bars.slice(0, 3)).problem, 'missing')
   assert.ok(isFinishMilestoneName('Contract Finish') && !isFinishMilestoneName('Project Complete') && !isFinishMilestoneName('Finish line'))
+  for (const n of ['Project Finish Milestone', 'Proj Finish MS Cont', 'proj. finish', 'Cont_Finish']) assert.ok(isFinishMilestoneName(n), n)
+  assert.ok(!isFinishMilestoneName('Content finish') && !isFinishMilestoneName('Controls Finished'))
+}
+{
+  // dragged under another Project without a recalculation: the parent link counts, not the old place (Jim, 26 Dec 2026)
+  const tb2 = tb.map(r => (r.tbID === '3964' ? { ...r, tbName: 'Proj Finish MS Cont', tbSelfKey2: 'B013' } : r))
+  const s = buildSnapshot({ ...args, tb: tb2 })
+  const of = id => s.projects.find(p => p.tb_id === id)
+  if (of('B013')) assert.equal(of('B013').finish_milestone_id, '3964')
+  assert.equal(of('A012').finish_milestone_id, '')
+  assert.equal(of('A012').milestone_count, 1)
 }
 
 // baseline history (field version 3): no tbbaseline -> empty header and list

@@ -794,7 +794,8 @@ touches:
   `TREND_MIN_FIELD_VERSION` = 4 (older snapshots were test data). The app stops a Publish of a Trend-ticked pubset while
   a number is missing or repeated and locks the numbers (tbrunp `scripts/tbTrendLock.js`, admin panel `apTrendNumbers`).
 - **Project Finish milestone** (field version 5, Jim 17 Dec 2026): a milestone under each trended Project named with
-  "project" or "contract" and "finish", in the baseline (BL01). The app stops a Publish without it (tbrunp
+  "finish" and "project" / "proj" or "contract" / "cont" (Jim, 26 Dec 2026), any date, in the baseline (BL01), found by its
+  parent link (`isUnderProject`), not `tbHierarchyOrder`. The app stops a Publish without it (tbrunp
   `trendPublishGate`); nothing locks it. Capture adds `finish_milestone_*` and `bars_after_finish` to each Project row
   (`findFinishMilestone` in `lib/trend/fields.js`; the latest one wins; a milestone's date is its start). The Earned Value
   report plans to its baseline date and uses its date as the forecast finish (`finishSource`); without it the Project

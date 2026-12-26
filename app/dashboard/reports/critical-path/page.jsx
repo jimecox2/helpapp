@@ -108,7 +108,7 @@ const CriticalPathPage = () => {
       {withoutFinish.length > 0 && (
         <p className="mb-2.5 rounded border border-amber-300 bg-amber-50 px-2.5 py-2 text-sm text-amber-900">
           ⚠ {withoutFinish.map(p => p.tbName).join(', ')}: no Project Finish milestone, so the Project finish date is used instead. Add a milestone
-          named, for example, &quot;Project Finish&quot; or &quot;Contract Finish&quot; on the last date of the Project.
+          named, for example, &quot;Project Finish&quot; or &quot;Contract Finish&quot;.
         </p>
       )}
       <ReportTable columns={PROJECT_COLUMNS} empty="No Projects with Tasks or Milestones to analyse." rows={projects.map(p => ({

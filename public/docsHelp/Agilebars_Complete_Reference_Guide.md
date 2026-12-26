@@ -8425,11 +8425,12 @@ A project's trend history follows its **Project Number** (the Project Number fie
 
 #### The Project Finish Milestone
 
-Every Project you trend also needs a **Project Finish milestone**: a milestone (L4) anywhere under the Project whose name holds *Project* or *Contract* and *Finish*, for example *Project Finish* or *Contract Finish*. Put it on the last date of the Project and **include it in the baseline** (baseline the Project after adding it).
+Every Project you trend also needs a **Project Finish milestone**: a milestone (L4) anywhere under the Project whose name holds *Finish* and *Project* (or *Proj*) or *Contract* (or *Cont*), in any order, for example *Project Finish*, *Contract Finish*, *Project Finish Milestone* or *Proj Finish MS Cont*. Its date may be before, on or after the finish of the Project bar. **Include it in the baseline** (baseline the Project after adding it).
 
 - If a Project has no such milestone, or it is not in the active baseline (BL01), **Publish stops** and the message says what to add. Nothing is published until it is fixed.
+- The milestone must be **under the Project**: drop it on the Project (L2) or a Sub-Project (L3) bar. If the message says a milestone is not under any Project, drag it onto its Project bar, then baseline the Project again.
 - The milestone is not locked: move it like any other milestone as the plan changes. Each snapshot keeps its date, its baseline date and how many work days it has slipped.
-- If several milestones match, the latest one counts. No bar should finish after it; the capture popup shows the finish date and counts any bars that do.
+- If several milestones match, the latest one counts. The capture popup shows its date and counts any bars that finish after it, for your information.
 - It is the Project's finish everywhere: the **Earned Value** report plans to its baseline date and shows its current date as the forecast finish, and **Critical Path Analysis** (in the app, Report Menu → Project) measures float against it and walks the longest path back from it. Without it, both use the Project bar's finish and show a warning.
 
 #### Turning Capture On for a Pubset

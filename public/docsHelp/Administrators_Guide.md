@@ -1002,7 +1002,7 @@ capture also keeps each Project's baseline history (BL01 and earlier: set on, by
 (`tbMDProjectNumber`, e.g. PNX001), not the pubset: behind the scenes the key is Customer ID + Project Number. With
 Trend ticked, the app stops a Publish while a Project has no number or two share one, and locks the numbers on the
 forms (an Administrator unlocks one on the Publishing page). From layout 5 each Project also needs a **Project Finish
-milestone** (a milestone named with "project" or "contract" and "finish", in the baseline); the app stops a Publish
+milestone** (a milestone named with "finish" and "project" or "contract", in the baseline); the app stops a Publish
 without one, and each snapshot keeps its date, baseline date and slip. User side: [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends).
 Full server steps: tbown guide, section 20.
 
