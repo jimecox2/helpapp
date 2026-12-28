@@ -1508,6 +1508,15 @@ The Filter Menu is derived from the underlying hierarchical data. Each row is a 
 
 The menu renders three levels: L1 (brown bars), L2 (green bars), and L3 (orange bars). Agilebars renders one level: Project. When a level is clicked, a filter is applied. The selected level is saved so that when the user returns it will show the filter menu and the filtered project by default.
 
+Each row shows its name and, on L2 and L3 rows, the Project Number beside it. An L3 row without its own Project Number shows the number of its Project.
+
+- **Open and close rows:** click the arrow at the left of a row to show or hide the rows under it: L1 opens to its L2 rows, L2 to its L3 rows. The arrow does not change the canvas.
+- **Filter the canvas:** click the name of a row, as before.
+- **Find a row:** type part of a name or a Project Number in the box at the top. Only the matching rows and the rows above them are shown. Clear the box to see the full list again.
+- **Long lists:** when the menu holds more than 30 rows it opens with the L1 rows only. The list scrolls, while the title and the filter box stay in place. Drag the menu by its title bar to move it.
+
+Agilebars has one level, so it shows no arrows.
+
 #### Main Filter Panel
 The Main Filter Panel helps users refine and focus on specific projects and tasks based on freeform search or metadata picklists.
 
