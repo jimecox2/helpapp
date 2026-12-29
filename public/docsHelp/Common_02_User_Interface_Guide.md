@@ -413,7 +413,7 @@ Sometimes you may want a full browser page reload if the page seems to be render
 * Use the standard browser page reload that is available on all browsers, typically located to the left of the URL (e.g., tb.timebars.com)
 
 ### Recalculate All System Generated Data
-The System can perform a complete recalculation: hours/cost rollup, updates L1 to L5 hierarchy names, hierarchy numbers (WBS), and re-populates the tbMDJoined data store if you notice data anomalies.
+The System can perform a complete recalculation: every bar is checked against the report date, then hours/cost rollup, updates L1 to L5 hierarchy names, hierarchy numbers (WBS), and re-populates the tbMDJoined data store if you notice data anomalies.
 
 * Right click on Canvas > Recalculate All
 * There are other Recalculate All buttons, such as on the Reports Page, to ensure that the system data has complete and updated information

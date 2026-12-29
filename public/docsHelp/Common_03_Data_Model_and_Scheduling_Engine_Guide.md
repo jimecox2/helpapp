@@ -307,11 +307,11 @@ by the scheduling engine directly.
 
 **A new allocation is calculated as soon as you drop it** (29 Dec 2026). Its hours, cost, actuals and
 remaining are worked out against the report date, and the totals of its task, sub-project, project and
-portfolio follow at once. There is no need to move the bar or run **Recalc to Report Date**.
+portfolio follow at once. There is no need to move the bar or recalculate.
 
 **A milestone is one date.** Its finish is always its start and its duration is 0. A milestone saved
 earlier with two dates is corrected when it is moved, when the report date changes, or when you run
-**Recalc to Report Date**. **Recalculate All** does not change dates, so it does not correct it.
+**Recalculate All**.
 
 ### Input: Pixels to Days
 
@@ -511,7 +511,10 @@ matters because data arrives from three directions — typed in the app, generat
 synced from a workbook — and only the first of those keeps the derived fields current as
 it goes.
 
-It runs in this order, and the order is the point: each step feeds the next.
+It runs in this order, and the order is the point: each step feeds the next. First, every bar is checked against
+the **report date**, as when you change the report date: actual dates, progress and remaining values are brought
+up to date, and a milestone with two dates gets one. In Agilebars this happens only when *Use Status Date* is
+Yes, and cards then move to the lane that fits their dates (Backlog cards stay). Then:
 
 | # | Step | What it fixes |
 |---|---|---|
@@ -530,9 +533,8 @@ second time; every step is idempotent.
 > behind the charts and grids are rebuilt separately, so a resource chart that looks stale
 > after a Recalculate All needs its own refresh rather than another run of this.
 
-> **Recalculate All does not run the scheduling engine.** It never changes dates, or the hours and cost of
-> an allocation. **Recalc to Report Date** (right-click the canvas) does: it checks every bar against
-> the report date, then runs everything above. It also runs by itself when you change the report date.
+> **There is no separate Recalc to Report Date link any more** (29 Dec 2026). Recalculate All does its work, and
+> so does changing the report date. Bars are not rescheduled: start and finish dates stay where you put them.
 
 ## 10. Values the Code Depends On
 
