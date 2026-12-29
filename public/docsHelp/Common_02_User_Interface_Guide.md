@@ -703,7 +703,7 @@ If the checkbox is unchecked, this Timebar and any child Timebars without an exi
 
 ## How to Delete Bars
 
-To delete a bar, **drag and drop it onto the Trash Can** located on the **left side of the Canvas**. This will remove the bar along with all of its child bars.
+To delete a bar, **drag and drop it onto the Trash Can** located on the **left side of the Canvas**. This will remove the bar along with all of its child bars. The totals of the bars above are updated at once, and a task that loses its only allocation goes to 0 hours and cost.
 
 When a bar is dragged, the Edit Menu shows automatically, allowing you to delete one bar at a time or the dropped bar and all child bars, one level below. For example if you delete a Task, the Allocations will be deleted also, if you wish to delete just the Task and keep the Allocations, drop the bar on the Delete One pad.
 

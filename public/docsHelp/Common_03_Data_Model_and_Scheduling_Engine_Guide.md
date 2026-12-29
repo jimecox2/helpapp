@@ -313,6 +313,31 @@ portfolio follow at once. There is no need to move the bar or recalculate.
 earlier with two dates is corrected when it is moved, when the report date changes, or when you run
 **Recalculate All**.
 
+### What Is Updated After Each Action
+
+In Timebars and Costbars every action leaves the bars and the totals above them up to date (29 Dec 2026). You do not
+need Recalculate All after working on the canvas.
+
+| You do this | What is updated, without another click |
+|---|---|
+| Drag or resize a bar | The bar, the bars that move with it, and about a second later the totals above every one of them. A redraw or page reload in between does not lose it |
+| Drop a new allocation | Its hours and cost, and the totals above it |
+| Change hours, cost or % allocated on a form | The bar, then the totals above it |
+| Make a task shorter | Its allocations that have not started and end after the new finish are shortened with it, with their hours and cost. Allocations already started stay as they are |
+| Delete a bar | Everything below it goes too, and the totals and WBS order of what is left are updated |
+| Drop a bar on another parent | The totals of the old and the new parent, the L1 to L5 names and the WBS order |
+| Change the report date | Every bar, then a full recalculation |
+| Change a pay rate in the Resource Pool | You are asked whether to use it for the work that remains (see below) |
+| Import a file of bars, metadata, baselines or settings, or a full backup | The report-date check and a full recalculation, before the import says it is done |
+
+**A bar that loses its last child goes to 0 hours and cost.** Those numbers were the child's, not typed by hand.
+For example, deleting the only allocation of a task clears the task. Planned (budget) hours and cost stay.
+
+**A new pay rate never changes actual cost.** When you save a new rate for a person who has open allocations, the app asks
+first. *Use the new rate* applies it to work that has not been done yet: an allocation that has not started takes the new
+rate, and one in progress is split at the report date, with the worked part at the old rate and a new allocation for the
+rest. *Keep the old rate* leaves the allocations alone. A rate changed in the spreadsheet does not ask.
+
 ### Input: Pixels to Days
 
 The entry point is `prepForDateHoursCostCalculator()`, which converts the pixel offset of the drag (`leftDiff` for a move, `resizeDelta` for a resize) into days using the current timescale pixel factor (`tsPxFactor`, set per the weekly or monthly view). This produces `daysdiffS` (start shift) and `daysdiffF` (finish shift), which are passed to `dateHoursCostCalculator()`.
@@ -525,8 +550,8 @@ Yes, and cards then move to the lane that fits their dates (Backlog cards stay).
 | 5 | **Grouping fill-down** | empty grouping fields inherit the nearest tagged ancestor's value, so reports do not group everything as untagged. Runs after the ordering is fresh and before the rebuild below, so the joined rows carry the filled values |
 | 6 | **Joined table rebuild** | rebuilds `tbMdJoined`, the cached join of bars and metadata that every report reads |
 
-**Run it after** any spreadsheet import, any AI generation, and any bulk edit — and before
-publishing, exporting, or trusting a portfolio total. Running it twice changes nothing the
+**Run it after** any AI generation and any bulk edit, and before exporting or trusting a portfolio total.
+An import runs it for you, and Publish waits for it to finish. Running it twice changes nothing the
 second time; every step is idempotent.
 
 > **Resource calculations are not part of this.** The weekly resource demand figures

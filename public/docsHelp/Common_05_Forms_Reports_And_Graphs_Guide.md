@@ -683,8 +683,8 @@ Learn more in the [Cloud Publishing Guide](Common_07_Cloud_Publishing_Guide.md).
 
 ## 8. Tips
 
-1. **Recalculate before grouping.** Run Recalculate All after any spreadsheet import, so
-   grouping fields are filled down before you group or filter on them
+1. **Recalculate before grouping.** A file import does it for you. After other
+   changes run Recalculate All, so grouping fields are filled down before you group or filter on them
 2. **Tag once, report twice.** `Key Risks` and `Key Deliverables` feed both the Project
    Charter and the Portfolio Status and Balancing Report — tag a row once and it appears
    in both

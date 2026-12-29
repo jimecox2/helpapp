@@ -289,7 +289,7 @@ Cost = Calculated Hours × Pay Rate
 ```
 
 - **Pay Rate** comes from the Resource Pool (set per resource in the Resources spreadsheet tab)
-- Costs update automatically when hours or pay rates change
+- Costs update automatically when hours change. When you save a new pay rate in the Resource Pool, the app asks whether to use it for the work that remains; actual cost does not change
 - Supports planned, forecast, and actual cost tracking
 
 ### **Reviewing Dates, Hours, and Costs**
