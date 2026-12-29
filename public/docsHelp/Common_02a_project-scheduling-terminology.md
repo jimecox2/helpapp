@@ -275,7 +275,8 @@ The date a status is taken as at, also called the status date. It is what makes
 a progress report reproducible: asked again next month, the same question about
 the same date gives the same answer. Scheduling engines compare work against the
 report date rather than against today, which is why setting it before recording
-progress matters.
+progress matters. In Timebars it means the evening of that day: work that finishes on
+the report date is complete.
 
 ## Resource Levelling
 

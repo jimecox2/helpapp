@@ -326,7 +326,7 @@ L3---Resource Allocation
 **Adjusting the Time Scale Start, Report Date**
 The timescale must always start on a Monday so that the scheduling engine has a work week reference point. The Report Date is one of the most important settings for the automatic cost, hours and date calculations to be accurate. It must be set to a work week day, not a weekend to improve accuracy. When you change the Time Scale Start, Report Date, the settings stored in IndexedDB and reused when the page loads.
 
-The general rule is that if a bar is visually behind the Report Date line on the Timescale canvas, it will automatically set actual dates, costs and hours based on the configurations. You will learn about how to configure this later.
+The Report Date means the **evening** of that day: a bar that finishes on it is complete, and a bar that starts on it has one day done. The Report Date line is drawn at the start of the day, so the work of the report date itself is the one day to the right of the line. A bar that finishes on or before the Report Date automatically gets its actual dates, costs and hours based on the configurations. You will learn about how to configure this later.
 
 **Show Baseline, Ghost and Visible Levels**
 Show Baseline Bars: Yes/No - If the user has set a baseline and this value is set to Yes, it will show Baseline Bars on the Canvas as thin bars below each timebar
@@ -588,7 +588,8 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 
 - **Codes:** the second line of a bar, for example `L3:FFWBN_100 ^FFWBN_10`, is its level, its ID and, after the `^`, the ID of its parent bar. Hold the pointer over the line and the first line of the hover text explains it.
 - **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar, up to 20 characters, on the Weekly timescale and on Monthly at 5x zoom. On Monthly at a lower zoom, and in Agilebars, it is cut at the end of the bar. The hover text shows it in full.
-- **Short bars:** a bar can be as short as one day. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
+- **Moving a bar** keeps its duration in work days; the finish goes around weekends and holidays. Only a resize changes the duration.
+- **Short bars:** a bar can be as short as one day: it starts and finishes on the same day and is one day wide. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
 - **Links between tasks:** drag a task onto the right-hand end of another task to make it follow that task. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
 
 ## Back to the Canvas
@@ -611,7 +612,7 @@ Right-click anywhere on the Canvas to bring up the Shortcut Menu for quick acces
 In software development, "dark mode" and "light mode" refer to two different color schemes or visual styles that can be applied to user interfaces. 1. Dark Mode: Dark mode, also known as night mode or dark theme, is a design option where the user interface predominantly uses dark or black backgrounds with lighter text and elements. This color scheme is intended to reduce the amount of light emitted by the screen, making it more comfortable to view in low-light environments. Dark mode is often preferred by users who find it easier on the eyes or who want to reduce eye strain, particularly in dimly lit conditions. 2. Light Mode: Light mode, on the other hand, is the default or traditional design option in many software applications. In light mode, the user interface typically uses light or white backgrounds with darker text and elements. This color scheme is more reminiscent of the classic paper-like appearance and is often the default choice for readability in well-lit environments. The choice between dark mode and light mode is largely a matter of personal preference and user experience. Some individuals may find dark mode more visually appealing or less intrusive, while others may prefer the traditional light mode. Many software applications and operating systems now provide the option to switch between these modes to accommodate different user preferences and environments.
 
 ## Creating Relationships between Tasks
-To create relationships between Tasks, this tells the scheduling engine to reschedule the successor bar as well, by the same amount of time. Te create a relationship drag a task by grabbing the beginning of it and dragging it over the ending of the target bar and droppin it as shown below.
+To create relationships between Tasks, this tells the scheduling engine to reschedule the successor bar as well, by the same number of work days. To create a relationship drag a task by grabbing the beginning of it and dragging it over the ending of the target bar and droppin it as shown below.
 
 ## Show/Hide Hierarchy Lines
 To show the hierarchy lines on the Canvas:

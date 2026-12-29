@@ -338,9 +338,30 @@ first. *Use the new rate* applies it to work that has not been done yet: an allo
 rate, and one in progress is split at the report date, with the worked part at the old rate and a new allocation for the
 rest. *Keep the old rate* leaves the allocations alone. A rate changed in the spreadsheet does not ask.
 
-### Input: Pixels to Days
+### Moving and Resizing: Working Days
 
-The entry point is `prepForDateHoursCostCalculator()`, which converts the pixel offset of the drag (`leftDiff` for a move, `resizeDelta` for a resize) into days using the current timescale pixel factor (`tsPxFactor`, set per the weekly or monthly view). This produces `daysdiffS` (start shift) and `daysdiffF` (finish shift), which are passed to `dateHoursCostCalculator()`.
+**The dates drive the duration, and the duration drives the rest** (hours, cost and percent complete). In all three
+products a move and a resize follow these rules (29 Dec 2026):
+
+- **A move keeps the duration in work days.** The finish goes around weekends and holidays. A 10 day bar moved
+  over a holiday finishes one work day later and is still 10 days long.
+- **Only a resize changes the duration.**
+- **Every bar that moves along moves by the same number of work days** and keeps its own duration: the bars under it, and
+  the tasks linked after it. In Agilebars, only the bars under a Project move with it.
+- **A bar dropped on a weekend or a holiday starts on the next work day.**
+- **A bar covers its finish day.** A one-day bar starts and finishes on the same day and is one day wide. A bar from
+  1 to 2 March has a duration of 2 and is two days wide.
+
+Which bars keep their dates in Timebars and Costbars when another bar moves:
+
+| Bar | What happens |
+|---|---|
+| Pinned, under a Project or Sub-Project that moves | Stays, with its allocations |
+| Pinned, linked after a task that moves | Stays |
+| Linked after a task that moves, but already started or finished | Stays. Actual dates are history |
+| Linked after a task inside a Project or Sub-Project that moves, but outside it | Follows |
+
+Dragging on the canvas, the bulk moves and AI Do all use this one engine, so they give the same dates.
 
 ### Scenario Detection
 
@@ -348,11 +369,13 @@ The engine reads the allocation's `tbStart` and `tbFinish` dates, converts them 
 
 | Condition | Scenario |
 |-----------|----------|
-| `dStart < statusDate` AND `dFinish >= statusDate` | **In Progress** |
-| `dStart < statusDate` AND `dFinish < statusDate` | **Completed** |
-| `dStart >= statusDate` | **Not Started** |
+| `dStart <= statusDate` AND `dFinish > statusDate` | **In Progress** |
+| `dFinish <= statusDate` | **Completed** |
+| `dStart > statusDate` | **Not Started** |
 
-A bar that finishes exactly on the report date is in progress. Work days leave out weekends and the
+**The report date means the evening of that day** (29 Dec 2026). A bar that finishes on the report date is complete, and a bar
+that starts on it has one day done. The Report Date line on the canvas is drawn at the start of the day, so the work of
+the report date itself is the one day to the right of the line. Work days leave out weekends and the
 Standard Holidays in all three scenarios. The drag, the resize, the allocation form, the report-date
 sweep and AI Do all use the same engine core (`tbschedulingengineCore.js`), so they always give the same
 numbers. Cost is always priced from the work just worked out, never from the value stored before.
@@ -388,7 +411,7 @@ tbPercentComplete  = tbAWork / tbWork × 100
 
 ### Scenario 2 — Completed
 
-The entire bar sits before the status date. The allocation is 100% done.
+The bar finishes on or before the status date. The allocation is 100% done.
 
 ```
 tbAStart           = dStart (formatted DD-MMM-YYYY)
@@ -407,7 +430,7 @@ tbPercentComplete  = 100
 
 ### Scenario 3 — Not Started
 
-The bar's start date is on or after the status date. No actual progress exists.
+The bar's start date is after the status date. No actual progress exists.
 
 ```
 tbAStart           = "" (not started)
@@ -444,7 +467,7 @@ that changes how an allocation's hours are worked out. It has three inputs:
 | Hours to go | `tbWorkRemaining` + `tbSchEngOverride = "Overridden"` | Locks the hours still to go; total = actual + hours to go |
 
 Total hours = hours a day × the **whole** duration in work days; actual hours = hours a day × the work
-days from the start to the report date; cost = hours × pay rate. Each change is saved at once and the
+days from the start up to and including the report date; cost = hours × pay rate. Each change is saved at once and the
 bar's work, cost and % are recalculated and rolled up. Changing the workday or % allocated on an
 in-progress allocation also changes the hours already worked, because the rate applies to the whole bar.
 Hours to go is the input that keeps them.
@@ -493,7 +516,7 @@ Traditional project scheduling tools support four dependency relationship types:
 
 Only **Finish-to-Start** relationships are supported, with the option to apply a **positive lag** (a gap between the predecessor finishing and the successor starting) or a **negative lag** (which effectively approximates a Start-to-Start with overlap, allowing the successor to begin before its predecessor finishes). Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
 
-When a **Task** is dragged on the timescale, the engine automatically cascades the move to any successor Tasks linked to it via `tbPredecessor`, recursively cascading through the full chain. A successor Task that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority over the cascade. This cascade is **limited to Tasks only** — dragging a Project bar does not trigger a cascade to linked successor Projects. The predecessor connector line will display on Project bars as a visual reference, but Project-level predecessors must be manually rescheduled.
+When a **Task** is dragged on the timescale, the engine automatically cascades the move to any successor Tasks linked to it via `tbPredecessor`, recursively cascading through the full chain. Each successor moves by the same number of work days and keeps its own duration, so a gap or an overlap you made stays. A successor Task that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority over the cascade. A successor that has started or finished stays too. This cascade is **limited to Tasks only** — dragging a Project bar does not trigger a cascade to linked successor Projects. The predecessor connector line will display on Project bars as a visual reference, but Project-level predecessors must be manually rescheduled.
 
 This approach is intentionally described as **Scheduling Light** — enough dependency structure to communicate sequence and intent clearly on the timescale and in reports, without requiring teams to manage the complexity of a fully automated predecessor network across all levels of the hierarchy.
 
@@ -876,8 +899,8 @@ follows one rule, decided by what sits beneath it:
 | **R** Rollup | Any row with child Tasks or Sub-Projects | The rollup of its children | Dates only |
 | **K** Milestone | Milestone, Gate | None | Its date, and done |
 
-- AI Do moves bars with the same cascade as a drag: a moved bar takes its children with it, a moved Task
-  moves its linked successors (Pinned successors keep their dates), and a resized Task trims or stretches
+- AI Do moves bars with the same engine as a drag: by work days, keeping each duration. A moved bar takes its children with it, a moved Task
+  moves its linked successors (Pinned bars and successors that have started keep their dates), and a resized Task trims or stretches
   the allocations that ended with it.
 - On a mode M row, more hours never raises cost (there is no pay rate below an allocation); AI Do warns
   that cost did not change. A % alone does not move the dates.

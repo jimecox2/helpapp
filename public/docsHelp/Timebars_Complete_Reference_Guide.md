@@ -254,13 +254,22 @@ The system automatically enforces hierarchy rules:
 
 Timebars uses a sophisticated scheduling engine that distinguishes itself from Agilebars through its unique approach to calculating dates, durations, hours, costs, and percent complete.
 
+#### **Moving and Resizing Bars**
+
+- **A move keeps the duration in work days.** The finish goes around weekends and holidays. Only a resize changes the duration.
+- **A one-day bar** starts and finishes on the same day and is one day wide. 1 to 2 March is a duration of 2.
+- **A bar dropped on a weekend or a holiday** starts on the next work day.
+- **Linked tasks and the bars below** move by the same number of work days. Pinned bars keep their dates.
+
+The full rules are in the [Data Model and Scheduling Engine Guide](https://help.timebars.com/common-03-data-model-and-scheduling-engine-guide#moving-and-resizing-working-days).
+
 #### **How the Scheduling Engine Works**
 
-The engine behavior changes based on a task's position relative to the **Report Date** (today's date or a baseline date you set):
+The engine behavior changes based on a task's position relative to the **Report Date** (today's date or a baseline date you set). The Report Date means the **evening** of that day: work on that day is done.
 
 ##### **1. Future Tasks (Start Date > Report Date)**
 
-**When:** You move or resize a bar that starts to the right of the Report Date
+**When:** You move or resize a bar that starts after the Report Date
 
 **Calculations:**
 - Computes **forecast dates** (start and finish)
@@ -272,21 +281,21 @@ The engine behavior changes based on a task's position relative to the **Report 
 
 ##### **2. In-Progress Tasks (Task Straddles Report Date)**
 
-**When:** You move a bar so it straddles the Report Date (starts before, finishes after)
+**When:** You move a bar so it straddles the Report Date (starts on or before it, finishes after it)
 
 **Calculations:**
 - **Start date** becomes an **actual date** (locked in the past)
 - **Finish date** remains a **forecast date** (still in the future)
 - Calculates **remaining duration** from Report Date to finish
-- Calculates **actual work** (hours consumed before Report Date)
-- Calculates **actual cost** (costs incurred before Report Date)
+- Calculates **actual work** (hours consumed up to and including the Report Date)
+- Calculates **actual cost** (costs incurred up to and including the Report Date)
 - Calculates **percentage completion** based on actual vs. total work
 
 **Use Case:** Tracking active tasks
 
-##### **3. Completed Tasks (Finish Date < Report Date)**
+##### **3. Completed Tasks (Finish Date on or before the Report Date)**
 
-**When:** You move a bar so its finish is before the Report Date
+**When:** You move a bar so its finish is on or before the Report Date
 
 **Calculations:**
 - **Start and finish dates** become **actual dates**
@@ -1036,7 +1045,7 @@ Timebars shares many features with Agilebars and Costbars. For guidance on these
 |---------------|------------|-------------|----------|-------------|------------|
 | Future (all dates > Report Date) | Forecast | Forecast | Forecast | Forecast | N/A |
 | In Progress (straddles Report Date) | Actual | Forecast | Remaining | Actual + Forecast | Calculated |
-| Completed (all dates < Report Date) | Actual | Actual | 0 (complete) | Actual | 100% |
+| Completed (finish on or before Report Date) | Actual | Actual | 0 (complete) | Actual | 100% |
 
 #### **Resource Allocator Actions**
 
@@ -1287,7 +1296,7 @@ L3---Resource Allocation
 **Adjusting the Time Scale Start, Report Date**
 The timescale must always start on a Monday so that the scheduling engine has a work week reference point. The Report Date is one of the most important settings for the automatic cost, hours and date calculations to be accurate. It must be set to a work week day, not a weekend to improve accuracy. When you change the Time Scale Start, Report Date, the settings stored in IndexedDB and reused when the page loads.
 
-The general rule is that if a bar is visually behind the Report Date line on the Timescale canvas, it will automatically set actual dates, costs and hours based on the configurations. You will learn about how to configure this later.
+The Report Date means the **evening** of that day: a bar that finishes on it is complete, and a bar that starts on it has one day done. The Report Date line is drawn at the start of the day, so the work of the report date itself is the one day to the right of the line. A bar that finishes on or before the Report Date automatically gets its actual dates, costs and hours based on the configurations. You will learn about how to configure this later.
 
 **Show Baseline, Ghost and Visible Levels**
 Show Baseline Bars: Yes/No - If the user has set a baseline and this value is set to Yes, it will show Baseline Bars on the Canvas as thin bars below each timebar
@@ -1549,7 +1558,8 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 
 - **Codes:** the second line of a bar, for example `L3:FFWBN_100 ^FFWBN_10`, is its level, its ID and, after the `^`, the ID of its parent bar. Hold the pointer over the line and the first line of the hover text explains it.
 - **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar, up to 20 characters, on the Weekly timescale and on Monthly at 5x zoom. On Monthly at a lower zoom, and in Agilebars, it is cut at the end of the bar. The hover text shows it in full.
-- **Short bars:** a bar can be as short as one day. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
+- **Moving a bar** keeps its duration in work days; the finish goes around weekends and holidays. Only a resize changes the duration.
+- **Short bars:** a bar can be as short as one day: it starts and finishes on the same day and is one day wide. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
 - **Links between tasks:** drag a task onto the right-hand end of another task to make it follow that task. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
 
 ### Back to the Canvas
@@ -1572,7 +1582,7 @@ Right-click anywhere on the Canvas to bring up the Shortcut Menu for quick acces
 In software development, "dark mode" and "light mode" refer to two different color schemes or visual styles that can be applied to user interfaces. 1. Dark Mode: Dark mode, also known as night mode or dark theme, is a design option where the user interface predominantly uses dark or black backgrounds with lighter text and elements. This color scheme is intended to reduce the amount of light emitted by the screen, making it more comfortable to view in low-light environments. Dark mode is often preferred by users who find it easier on the eyes or who want to reduce eye strain, particularly in dimly lit conditions. 2. Light Mode: Light mode, on the other hand, is the default or traditional design option in many software applications. In light mode, the user interface typically uses light or white backgrounds with darker text and elements. This color scheme is more reminiscent of the classic paper-like appearance and is often the default choice for readability in well-lit environments. The choice between dark mode and light mode is largely a matter of personal preference and user experience. Some individuals may find dark mode more visually appealing or less intrusive, while others may prefer the traditional light mode. Many software applications and operating systems now provide the option to switch between these modes to accommodate different user preferences and environments.
 
 ### Creating Relationships between Tasks
-To create relationships between Tasks, this tells the scheduling engine to reschedule the successor bar as well, by the same amount of time. Te create a relationship drag a task by grabbing the beginning of it and dragging it over the ending of the target bar and droppin it as shown below.
+To create relationships between Tasks, this tells the scheduling engine to reschedule the successor bar as well, by the same number of work days. To create a relationship drag a task by grabbing the beginning of it and dragging it over the ending of the target bar and droppin it as shown below.
 
 ### Show/Hide Hierarchy Lines
 To show the hierarchy lines on the Canvas:
@@ -2098,7 +2108,8 @@ The date a status is taken as at, also called the status date. It is what makes
 a progress report reproducible: asked again next month, the same question about
 the same date gives the same answer. Scheduling engines compare work against the
 report date rather than against today, which is why setting it before recording
-progress matters.
+progress matters. In Timebars it means the evening of that day: work that finishes on
+the report date is complete.
 
 ### Resource Levelling
 
@@ -2539,9 +2550,30 @@ first. *Use the new rate* applies it to work that has not been done yet: an allo
 rate, and one in progress is split at the report date, with the worked part at the old rate and a new allocation for the
 rest. *Keep the old rate* leaves the allocations alone. A rate changed in the spreadsheet does not ask.
 
-#### Input: Pixels to Days
+#### Moving and Resizing: Working Days
 
-The entry point is `prepForDateHoursCostCalculator()`, which converts the pixel offset of the drag (`leftDiff` for a move, `resizeDelta` for a resize) into days using the current timescale pixel factor (`tsPxFactor`, set per the weekly or monthly view). This produces `daysdiffS` (start shift) and `daysdiffF` (finish shift), which are passed to `dateHoursCostCalculator()`.
+**The dates drive the duration, and the duration drives the rest** (hours, cost and percent complete). In all three
+products a move and a resize follow these rules (29 Dec 2026):
+
+- **A move keeps the duration in work days.** The finish goes around weekends and holidays. A 10 day bar moved
+  over a holiday finishes one work day later and is still 10 days long.
+- **Only a resize changes the duration.**
+- **Every bar that moves along moves by the same number of work days** and keeps its own duration: the bars under it, and
+  the tasks linked after it. In Agilebars, only the bars under a Project move with it.
+- **A bar dropped on a weekend or a holiday starts on the next work day.**
+- **A bar covers its finish day.** A one-day bar starts and finishes on the same day and is one day wide. A bar from
+  1 to 2 March has a duration of 2 and is two days wide.
+
+Which bars keep their dates in Timebars and Costbars when another bar moves:
+
+| Bar | What happens |
+|---|---|
+| Pinned, under a Project or Sub-Project that moves | Stays, with its allocations |
+| Pinned, linked after a task that moves | Stays |
+| Linked after a task that moves, but already started or finished | Stays. Actual dates are history |
+| Linked after a task inside a Project or Sub-Project that moves, but outside it | Follows |
+
+Dragging on the canvas, the bulk moves and AI Do all use this one engine, so they give the same dates.
 
 #### Scenario Detection
 
@@ -2549,11 +2581,13 @@ The engine reads the allocation's `tbStart` and `tbFinish` dates, converts them 
 
 | Condition | Scenario |
 |-----------|----------|
-| `dStart < statusDate` AND `dFinish >= statusDate` | **In Progress** |
-| `dStart < statusDate` AND `dFinish < statusDate` | **Completed** |
-| `dStart >= statusDate` | **Not Started** |
+| `dStart <= statusDate` AND `dFinish > statusDate` | **In Progress** |
+| `dFinish <= statusDate` | **Completed** |
+| `dStart > statusDate` | **Not Started** |
 
-A bar that finishes exactly on the report date is in progress. Work days leave out weekends and the
+**The report date means the evening of that day** (29 Dec 2026). A bar that finishes on the report date is complete, and a bar
+that starts on it has one day done. The Report Date line on the canvas is drawn at the start of the day, so the work of
+the report date itself is the one day to the right of the line. Work days leave out weekends and the
 Standard Holidays in all three scenarios. The drag, the resize, the allocation form, the report-date
 sweep and AI Do all use the same engine core (`tbschedulingengineCore.js`), so they always give the same
 numbers. Cost is always priced from the work just worked out, never from the value stored before.
@@ -2589,7 +2623,7 @@ tbPercentComplete  = tbAWork / tbWork × 100
 
 #### Scenario 2 — Completed
 
-The entire bar sits before the status date. The allocation is 100% done.
+The bar finishes on or before the status date. The allocation is 100% done.
 
 ```
 tbAStart           = dStart (formatted DD-MMM-YYYY)
@@ -2608,7 +2642,7 @@ tbPercentComplete  = 100
 
 #### Scenario 3 — Not Started
 
-The bar's start date is on or after the status date. No actual progress exists.
+The bar's start date is after the status date. No actual progress exists.
 
 ```
 tbAStart           = "" (not started)
@@ -2645,7 +2679,7 @@ that changes how an allocation's hours are worked out. It has three inputs:
 | Hours to go | `tbWorkRemaining` + `tbSchEngOverride = "Overridden"` | Locks the hours still to go; total = actual + hours to go |
 
 Total hours = hours a day × the **whole** duration in work days; actual hours = hours a day × the work
-days from the start to the report date; cost = hours × pay rate. Each change is saved at once and the
+days from the start up to and including the report date; cost = hours × pay rate. Each change is saved at once and the
 bar's work, cost and % are recalculated and rolled up. Changing the workday or % allocated on an
 in-progress allocation also changes the hours already worked, because the rate applies to the whole bar.
 Hours to go is the input that keeps them.
@@ -2694,7 +2728,7 @@ Traditional project scheduling tools support four dependency relationship types:
 
 Only **Finish-to-Start** relationships are supported, with the option to apply a **positive lag** (a gap between the predecessor finishing and the successor starting) or a **negative lag** (which effectively approximates a Start-to-Start with overlap, allowing the successor to begin before its predecessor finishes). Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
 
-When a **Task** is dragged on the timescale, the engine automatically cascades the move to any successor Tasks linked to it via `tbPredecessor`, recursively cascading through the full chain. A successor Task that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority over the cascade. This cascade is **limited to Tasks only** — dragging a Project bar does not trigger a cascade to linked successor Projects. The predecessor connector line will display on Project bars as a visual reference, but Project-level predecessors must be manually rescheduled.
+When a **Task** is dragged on the timescale, the engine automatically cascades the move to any successor Tasks linked to it via `tbPredecessor`, recursively cascading through the full chain. Each successor moves by the same number of work days and keeps its own duration, so a gap or an overlap you made stays. A successor Task that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority over the cascade. A successor that has started or finished stays too. This cascade is **limited to Tasks only** — dragging a Project bar does not trigger a cascade to linked successor Projects. The predecessor connector line will display on Project bars as a visual reference, but Project-level predecessors must be manually rescheduled.
 
 This approach is intentionally described as **Scheduling Light** — enough dependency structure to communicate sequence and intent clearly on the timescale and in reports, without requiring teams to manage the complexity of a fully automated predecessor network across all levels of the hierarchy.
 
@@ -3077,8 +3111,8 @@ follows one rule, decided by what sits beneath it:
 | **R** Rollup | Any row with child Tasks or Sub-Projects | The rollup of its children | Dates only |
 | **K** Milestone | Milestone, Gate | None | Its date, and done |
 
-- AI Do moves bars with the same cascade as a drag: a moved bar takes its children with it, a moved Task
-  moves its linked successors (Pinned successors keep their dates), and a resized Task trims or stretches
+- AI Do moves bars with the same engine as a drag: by work days, keeping each duration. A moved bar takes its children with it, a moved Task
+  moves its linked successors (Pinned bars and successors that have started keep their dates), and a resized Task trims or stretches
   the allocations that ended with it.
 - On a mode M row, more hours never raises cost (there is no pay rate below an allocation); AI Do warns
   that cost did not change. A % alone does not move the dates.
@@ -7088,9 +7122,10 @@ bar that the app uses. The full engine rules are in the
 
 What this means in practice:
 
-- **Dates are set against the report date.** A bar that finishes before the report date is complete
-  (100 %, actual finish set). A bar that spans the report date is in progress (actual start set). A bar
-  that starts on or after the report date has not started.
+- **Dates are set against the report date.** The report date means the evening of that day. A bar
+  that finishes on or before it is complete (100 %, actual finish set). A bar that starts on or before it and
+  finishes later is in progress (actual start set). A bar that starts after it has not started.
+- **A move keeps the duration.** Bars move by work days, around weekends and holidays, exactly like a drag.
 - **On a row with no children, more hours never raises cost.** There is no pay rate below an allocation,
   so AI Do changes the hours and tells you the cost did not change, with its current value.
 - **A row with no children that is in progress keeps its actuals when its finish moves.** The hours and

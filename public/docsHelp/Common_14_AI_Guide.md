@@ -113,9 +113,10 @@ bar that the app uses. The full engine rules are in the
 
 What this means in practice:
 
-- **Dates are set against the report date.** A bar that finishes before the report date is complete
-  (100 %, actual finish set). A bar that spans the report date is in progress (actual start set). A bar
-  that starts on or after the report date has not started.
+- **Dates are set against the report date.** The report date means the evening of that day. A bar
+  that finishes on or before it is complete (100 %, actual finish set). A bar that starts on or before it and
+  finishes later is in progress (actual start set). A bar that starts after it has not started.
+- **A move keeps the duration.** Bars move by work days, around weekends and holidays, exactly like a drag.
 - **On a row with no children, more hours never raises cost.** There is no pay rate below an allocation,
   so AI Do changes the hours and tells you the cost did not change, with its current value.
 - **A row with no children that is in progress keeps its actuals when its finish moves.** The hours and

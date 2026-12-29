@@ -209,13 +209,22 @@ The system automatically enforces hierarchy rules:
 
 Timebars uses a sophisticated scheduling engine that distinguishes itself from Agilebars through its unique approach to calculating dates, durations, hours, costs, and percent complete.
 
+### **Moving and Resizing Bars**
+
+- **A move keeps the duration in work days.** The finish goes around weekends and holidays. Only a resize changes the duration.
+- **A one-day bar** starts and finishes on the same day and is one day wide. 1 to 2 March is a duration of 2.
+- **A bar dropped on a weekend or a holiday** starts on the next work day.
+- **Linked tasks and the bars below** move by the same number of work days. Pinned bars keep their dates.
+
+The full rules are in the [Data Model and Scheduling Engine Guide](Common_03_Data_Model_and_Scheduling_Engine_Guide.md#moving-and-resizing-working-days).
+
 ### **How the Scheduling Engine Works**
 
-The engine behavior changes based on a task's position relative to the **Report Date** (today's date or a baseline date you set):
+The engine behavior changes based on a task's position relative to the **Report Date** (today's date or a baseline date you set). The Report Date means the **evening** of that day: work on that day is done.
 
 #### **1. Future Tasks (Start Date > Report Date)**
 
-**When:** You move or resize a bar that starts to the right of the Report Date
+**When:** You move or resize a bar that starts after the Report Date
 
 **Calculations:**
 - Computes **forecast dates** (start and finish)
@@ -227,21 +236,21 @@ The engine behavior changes based on a task's position relative to the **Report 
 
 #### **2. In-Progress Tasks (Task Straddles Report Date)**
 
-**When:** You move a bar so it straddles the Report Date (starts before, finishes after)
+**When:** You move a bar so it straddles the Report Date (starts on or before it, finishes after it)
 
 **Calculations:**
 - **Start date** becomes an **actual date** (locked in the past)
 - **Finish date** remains a **forecast date** (still in the future)
 - Calculates **remaining duration** from Report Date to finish
-- Calculates **actual work** (hours consumed before Report Date)
-- Calculates **actual cost** (costs incurred before Report Date)
+- Calculates **actual work** (hours consumed up to and including the Report Date)
+- Calculates **actual cost** (costs incurred up to and including the Report Date)
 - Calculates **percentage completion** based on actual vs. total work
 
 **Use Case:** Tracking active tasks
 
-#### **3. Completed Tasks (Finish Date < Report Date)**
+#### **3. Completed Tasks (Finish Date on or before the Report Date)**
 
-**When:** You move a bar so its finish is before the Report Date
+**When:** You move a bar so its finish is on or before the Report Date
 
 **Calculations:**
 - **Start and finish dates** become **actual dates**
@@ -991,7 +1000,7 @@ Timebars shares many features with Agilebars and Costbars. For guidance on these
 |---------------|------------|-------------|----------|-------------|------------|
 | Future (all dates > Report Date) | Forecast | Forecast | Forecast | Forecast | N/A |
 | In Progress (straddles Report Date) | Actual | Forecast | Remaining | Actual + Forecast | Calculated |
-| Completed (all dates < Report Date) | Actual | Actual | 0 (complete) | Actual | 100% |
+| Completed (finish on or before Report Date) | Actual | Actual | 0 (complete) | Actual | 100% |
 
 ### **Resource Allocator Actions**
 
