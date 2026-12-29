@@ -1548,7 +1548,8 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 ### Reading the Bars
 
 - **Codes:** the second line of a bar, for example `L3:FFWBN_100 ^FFWBN_10`, is its level, its ID and, after the `^`, the ID of its parent bar. Hold the pointer over the line and the first line of the hover text explains it.
-- **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar. In Agilebars it is cut, because bars share a row; the hover text shows it in full.
+- **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar, up to 20 characters, on the Weekly timescale and on Monthly at 5x zoom. On Monthly at a lower zoom, and in Agilebars, it is cut at the end of the bar. The hover text shows it in full.
+- **Short bars:** a bar can be as short as one day. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
 - **Links between tasks:** drag a task onto the right-hand end of another task to make it follow that task. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
 
 ### Back to the Canvas
