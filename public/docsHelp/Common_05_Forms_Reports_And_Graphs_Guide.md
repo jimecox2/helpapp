@@ -75,7 +75,8 @@ to the Timebars Cloud Dashboard with one click.
 **General Tabular View**
 - Comprehensive data table displaying all projects, tasks, milestones, and allocations
 - Powerful search, filter, and sort capabilities across all fields
-- Multiple column presets available:
+- Opens with 12 **Main Columns** that fit a screen. Pick another set in **Columns** above the table; the app remembers it in this browser, and **Reset Filters** goes back to Main Columns
+- Column sets include:
   - Default Fields: Essential project information
   - Common Fields: Frequently accessed metadata
   - Notes & Descriptions: Detailed project narratives

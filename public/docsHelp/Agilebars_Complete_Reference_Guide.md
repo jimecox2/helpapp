@@ -1542,12 +1542,30 @@ Create new L1 Portfolios, L2 Projects, L3 Sub-projects, L4 Tasks and Milestones 
 
 Bars are created by drag and drop that forces the hierarchy of L1 to L5. When you drag the L2 Project Creator Bar, instructions pop up on the right. If an L1 exists, drop it on top to create and link the L2 bar. Or you can decide not to link it to the L1, this could be considered as a standalone project, not belonging to a Portfolio L1 bar if you choose.
 
-The Filter Menu will show it as such. We recommend always using an L1 bar as a scheduling best practice. L3 orange bars can only be created by dropping the Creator Bar on an L3 bar, dropping it anywhere else is not allowed and the user is notified. Task and Milestone Creator Bars can only be dropped on L2 or L3. Gate Notes can be dropped at any level, L1 to L5.
+The Filter Menu will show it as such. We recommend always using an L1 bar as a scheduling best practice. L3 orange bars can only be created by dropping the Creator Bar on an L2 bar (green). Task and Milestone Creator Bars can only be dropped on L2 or L3. Gate Notes can be dropped on L1, L2 or L3.
+
+While you drag a Creator Bar, the bars you can drop it on are outlined in yellow. If you drop it anywhere else, nothing is created and a message says where to drop it.
+
+A new milestone is placed on its own row below the bar you dropped it on. If it lands on a weekend it moves to Monday.
 
 #### Example in Agilebars
 
 - **Task bars** can only be created by **dropping the Task Creator Bar (blue) onto a Project Bar (green)**
 - Dropping the Task Creator Bar elsewhere will trigger a **user notification** and prevent the action
+
+### Reading the Bars
+
+- **Codes:** the second line of a bar, for example `L3:FFWBN_100 ^FFWBN_10`, is its level, its ID and, after the `^`, the ID of its parent bar. Hold the pointer over the line and the first line of the hover text explains it.
+- **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar. In Agilebars it is cut, because bars share a row; the hover text shows it in full.
+- **Links between tasks:** drag a task onto the right-hand end of another task to make it follow that task. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
+
+### Back to the Canvas
+
+While a report or a Gantt view is open, click **Back to canvas** beside the home icon in the black bar at the top.
+
+### Gantt Split View
+
+**Main Menu > Views > Gantt Split View** shows a table beside a Gantt chart. Above the chart, **Bar labels** shows the names beside the bars and **Links** shows the lines between linked tasks. A line is drawn only when both tasks are on screen, and the lines are not printed. The Gantt Report has the same two boxes.
 
 ### Filter Menu
 The filter allows the user to drill down into specific levels in the hierarchy. All products enforce a 5 tier hierarchy known as levels abbreviated like this: L1, L2, L3, L4 and L5. In the graphic above the pink FM tab, when its double clicked it opens the Filter Menu and the user can click to drill and filter. When they click, the “isFilteredFrom” value is stored in indexedDB, so the next page reload it will hit drawBarsFromP3Menu(isFilteredFrom, tbID) function more on this later. The graphic below shows the Filter Menu, it can only render L1, L2 and L3 items. In this case the brown bar indicates it is an L1, Green is L2 and Orange is an L3 (See the “L” at bottom left of all bars). For example If the user clicks on an orange bar, the filtering will look like this:
@@ -2495,6 +2513,14 @@ timescale. It recalculates that allocation's dates, duration, hours, cost and pe
 complete; everything above it in the hierarchy is then updated by the rollup engine, not
 by the scheduling engine directly.
 
+**A new allocation is calculated as soon as you drop it** (29 Dec 2026). Its hours, cost, actuals and
+remaining are worked out against the report date, and the totals of its task, sub-project, project and
+portfolio follow at once. There is no need to move the bar or run **Recalc to Report Date**.
+
+**A milestone is one date.** Its finish is always its start and its duration is 0. A milestone saved
+earlier with two dates is corrected when it is moved, when the report date changes, or when you run
+**Recalc to Report Date**. **Recalculate All** does not change dates, so it does not correct it.
+
 #### Input: Pixels to Days
 
 The entry point is `prepForDateHoursCostCalculator()`, which converts the pixel offset of the drag (`leftDiff` for a move, `resizeDelta` for a resize) into days using the current timescale pixel factor (`tsPxFactor`, set per the weekly or monthly view). This produces `daysdiffS` (start shift) and `daysdiffF` (finish shift), which are passed to `dateHoursCostCalculator()`.
@@ -2711,6 +2737,10 @@ second time; every step is idempotent.
 > **Resource calculations are not part of this.** The weekly resource demand figures
 > behind the charts and grids are rebuilt separately, so a resource chart that looks stale
 > after a Recalculate All needs its own refresh rather than another run of this.
+
+> **Recalculate All does not run the scheduling engine.** It never changes dates, or the hours and cost of
+> an allocation. **Recalc to Report Date** (right-click the canvas) does: it checks every bar against
+> the report date, then runs everything above. It also runs by itself when you change the report date.
 
 ### 10. Values the Code Depends On
 
@@ -3607,7 +3637,7 @@ descriptions or business-case sections look like raw markup, this is the fix.
 #### Delete Project Data
 
 Gives you a clean canvas without losing your configuration. A Full Backup is
-written automatically first, and the action asks for confirmation.
+written automatically first, and a window asks you to confirm. **Cancel** deletes nothing.
 
 | Cleared | Kept |
 |---|---|
@@ -4083,7 +4113,8 @@ to the Timebars Cloud Dashboard with one click.
 **General Tabular View**
 - Comprehensive data table displaying all projects, tasks, milestones, and allocations
 - Powerful search, filter, and sort capabilities across all fields
-- Multiple column presets available:
+- Opens with 12 **Main Columns** that fit a screen. Pick another set in **Columns** above the table; the app remembers it in this browser, and **Reset Filters** goes back to Main Columns
+- Column sets include:
   - Default Fields: Essential project information
   - Common Fields: Frequently accessed metadata
   - Notes & Descriptions: Detailed project narratives

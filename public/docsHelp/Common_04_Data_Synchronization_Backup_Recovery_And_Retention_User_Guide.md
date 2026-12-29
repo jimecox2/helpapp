@@ -562,7 +562,7 @@ descriptions or business-case sections look like raw markup, this is the fix.
 ### Delete Project Data
 
 Gives you a clean canvas without losing your configuration. A Full Backup is
-written automatically first, and the action asks for confirmation.
+written automatically first, and a window asks you to confirm. **Cancel** deletes nothing.
 
 | Cleared | Kept |
 |---|---|

@@ -305,6 +305,14 @@ timescale. It recalculates that allocation's dates, duration, hours, cost and pe
 complete; everything above it in the hierarchy is then updated by the rollup engine, not
 by the scheduling engine directly.
 
+**A new allocation is calculated as soon as you drop it** (29 Dec 2026). Its hours, cost, actuals and
+remaining are worked out against the report date, and the totals of its task, sub-project, project and
+portfolio follow at once. There is no need to move the bar or run **Recalc to Report Date**.
+
+**A milestone is one date.** Its finish is always its start and its duration is 0. A milestone saved
+earlier with two dates is corrected when it is moved, when the report date changes, or when you run
+**Recalc to Report Date**. **Recalculate All** does not change dates, so it does not correct it.
+
 ### Input: Pixels to Days
 
 The entry point is `prepForDateHoursCostCalculator()`, which converts the pixel offset of the drag (`leftDiff` for a move, `resizeDelta` for a resize) into days using the current timescale pixel factor (`tsPxFactor`, set per the weekly or monthly view). This produces `daysdiffS` (start shift) and `daysdiffF` (finish shift), which are passed to `dateHoursCostCalculator()`.
@@ -521,6 +529,10 @@ second time; every step is idempotent.
 > **Resource calculations are not part of this.** The weekly resource demand figures
 > behind the charts and grids are rebuilt separately, so a resource chart that looks stale
 > after a Recalculate All needs its own refresh rather than another run of this.
+
+> **Recalculate All does not run the scheduling engine.** It never changes dates, or the hours and cost of
+> an allocation. **Recalc to Report Date** (right-click the canvas) does: it checks every bar against
+> the report date, then runs everything above. It also runs by itself when you change the report date.
 
 ## 10. Values the Code Depends On
 

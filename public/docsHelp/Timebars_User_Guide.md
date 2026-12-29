@@ -385,8 +385,10 @@ The Resource Allocator is a movable popup that displays your Resource Pool and e
 - Metadata columns (Name, Role, Skill, Rate, Availability)
 - Search box for filtering
 - Check boxes to filter by Human/Generic resources
-- Width Icon to show/hide additional metadata columns
+- **Narrow / Wide** to show only the name and role, or every column
 - Refresh Data button to update usage calculations
+
+It opens at the right edge of the screen, clear of most bars. Drag it anywhere: it opens there next time, narrow or wide as you left it.
 
 ### **How to Create an Allocation Bar (Gold L5)**
 
@@ -404,6 +406,7 @@ The Resource Allocator is a movable popup that displays your Resource Pool and e
 **Step 4: Drop on a Task**
 - Drop the resource onto a Task (Blue L4 bar)
 - A new **Gold L5 Allocation bar** appears below the task
+- Its hours and cost, and the totals of the bars above it, are calculated at once
 
 **Step 5: Position the Allocation**
 - The allocation bar spans the same timeframe as the parent task by default
@@ -427,10 +430,9 @@ The Resource Allocator is a movable popup that displays your Resource Pool and e
 - Click again to reverse sort order
 - Useful for grouping by Role, Department, or Skill
 
-**Width Icon:**
-- Click to show additional metadata columns
-- View Department, Location, Secondary Skills, etc.
-- Click again to collapse back to default view
+**Narrow / Wide:**
+- **Narrow** shows only the name and role, so more of the canvas stays in view
+- **Wide** shows every column again
 
 **Refresh Data:**
 - Click to recalculate resource demand
