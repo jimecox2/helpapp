@@ -226,7 +226,7 @@ The engine applies one rule at every node, regardless of type or level:
 - **If a node has children**: its cost and work fields are overwritten with the sum of its children's values.
 - **If a node has no children** (leaf node): its own stored values (`originalValues`) are written back as-is and passed upward unchanged.
 
-The leaf-node rule is **not type-aware**. It does not distinguish between an Allocation, a Task, a Sub-Project, or a Project. Any node without children becomes the leaf at that branch and its own stored cost and work values participate in the rollup. This means it is valid to mix approaches within a single portfolio — some projects fully broken down to allocations, others with a cost and work figure entered directly at the project or sub-project level — and the rollup will aggregate all of them correctly into the portfolio total.
+The leaf-node rule is **not type-aware**. It does not distinguish between an Allocation, a Task, a Sub-Project, or a Project. A Milestone or Gate with no hours and no cost of its own does not count as a child, so hours and cost typed by hand on a bar stay when you put a milestone under it. Any node without children becomes the leaf at that branch and its own stored cost and work values participate in the rollup. This means it is valid to mix approaches within a single portfolio — some projects fully broken down to allocations, others with a cost and work figure entered directly at the project or sub-project level — and the rollup will aggregate all of them correctly into the portfolio total.
 
 The general convention is that cost and work are entered at the Allocation level and that higher-level rows hold only derived totals. But this is a convention, not an enforcement. The engine simply sums whatever exists beneath each node and falls back to the node's own values when nothing is beneath it.
 
@@ -333,6 +333,7 @@ need Recalculate All after working on the canvas.
 | Import a file of bars, metadata, baselines or settings, or a full backup | The report-date check and a full recalculation, before the import says it is done |
 
 **A bar that loses its last child goes to 0 hours and cost.** Those numbers were the child's, not typed by hand.
+A milestone without hours is not counted as a child here: deleting one changes no hours or cost.
 For example, deleting the only allocation of a task clears the task. Planned (budget) hours and cost stay.
 
 **A new pay rate never changes actual cost.** When you save a new rate for a person who has open allocations, the app asks
@@ -526,6 +527,30 @@ Pinning is useful when a task has a hard deadline or a fixed contractual date th
 ### Connector Rendering
 
 When the timescale draws bars, each bar element receives `data-pred` and `data-tbid` HTML attributes. After rendering, `tbCanvas.js` iterates the bar elements, reads `data-pred` on each successor, looks up each predecessor element by `id="key{tbID}"`, and draws one connector line per predecessor. If the predecessor element is not found in the current view (filtered out or off-screen), the connector is silently skipped.
+
+### The Project Finish Milestone and Work Past the Project's Finish
+
+*Timebars and Costbars.* Every new Project gets a milestone called **Project Finish**, on the finish of the Project bar. It is made when you
+create the Project with the Creator Bars or AI Create. Projects you already have, or import, are left as they are: add one with the Milestone
+Creator Bar and give it that name. It counts as a bar in your license.
+
+The milestone follows the Project bar: move or resize the bar and the milestone moves to its new finish, unless you have **pinned** it.
+
+When you move or stretch work so that it ends after the Project's finish, this happens:
+
+| Project Finish milestone | What the app does |
+|---|---|
+| **Not pinned** | Moves the milestone later, stretches the Project bar to cover the work, and tells you the new finish |
+| **Pinned** | Changes neither the milestone nor the Project bar. A message says which work runs past the pinned finish and that it is now on the critical path. You decide: move or shorten the work, or agree on a later finish and move the milestone. **Critical path** in the message opens the report |
+| **None** | Stretches the Project bar and tells you. If the Project bar itself is pinned, it stays and you get the pinned message |
+
+- Moving the work back does not make the Project bar shorter. Use Undo, or resize the bar.
+- If you make the Project bar shorter than its work, it stays as you set it, and a message lists the work that runs past it.
+- Portfolio and Sub-Project bars are not stretched. Critical Path Analysis lists work past them and can stretch them.
+- The baseline never changes.
+
+**Best practice:** link the last task of every path to Project Finish, so every path ends in one place. When the finish is agreed with your customer or
+sponsor, pin the milestone to that date. Trend capture and Earned Value need the milestone in the baseline, so baseline the Project after you create it.
 
 ### Important — Project Scheduling Light
 
@@ -923,7 +948,8 @@ follows one rule, decided by what sits beneath it:
   that cost did not change. A % alone does not move the dates.
 - Asking for more hours on an allocation keeps the dates and workday and raises % allocated. If that needs
   more than 100 %, AI Do offers buttons: finish later, a longer workday, or hours to go.
-- A child that ends past its parent is listed, not stretched. An allocation past its Task stretches the Task.
+- Work that ends past its Project follows the Project Finish rules in section 7. A child past its Sub-Project or Portfolio is listed, not
+  stretched. An allocation past its Task stretches the Task.
 - Rows pasted from a spreadsheet follow the same rules, row by row.
 - After every Run the critical path of the touched projects is measured again: broken links, new negative
   float, a longer longest path and work past the project finish are listed, and `tbFloat` / `tbFreeFloat`

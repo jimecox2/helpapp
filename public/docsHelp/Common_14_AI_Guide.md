@@ -124,8 +124,10 @@ What this means in practice:
   drag on the canvas does the same.
 - **Hours on a task with allocations go on the allocations.** If you ask for them on the task, AI Do
   says where to put them instead.
-- **Parents are not stretched.** If a task ends up past its parent's finish, AI Do lists it under What
-  changed. The one exception: an allocation that runs past its task stretches the task.
+- **Work past the Project's finish.** The Project Finish milestone moves later and the Project bar stretches,
+  unless the milestone is pinned: then both stay and AI Do tells you the work runs past it, as on the canvas.
+- **Sub-Project and Portfolio bars are not stretched.** If a task ends up past one, AI Do lists it under What
+  changed. An allocation that runs past its task stretches the task.
 
 ## 4. More hours on an allocation
 

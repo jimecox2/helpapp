@@ -836,6 +836,7 @@ Constraints ensure that tasks start or finish on specific dates regardless of pr
 - Fixed deadline dates (regulatory, contractual, or business-critical)
 - External dependencies (vendor delivery, conference dates, fiscal year-end)
 - Milestones that must not move
+- The **Project Finish** milestone, once the finish is agreed: work that runs past it is then reported, see [Work Past the Project's Finish](Common_03_Data_Model_and_Scheduling_Engine_Guide.md#the-project-finish-milestone-and-work-past-the-projects-finish)
 
 **How to Add a Constraint:**
 1. Locate the **red push pin** on the left-hand side of the Canvas

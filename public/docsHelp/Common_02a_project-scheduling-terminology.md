@@ -248,6 +248,14 @@ against one another rather than approved one at a time.
 A network diagram showing activities as nodes and the relationships between
 them. Predecessors come before the current activity; successors come after.
 
+## Project Finish Milestone
+
+A milestone called Project Finish that marks the date the whole project is due. Timebars and Costbars add one
+to every new project, on the finish of the Project bar, and it follows that bar. Best practice: link the last
+task of every path to it, so every path ends in one place and the critical path can be traced. When the finish
+is agreed with the customer, pin the milestone to that date. From then on, work that runs past it is reported
+instead of moving the date.
+
 ## Project Float
 
 The total time a project can be delayed without passing the completion date the

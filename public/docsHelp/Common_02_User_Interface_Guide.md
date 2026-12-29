@@ -569,7 +569,7 @@ Launch the **Creator Bars** popup to create new bars. Drag a bar from the popup 
 1. If there are no existing bars, a special step is required to create the first bar at the top of the hierarchy
 2. Begin dragging a **Creator Bar**, and follow the instructions displayed in the **dashed box** before dropping it as instructed
 
-Create new L1 Portfolios, L2 Projects, L3 Sub-projects, L4 Tasks and Milestones and L5 Allocations. Also create Gate Notes to link and show notes on the Canvas.
+Create new L1 Portfolios, L2 Projects, L3 Sub-projects, L4 Tasks and Milestones and L5 Allocations. In Timebars and Costbars a new Project comes with a **Project Finish** milestone on its finish date. Also create Gate Notes to link and show notes on the Canvas.
 
 Bars are created by drag and drop that forces the hierarchy of L1 to L5. When you drag the L2 Project Creator Bar, instructions pop up on the right. If an L1 exists, drop it on top to create and link the L2 bar. Or you can decide not to link it to the L1, this could be considered as a standalone project, not belonging to a Portfolio L1 bar if you choose.
 

@@ -929,7 +929,7 @@ A project's trend history follows its **Project Number** (the Project Number fie
 
 ### The Project Finish Milestone
 
-Every Project you trend also needs a **Project Finish milestone**: a milestone (L4) anywhere under the Project whose name holds *Finish* and *Project* (or *Proj*) or *Contract* (or *Cont*), in any order, for example *Project Finish*, *Contract Finish*, *Project Finish Milestone* or *Proj Finish MS Cont*. Its date may be before, on or after the finish of the Project bar. **Include it in the baseline** (baseline the Project after adding it).
+Every Project you trend also needs a **Project Finish milestone**: a milestone (L4) anywhere under the Project whose name holds *Finish* and *Project* (or *Proj*) or *Contract* (or *Cont*), in any order, for example *Project Finish*, *Contract Finish*, *Project Finish Milestone* or *Proj Finish MS Cont*. A new Project in Timebars or Costbars gets one by itself; [how it moves](Common_03_Data_Model_and_Scheduling_Engine_Guide.md#the-project-finish-milestone-and-work-past-the-projects-finish). Its date may be before, on or after the finish of the Project bar. **Include it in the baseline** (baseline the Project after adding it).
 
 - If a Project has no such milestone, or it is not in the active baseline (BL01), **Publish stops** and the message says what to add. Nothing is published until it is fixed.
 - The milestone must be **under the Project**: drop it on the Project (L2) or a Sub-Project (L3) bar. If the message says a milestone is not under any Project, drag it onto its Project bar, then baseline the Project again.
