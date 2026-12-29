@@ -350,12 +350,12 @@ products a move and a resize follow these rules (29 Dec 2026):
   over a holiday finishes one work day later and is still 10 days long.
 - **Only a resize changes the duration.**
 - **Every bar that moves along moves by the same number of work days** and keeps its own duration: the bars under it, and
-  the tasks linked after it. In Agilebars, only the bars under a Project move with it.
+  the tasks linked after it. In Agilebars this works on the timescale; on the Kanban board a card moves alone.
 - **A bar dropped on a weekend or a holiday starts on the next work day.**
 - **A bar covers its finish day.** A one-day bar starts and finishes on the same day and is one day wide. A bar from
   1 to 2 March has a duration of 2 and is two days wide.
 
-Which bars keep their dates in Timebars and Costbars when another bar moves:
+Which bars keep their dates when another bar moves:
 
 | Bar | What happens |
 |---|---|
@@ -365,6 +365,10 @@ Which bars keep their dates in Timebars and Costbars when another bar moves:
 | Linked after a task inside a Project or Sub-Project that moves, but outside it | Follows |
 
 Dragging on the canvas, the bulk moves and AI Do all use this one engine, so they give the same dates.
+
+**Agilebars timescale:** every task that moves is checked against the report date, and its card goes to the matching lane
+with the right hours and percent complete. A card in **Backlog** that only moves along gets new dates and stays in Backlog,
+because it is not in the sprint. Drag that task itself and it leaves Backlog.
 
 ### Scenario Detection
 

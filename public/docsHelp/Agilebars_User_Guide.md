@@ -142,6 +142,7 @@ The power of Agilebars lies in its ability to switch instantly between two modes
 - Traditional timeline view showing tasks on a calendar
 - Horizontal bars represent work items across time
 - Time-phases tasks from sprint start to sprint finish
+- Links tasks: drag a task onto the right-hand end of another task, and it follows that task from then on. Move or resize the first task and the linked ones move by the same number of work days. Pinned tasks, and tasks that have started, stay
 
 **When to Use:**
 - Planning sprint timelines

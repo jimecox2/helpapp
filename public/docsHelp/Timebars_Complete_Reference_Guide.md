@@ -1577,6 +1577,23 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 
 While a report or a Gantt view is open, click **Back to canvas** beside the home icon in the black bar at the top.
 
+### Choosing a View
+
+In Timebars and Costbars, **Main Menu > Views** lists six views of the same schedule. Hold the mouse over a name to read why to
+choose it. (Agilebars has two modes instead: Timescale and Kanban.)
+
+| View | Choose it to | Moving bars |
+|---|---|---|
+| **Timebar View** | Build and sequence your schedule, link tasks and build the hierarchy, with complete control of where each bar sits | Left, right, up and down. With **Fit** ticked, left and right only |
+| **Modern View** | Review or present the whole schedule in a clean, even layout | Left and right only |
+| **Filters View** | Work on part of a large schedule | Left and right only |
+| **Gantt Split View** | See a table beside a Gantt chart, edit in the table, and print | Bars do not move |
+| **Vertical Timeline** | Tell the story of the schedule from top to bottom, in date order | You can arrange the boxes; dates do not change |
+| **Horizontal Timeline** | Show the schedule from left to right, for example on a slide | You can arrange the boxes; dates do not change |
+
+In the Modern View and the Filters View bars sit on fixed rows. Set the space between the rows with the **spacing picklist**
+(Small, Medium, Large) on the main menu. To move a bar up or down, or to link tasks, go back to the Timebar View.
+
 ### Gantt Split View
 
 **Main Menu > Views > Gantt Split View** shows a table beside a Gantt chart. Above the chart, **Bar labels** shows the names beside the bars and **Links** shows the lines between linked tasks. A line is drawn only when both tasks are on screen, and the lines are not printed. The Gantt Report has the same two boxes.
@@ -2589,12 +2606,12 @@ products a move and a resize follow these rules (29 Dec 2026):
   over a holiday finishes one work day later and is still 10 days long.
 - **Only a resize changes the duration.**
 - **Every bar that moves along moves by the same number of work days** and keeps its own duration: the bars under it, and
-  the tasks linked after it. In Agilebars, only the bars under a Project move with it.
+  the tasks linked after it. In Agilebars this works on the timescale; on the Kanban board a card moves alone.
 - **A bar dropped on a weekend or a holiday starts on the next work day.**
 - **A bar covers its finish day.** A one-day bar starts and finishes on the same day and is one day wide. A bar from
   1 to 2 March has a duration of 2 and is two days wide.
 
-Which bars keep their dates in Timebars and Costbars when another bar moves:
+Which bars keep their dates when another bar moves:
 
 | Bar | What happens |
 |---|---|
@@ -2604,6 +2621,10 @@ Which bars keep their dates in Timebars and Costbars when another bar moves:
 | Linked after a task inside a Project or Sub-Project that moves, but outside it | Follows |
 
 Dragging on the canvas, the bulk moves and AI Do all use this one engine, so they give the same dates.
+
+**Agilebars timescale:** every task that moves is checked against the report date, and its card goes to the matching lane
+with the right hours and percent complete. A card in **Backlog** that only moves along gets new dates and stays in Backlog,
+because it is not in the sprint. Drag that task itself and it leaves Backlog.
 
 #### Scenario Detection
 
