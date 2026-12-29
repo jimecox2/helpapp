@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 const COPIES = {
   'lib/reports/weeklyStatusEngine.js': 'scripts/reports/weeklyStatusEngine.js',
   'lib/reports/criticalPathEngine.js': 'scripts/reports/criticalPathEngine.js',
+  'lib/reports/tbPredecessors.js': 'scripts/tbPredecessors.js',
   'lib/reports/burndownCalcs.js': 'scripts/tbkanbanBurndownCalcs.js',
   'lib/reports/riskScoring.js': 'scripts/reports/riskScoring.js',
   'lib/reports/resourceRules.js': 'scripts/reports/resourceRules.js',

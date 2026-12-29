@@ -491,7 +491,22 @@ After the scenario calculation completes, results are written back to IndexedDB 
 
 ### Predecessor (`tbPredecessor`)
 
-A row can reference one other row as its predecessor by storing that row's `tbID` in the `tbPredecessor` field. This establishes a **Finish-to-Start** relationship in intent: the successor is expected to start when its predecessor finishes. The field stores the predecessor's `tbID` as a plain string and defaults to `""` when no predecessor exists.
+A bar can follow one or several other bars. The `tbPredecessor` field holds the `tbID` of each bar that must finish first, with a comma and a space between them, for example `T05, T07`. Every link is **Finish-to-Start**: the successor starts after its predecessor finishes. The field is `""` when there is no predecessor.
+
+**The predecessor that finishes last sets the date.** A milestone that follows T05 (finish 12 March) and T07 (finish 19 March) is driven by T07:
+
+- Move T05 by a few days and the milestone stays, as long as T05 still finishes before T07.
+- Move T07 and the milestone moves by the same number of work days.
+- Move T05 past T07 and the milestone moves by the work days that the latest finish moved.
+
+**Ways to add or remove a link:**
+
+- **Canvas:** drop the task or milestone on the right-hand end of another task. Drop it on a second and a third task to add more links. Drop it again on a task it already follows to remove only that link. The message has an **Undo** button.
+- **Grids and Core Form:** click the Predecessor field. Bars that are linked already have a tick. Pick a bar to add it, pick a ticked one to remove it.
+- **Spreadsheet:** type the IDs with a comma and a space between them (`T05, T07`). With the space, Excel keeps numeric IDs as text (`12, 15`) and does not read them as one number.
+- **AI Do:** *"link go-live after T05 and T07"*.
+
+A link that would make a circle (A follows B while B already follows A, directly or through other bars) is refused with a message.
 
 Predecessors are supported on **Projects (L2)** and **Tasks, Milestones, and Gates (L4)**. Sub-Projects (L3), Allocations (L5), and Portfolios (L1) do not carry a predecessor reference in their rendered bar HTML and will not display connector lines even if a value exists in `tbPredecessor` on the underlying record.
 
@@ -508,17 +523,17 @@ Pinning is useful when a task has a hard deadline or a fixed contractual date th
 
 ### Connector Rendering
 
-When the timescale draws bars, each bar element receives `data-pred` and `data-tbid` HTML attributes. After rendering, `tbCanvas.js` iterates the bar elements, reads `data-pred` on each successor, looks up the corresponding predecessor element by `id="key{tbID}"`, and draws a connector line between the two. If the predecessor element is not found in the current view (filtered out or off-screen), the connector is silently skipped.
+When the timescale draws bars, each bar element receives `data-pred` and `data-tbid` HTML attributes. After rendering, `tbCanvas.js` iterates the bar elements, reads `data-pred` on each successor, looks up each predecessor element by `id="key{tbID}"`, and draws one connector line per predecessor. If the predecessor element is not found in the current view (filtered out or off-screen), the connector is silently skipped.
 
-### Important — Simplified Dependency Relationships (Scheduling Light)
+### Important — Project Scheduling Light
 
 Traditional project scheduling tools support four dependency relationship types: **Finish-to-Start (FS)**, **Start-to-Start (SS)**, **Finish-to-Finish (FF)**, and **Start-to-Finish (SF)**, each optionally combined with a positive or negative lag value. This platform intentionally implements a simplified subset of that model.
 
-Only **Finish-to-Start** relationships are supported, with the option to apply a **positive lag** (a gap between the predecessor finishing and the successor starting) or a **negative lag** (which effectively approximates a Start-to-Start with overlap, allowing the successor to begin before its predecessor finishes). Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
+Only **Finish-to-Start** relationships are supported. There is no lead or lag field to fill in. You make a gap or an overlap by hand: drag the successor to where it should start, a few days after its predecessor finishes, or a few days before. The app keeps that gap or overlap when the predecessor moves, because the successor moves by the same number of work days. Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
 
-When a **Task** is dragged on the timescale, the engine automatically cascades the move to any successor Tasks linked to it via `tbPredecessor`, recursively cascading through the full chain. Each successor moves by the same number of work days and keeps its own duration, so a gap or an overlap you made stays. A successor Task that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority over the cascade. A successor that has started or finished stays too. This cascade is **limited to Tasks only** — dragging a Project bar does not trigger a cascade to linked successor Projects. The predecessor connector line will display on Project bars as a visual reference, but Project-level predecessors must be manually rescheduled.
+When a **Task**, **Milestone** or **Gate** is moved or resized on the timescale, the engine moves every bar linked after it, through the full chain. Each successor moves by work days and keeps its own duration, so a gap or an overlap you made stays. A successor that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority. A successor that has started or finished stays too. Dragging a **Project** bar moves the tasks in it, but not the Projects linked after it. The connector line on Project bars is a visual reference, and Project-level successors must be rescheduled by hand.
 
-This approach is intentionally described as **Scheduling Light** — enough dependency structure to communicate sequence and intent clearly on the timescale and in reports, without requiring teams to manage the complexity of a fully automated predecessor network across all levels of the hierarchy.
+This approach is called **Project Scheduling Light** — enough dependency structure to communicate sequence and intent clearly on the timescale and in reports, without requiring teams to manage the complexity of a fully automated predecessor network across all levels of the hierarchy.
 
 ---
 

@@ -593,16 +593,17 @@ are offered depends on what you clicked:
 
 | Row type | Predecessor cell |
 |---|---|
-| **Task** | Editable. The list holds the other **Tasks in the same project** — a task cannot depend on work in a different project |
+| **Task**, **Milestone** | Editable. The list holds the other **Tasks and Milestones in the same project** — a task cannot depend on work in a different project |
 | **Project** | Editable. The list holds **all Projects**, with no hierarchy restriction |
-| Portfolio, Sub-Project, Milestone, Gate, Allocation | Read-only, like the Type column |
+| Portfolio, Sub-Project, Gate, Allocation | Read-only, like the Type column |
 
 The picker shows each candidate's **ID and name**, with long names trimmed to fit
-— hover a row to read the full name. Picking a row stores the **ID** as the
-predecessor while showing you the name, so you never have to look an ID up.
+— hover a row to read the full name. A bar can have several predecessors: picking a
+row adds its **ID** to the cell (`T05, T07`), and picking a row with a tick removes
+that one. You never have to look an ID up.
 
-The current row is always left out of its own list, so a bar can never be made
-its own predecessor.
+The current row, and every bar that already comes after it, is left out of the list,
+so a link can never make a circle.
 
 > Unlike the other picklists, this one is **live**: it is built from your actual
 > bars at the moment you click, not from a stored list of values. Create a task

@@ -153,8 +153,10 @@ with"*), by ID or by a group (*"every task under WP-2"*).
 **Predecessors** (finish-to-start links). *"Design before build before test in A029"*, *"all of A029
 before Go-live"*, *"each On Site task follows its Delivery task"* (pairs matched by name), or
 *"suggest predecessors for this work package"*. A Task, Milestone, Risk, Issue or Change Request can
-have a predecessor; the predecessor is a Task or a Milestone. A linked bar that starts too early is
-moved to its predecessor's finish.
+have several predecessors, each a Task or a Milestone, and the one that finishes last sets the date.
+Linking adds to the links already there; *"unlink go-live from T-104"* removes only that one. A linked
+bar that starts too early is moved to its predecessor's finish. A link that would make a circle is
+refused.
 
 **Pins** (constraints, Timebars and Costbars). *"Pin T-104"*, *"pin the go-live milestone on 15 Mar"*
 (moves it there through the engine, then pins it), *"unpin everything under WP-2"*, *"which tasks are
@@ -566,7 +568,6 @@ not in them. It changes nothing in your plan. To make a change, use AI Do.
 
 These asks are planned but not built yet:
 
-- **Lag and lead** on a link (*"add 2 days lag between pour concrete and strip forms"*).
 - **Gantt charts and network diagrams** made to order (*"a Gantt chart of A029 for the next 3 months"*,
   *"a network diagram of WP-2 with the critical path"*). Today use the Gantt view and the Critical Path
   Analysis report.

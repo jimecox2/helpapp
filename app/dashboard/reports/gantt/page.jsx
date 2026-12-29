@@ -6,6 +6,7 @@ import { FILTERS, FilterSelects, LevelSwitches, Select } from '@/components/Dash
 import { RowID } from '@/app/dashboard/_components/RowReports'
 import { barDates, dayIndex, defaultScale, GANTT_SCALES, ganttRange, ganttTicks } from '@/lib/reports/ganttScale'
 import { applyFilters, cellText, isRiskIssueOrCr, toNumber, toTime } from '@/lib/reports/reportRows'
+import { predecessorsOf } from '@/lib/reports/tbPredecessors'
 import { formatReportDate } from '@/components/Dashboard/Tbrun/ReportParts'
 import { cn } from '@/lib/utils'
 
@@ -73,14 +74,14 @@ const Body = ({ tree }) => {
   const height = shown.length * ROW
   const ticks = ganttTicks(range, used)
   const at = new Map(shown.map((n, i) => [keyOf(n), i]))
-  const arrows = !links ? [] : shown.flatMap((n, i) => {
-    const from = at.get(`${n.group.id}/${String(n.row.tbPredecessor ?? '').trim()}`)
+  const arrows = !links ? [] : shown.flatMap((n, i) => predecessorsOf(n.row.tbPredecessor).flatMap(pred => {
+    const from = at.get(`${n.group.id}/${pred}`)
     const [a, b] = [from !== undefined && barDates(shown[from].row), barDates(n.row)]
     if (!a || !b) return []
     const [x1, y1, x2, y2] = [(dayIndex(range.from, a.finish) + 1) * px, from * ROW + 11.5, dayIndex(range.from, b.start) * px, i * ROW + 11.5]
     const turn = Math.max(x1 + 5, x2 - 6)
-    return [{ key: keyOf(n), late: b.start <= a.finish, d: x2 - 6 >= x1 + 5 ? `M${x1} ${y1}H${turn}V${y2}H${x2 - 2}` : `M${x1} ${y1}h5V${y2 + (y2 > y1 ? -ROW / 2 : ROW / 2) + 1}H${x2 - 7}V${y2}h5` }]
-  })
+    return [{ key: `${keyOf(n)}<${pred}`, late: b.start <= a.finish, d: x2 - 6 >= x1 + 5 ? `M${x1} ${y1}H${turn}V${y2}H${x2 - 2}` : `M${x1} ${y1}h5V${y2 + (y2 > y1 ? -ROW / 2 : ROW / 2) + 1}H${x2 - 7}V${y2}h5` }]
+  }))
   // One line per run of rows with the same report date
   const lines = []
   shown.forEach((n, i) => {

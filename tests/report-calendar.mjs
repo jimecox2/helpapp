@@ -46,6 +46,12 @@ assert.deepEqual([inSource.longestPathWorkDays, inSource.projectFloat, inSource.
 assert.equal(inSource.longestPathWorkDays, 7)               // Christmas Day left out
 assert.equal(cpa(groups[0]).projects[0].longestPathWorkDays, 8)   // pubset 2 has no holidays
 
+// Several predecessors: each one gets the pubset's id
+const many = plan('Two').concat({ tbID: 'C', tbType: 'Milestone', tbName: 'Project Finish', tbSelfKey2: 'P1', tbPredecessor: 'A, B', tbStart: '31-Dec-2026', tbFinish: '31-Dec-2026' })
+const two = reportGroups({ name: 'x', published_date: '2026-12-23T15:00:00.000Z', tbmdjoined: combine([2, many]), tbdocuments: [{ id: 2, name: 'Two', report_date: '22-Dec-2026', holidays: [] }] })[0]
+assert.equal(two.rows.find(r => r.tbID === '2-C').tbPredecessor, '2-A, 2-B')
+assert.deepEqual(cpa(two).projects[0].longestPath, ['2-A', '2-B', '2-C'])
+
 // Each project is measured against its own date
 const overdue = (g, id) => buildWeeklyStatus(g.rows, { projectID: id, statusDate: g.reportDate }).overdue.map(r => r.tbID)
 assert.deepEqual(overdue(groups[0], '2-P1'), ['2-A'])

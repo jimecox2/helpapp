@@ -36,9 +36,11 @@ console.log('generate-project-root: 2 checks passed')
     { tbID: 'd', tbName: 'Delivery', tbType: 'Task', tbSelfKey2: 'PJ1' },
     { tbID: 'm', tbName: 'On site', tbType: 'Milestone', tbSelfKey2: 'PJ1', tbPredecessor: 'd' },
     { tbID: 'x', tbName: 'Other', tbType: 'Task', tbSelfKey2: 'PJ1', tbPredecessor: 'ghost' },
+    { tbID: 'y', tbName: 'Close', tbType: 'Task', tbSelfKey2: 'PJ1', tbPredecessor: 'd, ghost, m' },
   ] })
   const by = Object.fromEntries(data.tbTimebars.map(b => [b.tbName, b]))
   assert.equal(by['On site'].tbPredecessor, by.Delivery.tbID)
   assert.equal(by.Other.tbPredecessor, '')
+  assert.equal(by.Close.tbPredecessor, `${by.Delivery.tbID}, ${by['On site'].tbID}`)
   console.log('generate-project-root: links remapped')
 }

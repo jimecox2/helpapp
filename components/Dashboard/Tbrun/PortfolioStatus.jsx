@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Figure, formatReportDate, Muted, ReportTable, SectionHeading } from '@/components/Dashboard/Tbrun/ReportParts'
 import RichTextView, { hasRichText } from '@/components/Dashboard/Tbrun/RichTextView'
 import { Tone } from '@/components/Dashboard/Tbrun/HealthDot'
+import { predecessorsOf } from '@/lib/reports/tbPredecessors'
 import { formatRiskScore } from '@/lib/reports/riskScoring'
 import { executeScore, monthsOf, shortMoney, strategicScore } from '@/lib/reports/portfolioScorecards'
 import {
@@ -55,7 +56,7 @@ const Inventory = ({ data, names, empty }) => (
         rows={data.list.map(({ row, label }) => ({
           key: row.tbID,
           cells: [row.tbID, row.tbName, label, row.tbMDState, row.tbStart ? formatReportDate(row.tbStart) : 'not set', monthsOf(row) === null ? 'not set' : `${monthsOf(row)} months`,
-            score(strategicScore(row)), shortMoney(Number(row.tbBudgetCost) || 0), shortMoney(Number(row.tbCost) || 0), names.get(String(row.tbPredecessor)) || row.tbPredecessor || ''],
+            score(strategicScore(row)), shortMoney(Number(row.tbBudgetCost) || 0), shortMoney(Number(row.tbCost) || 0), predecessorsOf(row.tbPredecessor).map(id => names.get(id) || id).join(', ')],
         }))} />
     </div>
   </>

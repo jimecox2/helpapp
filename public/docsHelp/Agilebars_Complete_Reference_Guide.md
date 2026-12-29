@@ -1559,7 +1559,7 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 - **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar, up to 20 characters, on the Weekly timescale and on Monthly at 5x zoom. On Monthly at a lower zoom, and in Agilebars, it is cut at the end of the bar. The hover text shows it in full.
 - **Moving a bar** keeps its duration in work days; the finish goes around weekends and holidays. Only a resize changes the duration.
 - **Short bars:** a bar can be as short as one day: it starts and finishes on the same day and is one day wide. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
-- **Links between tasks:** drag a task onto the right-hand end of another task to make it follow that task. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
+- **Links between tasks:** drag a task or milestone onto the right-hand end of another task to make it follow that task. Drop it on more tasks to give it several predecessors: the one that finishes last sets the date. Drop it again on a task it already follows to remove only that link. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
 
 ### Back to the Canvas
 
@@ -2009,7 +2009,8 @@ by being continuous rather than time-boxed, though the two are often combined.
 
 ### Lag Time
 
-Positive time inserted between activities, moving them further apart.
+Positive time inserted between activities, moving them further apart. In Timebars you do not
+enter it: drag the successor later and the gap is kept (see Project Scheduling Light).
 
 ### Late Finish
 
@@ -2024,7 +2025,8 @@ the backward pass.
 ### Lead Time
 
 Negative time that allows two activities to overlap where they would ordinarily
-be sequential.
+be sequential. In Timebars you do not enter it: drag the successor so that it starts
+before its predecessor finishes, and the overlap is kept (see Project Scheduling Light).
 
 ### Management Reserve
 
@@ -2094,6 +2096,12 @@ Often shortened to PPM. Choosing which projects to run, in what order, with what
 resources — and stopping the ones that no longer earn their place. Distinct from
 project management, which is concerned with delivering a project well rather
 than with whether it should exist.
+
+### Project Scheduling Light
+
+The way Timebars links work. Links are finish-to-start only, a bar can have several predecessors, and
+the one that finishes last sets the date. There is no lead or lag to enter: you drag the bar to make a
+gap or an overlap, and it is kept when the predecessor moves.
 
 ### RAG Status
 
@@ -2702,7 +2710,22 @@ After the scenario calculation completes, results are written back to IndexedDB 
 
 #### Predecessor (`tbPredecessor`)
 
-A row can reference one other row as its predecessor by storing that row's `tbID` in the `tbPredecessor` field. This establishes a **Finish-to-Start** relationship in intent: the successor is expected to start when its predecessor finishes. The field stores the predecessor's `tbID` as a plain string and defaults to `""` when no predecessor exists.
+A bar can follow one or several other bars. The `tbPredecessor` field holds the `tbID` of each bar that must finish first, with a comma and a space between them, for example `T05, T07`. Every link is **Finish-to-Start**: the successor starts after its predecessor finishes. The field is `""` when there is no predecessor.
+
+**The predecessor that finishes last sets the date.** A milestone that follows T05 (finish 12 March) and T07 (finish 19 March) is driven by T07:
+
+- Move T05 by a few days and the milestone stays, as long as T05 still finishes before T07.
+- Move T07 and the milestone moves by the same number of work days.
+- Move T05 past T07 and the milestone moves by the work days that the latest finish moved.
+
+**Ways to add or remove a link:**
+
+- **Canvas:** drop the task or milestone on the right-hand end of another task. Drop it on a second and a third task to add more links. Drop it again on a task it already follows to remove only that link. The message has an **Undo** button.
+- **Grids and Core Form:** click the Predecessor field. Bars that are linked already have a tick. Pick a bar to add it, pick a ticked one to remove it.
+- **Spreadsheet:** type the IDs with a comma and a space between them (`T05, T07`). With the space, Excel keeps numeric IDs as text (`12, 15`) and does not read them as one number.
+- **AI Do:** *"link go-live after T05 and T07"*.
+
+A link that would make a circle (A follows B while B already follows A, directly or through other bars) is refused with a message.
 
 Predecessors are supported on **Projects (L2)** and **Tasks, Milestones, and Gates (L4)**. Sub-Projects (L3), Allocations (L5), and Portfolios (L1) do not carry a predecessor reference in their rendered bar HTML and will not display connector lines even if a value exists in `tbPredecessor` on the underlying record.
 
@@ -2719,17 +2742,17 @@ Pinning is useful when a task has a hard deadline or a fixed contractual date th
 
 #### Connector Rendering
 
-When the timescale draws bars, each bar element receives `data-pred` and `data-tbid` HTML attributes. After rendering, `tbCanvas.js` iterates the bar elements, reads `data-pred` on each successor, looks up the corresponding predecessor element by `id="key{tbID}"`, and draws a connector line between the two. If the predecessor element is not found in the current view (filtered out or off-screen), the connector is silently skipped.
+When the timescale draws bars, each bar element receives `data-pred` and `data-tbid` HTML attributes. After rendering, `tbCanvas.js` iterates the bar elements, reads `data-pred` on each successor, looks up each predecessor element by `id="key{tbID}"`, and draws one connector line per predecessor. If the predecessor element is not found in the current view (filtered out or off-screen), the connector is silently skipped.
 
-#### Important — Simplified Dependency Relationships (Scheduling Light)
+#### Important — Project Scheduling Light
 
 Traditional project scheduling tools support four dependency relationship types: **Finish-to-Start (FS)**, **Start-to-Start (SS)**, **Finish-to-Finish (FF)**, and **Start-to-Finish (SF)**, each optionally combined with a positive or negative lag value. This platform intentionally implements a simplified subset of that model.
 
-Only **Finish-to-Start** relationships are supported, with the option to apply a **positive lag** (a gap between the predecessor finishing and the successor starting) or a **negative lag** (which effectively approximates a Start-to-Start with overlap, allowing the successor to begin before its predecessor finishes). Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
+Only **Finish-to-Start** relationships are supported. There is no lead or lag field to fill in. You make a gap or an overlap by hand: drag the successor to where it should start, a few days after its predecessor finishes, or a few days before. The app keeps that gap or overlap when the predecessor moves, because the successor moves by the same number of work days. Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
 
-When a **Task** is dragged on the timescale, the engine automatically cascades the move to any successor Tasks linked to it via `tbPredecessor`, recursively cascading through the full chain. Each successor moves by the same number of work days and keeps its own duration, so a gap or an overlap you made stays. A successor Task that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority over the cascade. A successor that has started or finished stays too. This cascade is **limited to Tasks only** — dragging a Project bar does not trigger a cascade to linked successor Projects. The predecessor connector line will display on Project bars as a visual reference, but Project-level predecessors must be manually rescheduled.
+When a **Task**, **Milestone** or **Gate** is moved or resized on the timescale, the engine moves every bar linked after it, through the full chain. Each successor moves by work days and keeps its own duration, so a gap or an overlap you made stays. A successor that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority. A successor that has started or finished stays too. Dragging a **Project** bar moves the tasks in it, but not the Projects linked after it. The connector line on Project bars is a visual reference, and Project-level successors must be rescheduled by hand.
 
-This approach is intentionally described as **Scheduling Light** — enough dependency structure to communicate sequence and intent clearly on the timescale and in reports, without requiring teams to manage the complexity of a fully automated predecessor network across all levels of the hierarchy.
+This approach is called **Project Scheduling Light** — enough dependency structure to communicate sequence and intent clearly on the timescale and in reports, without requiring teams to manage the complexity of a fully automated predecessor network across all levels of the hierarchy.
 
 ---
 
@@ -4684,16 +4707,17 @@ are offered depends on what you clicked:
 
 | Row type | Predecessor cell |
 |---|---|
-| **Task** | Editable. The list holds the other **Tasks in the same project** — a task cannot depend on work in a different project |
+| **Task**, **Milestone** | Editable. The list holds the other **Tasks and Milestones in the same project** — a task cannot depend on work in a different project |
 | **Project** | Editable. The list holds **all Projects**, with no hierarchy restriction |
-| Portfolio, Sub-Project, Milestone, Gate, Allocation | Read-only, like the Type column |
+| Portfolio, Sub-Project, Gate, Allocation | Read-only, like the Type column |
 
 The picker shows each candidate's **ID and name**, with long names trimmed to fit
-— hover a row to read the full name. Picking a row stores the **ID** as the
-predecessor while showing you the name, so you never have to look an ID up.
+— hover a row to read the full name. A bar can have several predecessors: picking a
+row adds its **ID** to the cell (`T05, T07`), and picking a row with a tick removes
+that one. You never have to look an ID up.
 
-The current row is always left out of its own list, so a bar can never be made
-its own predecessor.
+The current row, and every bar that already comes after it, is left out of the list,
+so a link can never make a circle.
 
 > Unlike the other picklists, this one is **live**: it is built from your actual
 > bars at the moment you click, not from a stored list of values. Create a task
@@ -7161,8 +7185,10 @@ with"*), by ID or by a group (*"every task under WP-2"*).
 **Predecessors** (finish-to-start links). *"Design before build before test in A029"*, *"all of A029
 before Go-live"*, *"each On Site task follows its Delivery task"* (pairs matched by name), or
 *"suggest predecessors for this work package"*. A Task, Milestone, Risk, Issue or Change Request can
-have a predecessor; the predecessor is a Task or a Milestone. A linked bar that starts too early is
-moved to its predecessor's finish.
+have several predecessors, each a Task or a Milestone, and the one that finishes last sets the date.
+Linking adds to the links already there; *"unlink go-live from T-104"* removes only that one. A linked
+bar that starts too early is moved to its predecessor's finish. A link that would make a circle is
+refused.
 
 **Pins** (constraints, Timebars and Costbars). *"Pin T-104"*, *"pin the go-live milestone on 15 Mar"*
 (moves it there through the engine, then pins it), *"unpin everything under WP-2"*, *"which tasks are
@@ -7574,7 +7600,6 @@ not in them. It changes nothing in your plan. To make a change, use AI Do.
 
 These asks are planned but not built yet:
 
-- **Lag and lead** on a link (*"add 2 days lag between pour concrete and strip forms"*).
 - **Gantt charts and network diagrams** made to order (*"a Gantt chart of A029 for the next 3 months"*,
   *"a network diagram of WP-2 with the critical path"*). Today use the Gantt view and the Critical Path
   Analysis report.

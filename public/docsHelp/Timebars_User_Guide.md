@@ -799,7 +799,7 @@ This dual approach supports the full project lifecycle:
 
 ### **Task Relationships (Predecessor-Successor)**
 
-Relationships instruct the scheduling engine to reschedule the successor task by the same amount of time that the predecessor task was moved on the Canvas.
+Relationships instruct the scheduling engine to reschedule the successor task by the same number of work days that the predecessor task was moved on the Canvas. A task or milestone can have several predecessors, and the one that finishes last sets the date.
 
 **How to Create a Relationship:**
 1. Grab the **beginning** of the desired successor task
@@ -807,14 +807,16 @@ Relationships instruct the scheduling engine to reschedule the successor task by
 3. Wait for the **red dashed box** to appear
 4. Drop to create the relationship
 5. A visual line connects the two tasks (if relationship lines are enabled)
+6. Drop it on the ending of another task to add a second predecessor, and so on
 
 **How to Remove a Relationship:**
 - Repeat the same operation (drag successor beginning over predecessor end and drop)
-- The relationship breaks
+- Only that relationship breaks, the task's other relationships stay
 
 **What Happens When You Move a Predecessor:**
-- All successor tasks automatically reschedule
-- The time offset is preserved
+- All successor tasks and milestones automatically reschedule
+- With several predecessors, the successor moves only when the latest finish among them moves
+- A gap or an overlap you made by dragging is preserved. There is no lead or lag to enter, see [Project Scheduling Light](Common_03_Data_Model_and_Scheduling_Engine_Guide.md#important--project-scheduling-light)
 - Cascading updates flow through chains of relationships
 - Hours and costs recalculate for affected tasks
 

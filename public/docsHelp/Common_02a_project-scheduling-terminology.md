@@ -177,7 +177,8 @@ by being continuous rather than time-boxed, though the two are often combined.
 
 ## Lag Time
 
-Positive time inserted between activities, moving them further apart.
+Positive time inserted between activities, moving them further apart. In Timebars you do not
+enter it: drag the successor later and the gap is kept (see Project Scheduling Light).
 
 ## Late Finish
 
@@ -192,7 +193,8 @@ the backward pass.
 ## Lead Time
 
 Negative time that allows two activities to overlap where they would ordinarily
-be sequential.
+be sequential. In Timebars you do not enter it: drag the successor so that it starts
+before its predecessor finishes, and the overlap is kept (see Project Scheduling Light).
 
 ## Management Reserve
 
@@ -262,6 +264,12 @@ Often shortened to PPM. Choosing which projects to run, in what order, with what
 resources — and stopping the ones that no longer earn their place. Distinct from
 project management, which is concerned with delivering a project well rather
 than with whether it should exist.
+
+## Project Scheduling Light
+
+The way Timebars links work. Links are finish-to-start only, a bar can have several predecessors, and
+the one that finishes last sets the date. There is no lead or lag to enter: you drag the bar to make a
+gap or an overlap, and it is kept when the predecessor moves.
 
 ## RAG Status
 
