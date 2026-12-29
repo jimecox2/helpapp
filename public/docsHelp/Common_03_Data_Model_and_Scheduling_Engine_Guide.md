@@ -261,6 +261,8 @@ The Portfolio row is always the root node (`tbSelfKey2` = null). Its totals equa
 
 When a user chooses not to create Allocations, cost and work are entered by hand on the lowest row in use — typically the L4 Task, but the same applies to a childless L3, L2, or L1. These rows are edited in the **Cost & Schedule popup form** (launched from the bar's status icon), where the Forecast row's three cost cells, three work cells, and % complete render as editable dotted-border inputs on Timebars and Costbars. Rows **with** children stay read-only there — their values come from the rollup, and any manual entry on them would be overwritten (children always win).
 
+When you drop the first person on a task with forecast hours, the app asks whether to keep those hours or use the person's (see the Resource Allocator in the [Timebars User Guide](Timebars_User_Guide.md#resource-allocator)).
+
 Every manual entry is auto-reconciled so the seven fields stay mathematically aligned:
 
 | You enter | The system derives |

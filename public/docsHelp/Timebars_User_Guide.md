@@ -417,6 +417,14 @@ It opens at the right edge of the screen, clear of most bars. Drag it anywhere: 
 - A new **Gold L5 Allocation bar** appears below the task
 - Its hours and cost, and the totals of the bars above it, are calculated at once
 
+**If the task has forecast hours and nobody on it yet**, the app asks which hours to keep before it adds the person:
+
+- **Keep the forecast hours.** The app sets the % allocated that gives those hours. If that would be more than 100 %, you choose between a later finish for the task and a longer workday for this person.
+- **Use the person's hours**, from their workday, % availability and the task's work days.
+- **Cancel** adds nobody.
+
+From then on the hours and cost of the task come from the people on it. Baseline hours never change. If the task finishes later, the bars linked after it move too.
+
 **Step 5: Position the Allocation**
 - The allocation bar spans the same timeframe as the parent task by default
 - Drag the allocation bar left/right to front-load or back-load the resource within the task timeframe
