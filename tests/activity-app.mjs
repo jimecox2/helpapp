@@ -32,6 +32,7 @@ const strapi = await listen((req, r) => {
 const ingested = []
 const reads = []
 const clears = []
+let addonList = { check: 'ok', error: null, organisations: 2 }
 const activity = await listen((req, r) => {
   if (req.headers['x-activity-key'] !== KEY) return json(r, 401, { error: 'bad key' })
   const url = new URL(req.url, 'http://x')
@@ -47,6 +48,7 @@ const activity = await listen((req, r) => {
     req.on('end', () => { clears.push(JSON.parse(b)); json(r, 200, { deleted: 7 }) })
     return
   }
+  if (url.pathname === '/status') return json(r, 200, { addon_list: addonList })
   if (url.pathname === '/read/export') {
     reads.push(url)
     return json(r, 200, { rows: [{ ts: '2026-12-03T15:00:00Z', app: 'cloud', event: 'page_view', email: 'pm@example.com', customer_id: 'TB-A', path: '/help', props: { fn: 'x' } }] })
@@ -120,6 +122,11 @@ try {
   const html = await pmPage.text()
   assert.match(html, /You see your own organisation/)
   assert.match(await (await get('/admin/activity', staff)).text(), /You see every organisation/)
+  // staff see whether anything is recorded at all; a customer never sees that line
+  assert.match(await (await get('/admin/activity', staff)).text(), /Recording is on for 2 organisations/)
+  addonList = { check: 'failed', error: 'Strapi /orders answered 403 (give the read token Order: find)' }
+  assert.match(await (await get('/admin/activity', staff)).text(), /Nothing is being recorded, for any organisation/)
+  assert.doesNotMatch(await (await get('/admin/activity', pm)).text(), /Nothing is being recorded/)
   // a PM whose orders have no Activity Logging add-on gets the add-on page instead
   assert.match(await (await get('/admin/activity', pm2)).text(), /Activity Logging<!-- --> is an add-on|Activity Logging is an add-on/)
   // Excel download: a PM gets an .xlsx of their own tenant only

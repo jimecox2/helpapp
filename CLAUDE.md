@@ -754,6 +754,7 @@ helpapp is now the customer "Cloud" site. tbwww keeps marketing, registration an
   (`/api/activity/export`, exceljs, server side) gives the raw events of that period, same tenant rule, up to 100 000 rows.
   Pages are grouped by Customer ID. **Clear logs** (`/api/activity/clear`): GLOBAL_ADMIN only, one Customer ID or all;
   the account list stays. Events are kept for this month and the two before (tbactivity `ACTIVITY_RETENTION_MONTHS=3`).
+- Staff see at the top of `/admin/activity` whether anything is recorded (`lib/activity/status.js`, tbactivity `/status`).
 - Test: `npm run build && npm run test:activity:app` (Strapi and tbactivity stubbed).
 
 ## Before any git work: check the other branches first (Jim, 12 Dec 2026)

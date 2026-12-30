@@ -1137,7 +1137,8 @@ tbbe), whatever filter they send. API tokens and the admin panel still see every
 `addon_activity` (or a self-managed contract). It reads that list from Strapi every five minutes
 (`ADDON_REFRESH_MINUTES`) with `STRAPI_READ_TOKEN`, which needs **Order: find** as well as **User: find, findOne**
 (Strapi admin → Settings → API Tokens). If the token is missing, the add-on is not checked and every signed-in user is
-logged (a warning at start). If Strapi cannot be read before the first list, nothing is stored. Without the add-on
+logged (a warning at start). If Strapi cannot be read before the first list (a 403: the token lacks Order: find), nothing is stored
+for anyone; the Activity page says so to staff at the top, and recording starts by itself once the token is right. Without the add-on
 nothing at all is recorded for the organisation, not even sign-ins; buying it starts logging within five minutes.
 
 **Data cleanup and retention**
@@ -1154,7 +1155,7 @@ nothing at all is recorded for the organisation, not even sign-ins; buying it st
 
 1. As a customer with the AI add-on, ask AI Help a question; on `/usage` the AI meter goes up by 1.
 2. As a customer without Activity Logging, open a few pages; the Activity page (as staff, that Customer ID) shows nothing new.
-3. tbactivity log: no `activity add-on list:` errors (a 403 means the read token lacks Order: find).
+3. As staff, the Activity page says "Recording is on for N organisations". tbactivity log: no `activity add-on list:` errors (a 403 means the read token lacks Order: find).
 4. helpapp log: no repeated `usage: tbactivity ...` errors.
 5. As staff on `/usage`, **What AI cost us** shows the question from check 1.
 
