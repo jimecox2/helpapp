@@ -1322,7 +1322,7 @@ how far down the hierarchy the canvas draws:
 levels are optional. Clearing L5 on a large plan is usually the quickest way to
 turn a wall of allocations back into a readable portfolio.
 
-They apply to the **Timebar View, Modern View, Filters View, and the Vertical and
+They apply to the **Timebar View, Legacy View, Filters View, and the Vertical and
 Horizontal Timelines**. They do not appear on the Gantt Schedule View, which has
 its own tick boxes in its filter panel, and not in Agilebars, which has no L1,
 L3 or L5 hierarchy. They are also hidden while the Filter Menu is loaded — that
@@ -1342,12 +1342,12 @@ bar spacing is chosen.
 
 | View | What the spacing setting does |
 |---|---|
-| Modern View, Filters View | Sets the row height. Bars always sit on even rows |
-| **Timebar View** | Nothing *until you tick Fit* — see below |
+| Filters View | Sets the row height. Bars always sit on even rows |
+| **Timebar View, Legacy View** | Nothing *until you tick Fit* — see below |
 | Vertical and Horizontal Timelines | Sets the spacing between points |
 | Gantt Schedule View, Kanban | Ignored — these lay themselves out |
 
-**Fit** is the trade-off tick box, and it only appears on the Timebar View.
+**Fit** is the trade-off tick box, and it only appears on the Timebar View and the Legacy View.
 
 The Timebar View's defining feature is that you place bars wherever you like
 vertically — that freedom is what lets you fit far more work on one screen than
@@ -1359,6 +1359,11 @@ you picked, cleaning the view up instantly. You keep horizontal drag and resize,
 so you can still reschedule; what you give up is **vertical reorder** — bars are
 on their rows and cannot be dragged up or down. Clear the tick box and your
 hand-placed positions come back, because they were never discarded.
+
+In the Timebar View and the Filters View, an L5 allocation sits close under its L4
+task so the two look like a pair. That distance is the same at Small, Medium and
+Large; only the space to the next task changes. In the Legacy View every row is the
+same distance apart.
 
 Use it to tidy a plan for a screenshot or a review, and clear it when you go back
 to laying bars out by hand.
@@ -1574,13 +1579,17 @@ choose it. (Agilebars has two modes instead: Timescale and Kanban.)
 | View | Choose it to | Moving bars |
 |---|---|---|
 | **Timebar View** | Build and sequence your schedule, link tasks and build the hierarchy, with complete control of where each bar sits | Left, right, up and down. With **Fit** ticked, left and right only |
-| **Modern View** | Review or present the whole schedule in a clean, even layout | Left and right only |
+| **Legacy View** | See the bars as they looked before. It works like the Timebar View and shows the same schedule | The same as the Timebar View. You can also stretch a bar downwards to see its dates, hours and cost |
 | **Filters View** | Work on part of a large schedule | Left and right only |
 | **Gantt Split View** | See a table beside a Gantt chart, edit in the table, and print | Bars do not move |
 | **Vertical Timeline** | Tell the story of the schedule from top to bottom, in date order | You can arrange the boxes; dates do not change |
 | **Horizontal Timeline** | Show the schedule from left to right, for example on a slide | You can arrange the boxes; dates do not change |
 
-In the Modern View and the Filters View bars sit on fixed rows. Set the space between the rows with the **spacing picklist**
+The **Timebar View** is where you start, and Home brings you back to it. It draws each bar as a slim strip with the name above it.
+The Legacy View is the Timebar View of earlier versions, unchanged. Both show the bars at the same saved places, so you can switch at any time.
+The Filter Menu opens in either view, and closing it takes you back to the view you came from.
+
+In the Filters View bars sit on fixed rows. Set the space between the rows with the **spacing picklist**
 (Small, Medium, Large) on the main menu. To move a bar up or down, or to link tasks, go back to the Timebar View.
 
 ### Gantt Split View
@@ -2420,7 +2429,7 @@ is blanked on the way in.
 
 #### Where a bar sits on the canvas
 
-`tbCoordTop` is the vertical pixel position of a bar. On the Timebar View you place bars
+`tbCoordTop` is the vertical pixel position of a bar. On the Timebar View and the Legacy View you place bars
 where you like, and that freedom is what lets far more work fit on one screen than a
 conventional gantt chart — so the position has to be stored, not derived.
 

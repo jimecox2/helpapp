@@ -175,7 +175,7 @@ is blanked on the way in.
 
 ### Where a bar sits on the canvas
 
-`tbCoordTop` is the vertical pixel position of a bar. On the Timebar View you place bars
+`tbCoordTop` is the vertical pixel position of a bar. On the Timebar View and the Legacy View you place bars
 where you like, and that freedom is what lets far more work fit on one screen than a
 conventional gantt chart — so the position has to be stored, not derived.
 
