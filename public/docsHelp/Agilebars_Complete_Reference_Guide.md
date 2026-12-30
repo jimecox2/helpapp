@@ -7965,8 +7965,8 @@ A company buys **Enterprise, multi-user** licences instead, and only on **Costba
    product ends on the same date.
 3. After payment the order confirmation (and **Your organisation** at www.timebars.com) shows the
    **join code**. Send it to your team.
-4. Each person registers at www.timebars.com, signs in, opens **Your organisation**, pastes the join code
-   and takes a seat of each product they need. A seat is that person's licence for the product.
+4. Each person registers at www.timebars.com, signs in, opens **Customer Links → Your Organisation** (top
+   right, or in the menu on a phone), pastes the join code and takes a seat of each product they need. A seat is that person's licence for the product.
 
 The Timebars Enterprise (TBT03) and Agilebars Enterprise (ABT03) pages sell personal licences only, and
 point companies to Costbars Enterprise. Someone who already has a product through their company cannot
@@ -7983,8 +7983,8 @@ My Orders), which goes to the Costbars Enterprise page:
 
 **More than one Administrator.** A company can have several Administrators, for example two people in the PMO.
 The person first joins with the join code and takes a seat. Then an Administrator signs in at
-www.timebars.com, opens the account menu (your email, top right) and clicks **Set Administrators** (the same
-button is on My Orders), picks the person and presses **Make Administrator**. This is also how a buyer who
+www.timebars.com, opens **Customer Links** (top right, or in the menu on a phone) and clicks **Set
+Administrators** (the same button is on My Orders), picks the person and presses **Make Administrator**. This is also how a buyer who
 does not use the products hands the role to someone who does. Any Administrator can also press **Remove Administrator role** for another one, the
 original buyer included, who then becomes a Project Manager and keeps their seat. The last Administrator cannot
 be removed. The contract, its order and its receipts stay with the person who paid. When another Administrator
