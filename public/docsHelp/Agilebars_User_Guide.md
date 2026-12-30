@@ -144,6 +144,9 @@ The power of Agilebars lies in its ability to switch instantly between two modes
 - Time-phases tasks from sprint start to sprint finish
 - Links tasks: drag a task onto the right-hand end of another task, and it follows that task from then on. Move or resize the first task and the linked ones move by the same number of work days. Pinned tasks, and tasks that have started, stay
 
+- Draws each bar as a slim strip with the name above it, the same look as in Timebars and Costbars. A blocked task, or one with a Red schedule status, has a red edge
+- Places bars where you put them, side by side if you like. Tick **Fit** on the main menu for even rows: every task gets its own row, in order of start date, and moves left and right only. Pick Small, Medium or Large for the space between rows. Clear **Fit** and your own placement comes back
+
 **When to Use:**
 - Planning sprint timelines
 - Sizing work items with start/finish dates

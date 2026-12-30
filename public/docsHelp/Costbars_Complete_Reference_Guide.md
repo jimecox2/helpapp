@@ -3873,7 +3873,7 @@ bar spacing is chosen.
 | Vertical and Horizontal Timelines | Sets the spacing between points |
 | Gantt Schedule View, Kanban | Ignored — these lay themselves out |
 
-**Fit** is the trade-off tick box, and it only appears on the Timebar View and the Legacy View.
+**Fit** is the trade-off tick box, and it only appears on the Timebar View (in all three products) and the Legacy View.
 
 The Timebar View's defining feature is that you place bars wherever you like
 vertically — that freedom is what lets you fit far more work on one screen than
@@ -3891,15 +3891,18 @@ task so the two look like a pair. That distance is the same at Small, Medium and
 Large; only the space to the next task changes. In the Legacy View every row is the
 same distance apart.
 
-Use it to tidy a plan for a screenshot or a review, and clear it when you go back
+In Agilebars, Fit is off to begin with. Tick it on the Timebar View and every task gets its own row below the green
+Project bar, in order of start date.
+
+Use it to tidy a schedule for a screenshot or a review, and clear it when you go back
 to laying bars out by hand.
 
 Both the spacing and the Fit setting are saved with your settings and survive a
 refresh, backup and restore.
 
-The picklist hides in the two cases where there is no spacing to pick — while the
-Filter Menu is in use (it draws bars at the exact position stored on each row),
-and in Agilebars.
+The picklist hides where there is no spacing to pick: in Timebars and Costbars while the
+Filter Menu is in use (it draws bars at the exact position stored on each row), and on the
+Kanban board.
 
 #### Refresh the Canvas
 Quickly refresh the Canvas and bars without a full browser page reload.
@@ -4088,7 +4091,7 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 ### Reading the Bars
 
 - **Codes:** the second line of a bar, for example `L3:FFWBN_100 ^FFWBN_10`, is its level, its ID and, after the `^`, the ID of its parent bar. Hold the pointer over the line and the first line of the hover text explains it.
-- **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar, up to 20 characters, on the Weekly timescale and on Monthly at 5x zoom. On Monthly at a lower zoom, and in Agilebars, it is cut at the end of the bar. The hover text shows it in full.
+- **Names:** in Timebars and Costbars, a name longer than its bar runs on past the end of the bar, up to 20 characters, on the Weekly timescale and on Monthly at 5x zoom. In Agilebars it does so with **Fit** ticked. Otherwise it is cut at the end of the bar. The hover text shows it in full.
 - **Moving a bar** keeps its duration in work days; the finish goes around weekends and holidays. Only a resize changes the duration.
 - **Short bars:** a bar can be as short as one day: it starts and finishes on the same day and is one day wide. Click at its left end to open its forms; to resize it, drag just to the right of the bar.
 - **Links between tasks:** drag a task or milestone onto the right-hand end of another task to make it follow that task. Drop it on more tasks to give it several predecessors: the one that finishes last sets the date. Drop it again on a task it already follows to remove only that link. The place to drop it lights up while you drag. A message confirms the link and has an **Undo** button. The lines between linked tasks are on to begin with; turn them off with **Bar Relationships** in Canvas Settings.
@@ -4100,7 +4103,7 @@ While a report or a Gantt view is open, click **Back to canvas** beside the home
 ### Choosing a View
 
 In Timebars and Costbars, **Main Menu > Views** lists six views of the same schedule. Hold the mouse over a name to read why to
-choose it. (Agilebars has two modes instead: Timescale and Kanban.)
+choose it. (Agilebars has two modes instead: Timescale, called Timebar View on the canvas, and Kanban.)
 
 | View | Choose it to | Moving bars |
 |---|---|---|
