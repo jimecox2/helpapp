@@ -265,6 +265,13 @@ you see in the table is what you see on the timescale.
 - Inline editing throughout, including **Predecessor** on Task and Project rows
 - L2 Project rows are emphasised: darker green band, larger bold name, and the
   project name drawn on the timescale itself
+- **Baseline** tick box: the baseline dates as a thin grey bar under each bar
+- **Formal Print**: a title block (project, manager, sponsor, dates, report date), WBS numbers, the
+  report date line, link arrows and a legend, with the time scale fitted to a landscape page. **Print / PDF**
+  still prints the table and zoom you have on screen
+- **Charts made by AI Do**: ask for *"a Gantt chart for A012 from March to September, without
+  allocations"* and the report opens with just that. A line at the top says what it shows; **Clear** brings
+  the full report back
 - Sort by clicking any column header; while grouping is on, the clicked column
   sorts the tasks *inside* each band rather than the whole list
 

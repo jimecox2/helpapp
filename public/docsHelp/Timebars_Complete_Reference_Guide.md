@@ -2051,7 +2051,7 @@ by being continuous rather than time-boxed, though the two are often combined.
 ### Lag Time
 
 Positive time inserted between activities, moving them further apart. In Timebars you do not
-enter it: drag the successor later and the gap is kept (see Project Scheduling Light).
+type it in a field: drag the successor later, or ask AI Do ("add 2 days lag after T-104"), and the gap is kept (see Project Scheduling Light).
 
 ### Late Finish
 
@@ -2066,7 +2066,7 @@ the backward pass.
 ### Lead Time
 
 Negative time that allows two activities to overlap where they would ordinarily
-be sequential. In Timebars you do not enter it: drag the successor so that it starts
+be sequential. In Timebars you do not type it in a field: drag the successor, or ask AI Do, so that it starts
 before its predecessor finishes, and the overlap is kept (see Project Scheduling Light).
 
 ### Management Reserve
@@ -2149,7 +2149,7 @@ than with whether it should exist.
 ### Project Scheduling Light
 
 The way Timebars links work. Links are finish-to-start only, a bar can have several predecessors, and
-the one that finishes last sets the date. There is no lead or lag to enter: you drag the bar to make a
+the one that finishes last sets the date. There is no lead or lag field: you drag the bar, or ask AI Do, to make a
 gap or an overlap, and it is kept when the predecessor moves.
 
 ### RAG Status
@@ -2828,7 +2828,7 @@ sponsor, pin the milestone to that date. Trend capture and Earned Value need the
 
 Traditional project scheduling tools support four dependency relationship types: **Finish-to-Start (FS)**, **Start-to-Start (SS)**, **Finish-to-Finish (FF)**, and **Start-to-Finish (SF)**, each optionally combined with a positive or negative lag value. This platform intentionally implements a simplified subset of that model.
 
-Only **Finish-to-Start** relationships are supported. There is no lead or lag field to fill in. You make a gap or an overlap by hand: drag the successor to where it should start, a few days after its predecessor finishes, or a few days before. The app keeps that gap or overlap when the predecessor moves, because the successor moves by the same number of work days. Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
+Only **Finish-to-Start** relationships are supported. There is no lead or lag field to fill in. You make a gap or an overlap by hand: drag the successor to where it should start, a few days after its predecessor finishes, or a few days before. In AI Do you can say it in work days: *"add 2 days lag after T-104"*. The app keeps that gap or overlap when the predecessor moves, because the successor moves by the same number of work days. Finish-to-Finish and Start-to-Finish relationships are not supported, as Finish-to-Finish is rarely practical in day-to-day scheduling and Start-to-Finish is almost never used in practice.
 
 When a **Task**, **Milestone** or **Gate** is moved or resized on the timescale, the engine moves every bar linked after it, through the full chain. Each successor moves by work days and keeps its own duration, so a gap or an overlap you made stays. A successor that has been **Pinned** will not move regardless of what its predecessor does — the pin takes priority. A successor that has started or finished stays too. Dragging a **Project** bar moves the tasks in it, but not the Projects linked after it. The connector line on Project bars is a visual reference, and Project-level successors must be rescheduled by hand.
 
@@ -4460,6 +4460,13 @@ you see in the table is what you see on the timescale.
 - Inline editing throughout, including **Predecessor** on Task and Project rows
 - L2 Project rows are emphasised: darker green band, larger bold name, and the
   project name drawn on the timescale itself
+- **Baseline** tick box: the baseline dates as a thin grey bar under each bar
+- **Formal Print**: a title block (project, manager, sponsor, dates, report date), WBS numbers, the
+  report date line, link arrows and a legend, with the time scale fitted to a landscape page. **Print / PDF**
+  still prints the table and zoom you have on screen
+- **Charts made by AI Do**: ask for *"a Gantt chart for A012 from March to September, without
+  allocations"* and the report opens with just that. A line at the top says what it shows; **Clear** brings
+  the full report back
 - Sort by clicking any column header; while grouping is on, the clicked column
   sorts the tasks *inside* each band rather than the whole list
 
@@ -7194,7 +7201,7 @@ Do looks at first.
 | Progress | *"T-104 is 50% done and finishes 20 Jan"*, *"Design started on Monday"*, *"the vendor review is done"* |
 | Blocked work | *"Integration is blocked by the vendor"* sets Timebar Status and Schedule Status to Blocked, with the reason and date |
 | Moving work | *"push every task in Build out two weeks"*, *"start Testing on 3 March"*, *"move the report date one week"* |
-| Durations and links | *"make every task that begins with Delivery 7 days"*, *"design before build before test"*, *"pin the go-live milestone on 15 Mar"* (section 5) |
+| Durations and links | *"make every task that begins with Delivery 7 days"*, *"design before build before test"*, *"add 2 days lag after T-104"*, *"pin the go-live milestone on 15 Mar"* (section 5) |
 | Hours and cost | *"increase T-104 to 120 hours"*, *"make Anna's allocation on Design 200 hours"* |
 | Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"*, *"set the ROM to 250k"* |
 | New rows | *"add three tasks under A029: design, build, test, one week each"*, *"add a milestone Go-live on 30 April"* |
@@ -7205,6 +7212,11 @@ Do looks at first.
 | Sprints | *"move the first 10 backlog items to Will Do"*, *"close this sprint"*, *"size these items"* |
 | Portfolio | *"portfolio review for my meeting, focusing on budget"*, *"which projects are red?"*, *"score the new requests"* |
 | Reports | *"open the weekly status report"*, *"show me what is overdue"* |
+| Gantt charts | *"make a Gantt chart for A012 from March to September, without allocations"*, *"Gantt of everything still open in this project, with the baseline"*, *"print a formal Gantt chart for the steering committee"* |
+
+A Gantt chart opens in the **Gantt Report**. A line above it says what the chart shows, and **Clear** brings
+the full report back. See the Gantt Report in the
+[Forms, Reports and Graphs Guide](https://help.timebars.com/common-05-forms-reports-and-graphs-guide).
 
 Questions (who is free, risk review, sprint read-out) answer straight away in the bar. Anything that
 changes data waits for **Run**. When a Run would change more than 20 rows, the Run button says how
@@ -7272,6 +7284,19 @@ have several predecessors, each a Task or a Milestone, and the one that finishes
 Linking adds to the links already there; *"unlink go-live from T-104"* removes only that one. A linked
 bar that starts too early is moved to its predecessor's finish. A link that would make a circle is
 refused.
+
+**Lag and lead.** A lag is a gap in work days between a predecessor and the bar that follows it. A lead is
+an overlap: the bar starts before its predecessor finishes.
+
+- *"Add 2 days lag after T-104"*, *"let testing start 3 days before build finishes"*, or right-click a
+  Task and say *"set a 10 day lag"*. *"Another 2 days"* adds to the gap there is now.
+- Before you press **Run**, AI Do shows the gap now, the new gap and the new start date. The bar moves
+  through the engine, with its allocations and the bars that follow it.
+- With several predecessors, AI Do asks which one to measure from. With none, it asks you to make a
+  predecessor first. A bar that has already started does not move.
+- The lag is not stored in a field. The gap or overlap stays the same when the predecessor moves later on.
+- The Critical Path Analysis report lists a lead as a date problem, because it does not know that the
+  overlap is planned.
 
 **Pins** (constraints, Timebars and Costbars). *"Pin T-104"*, *"pin the go-live milestone on 15 Mar"*
 (moves it there through the engine, then pins it), *"unpin everything under WP-2"*, *"which tasks are
@@ -7683,9 +7708,8 @@ not in them. It changes nothing in your plan. To make a change, use AI Do.
 
 These asks are planned but not built yet:
 
-- **Gantt charts and network diagrams** made to order (*"a Gantt chart of A029 for the next 3 months"*,
-  *"a network diagram of WP-2 with the critical path"*). Today use the Gantt view and the Critical Path
-  Analysis report.
+- **Network diagrams** (*"a network diagram of WP-2 with the critical path"*). Today use the links on the
+  Gantt Report and the Critical Path Analysis report.
 - **Resource levelling** (fixing over-allocation). Today AI Do opens the resource reports.
 
 ---

@@ -81,7 +81,7 @@ Do looks at first.
 | Progress | *"T-104 is 50% done and finishes 20 Jan"*, *"Design started on Monday"*, *"the vendor review is done"* |
 | Blocked work | *"Integration is blocked by the vendor"* sets Timebar Status and Schedule Status to Blocked, with the reason and date |
 | Moving work | *"push every task in Build out two weeks"*, *"start Testing on 3 March"*, *"move the report date one week"* |
-| Durations and links | *"make every task that begins with Delivery 7 days"*, *"design before build before test"*, *"pin the go-live milestone on 15 Mar"* (section 5) |
+| Durations and links | *"make every task that begins with Delivery 7 days"*, *"design before build before test"*, *"add 2 days lag after T-104"*, *"pin the go-live milestone on 15 Mar"* (section 5) |
 | Hours and cost | *"increase T-104 to 120 hours"*, *"make Anna's allocation on Design 200 hours"* |
 | Fields | *"set the priority of this project to High"*, *"fix the spelling in the description"*, *"set the ROM to 250k"* |
 | New rows | *"add three tasks under A029: design, build, test, one week each"*, *"add a milestone Go-live on 30 April"* |
@@ -92,6 +92,11 @@ Do looks at first.
 | Sprints | *"move the first 10 backlog items to Will Do"*, *"close this sprint"*, *"size these items"* |
 | Portfolio | *"portfolio review for my meeting, focusing on budget"*, *"which projects are red?"*, *"score the new requests"* |
 | Reports | *"open the weekly status report"*, *"show me what is overdue"* |
+| Gantt charts | *"make a Gantt chart for A012 from March to September, without allocations"*, *"Gantt of everything still open in this project, with the baseline"*, *"print a formal Gantt chart for the steering committee"* |
+
+A Gantt chart opens in the **Gantt Report**. A line above it says what the chart shows, and **Clear** brings
+the full report back. See the Gantt Report in the
+[Forms, Reports and Graphs Guide](Common_05_Forms_Reports_And_Graphs_Guide.md).
 
 Questions (who is free, risk review, sprint read-out) answer straight away in the bar. Anything that
 changes data waits for **Run**. When a Run would change more than 20 rows, the Run button says how
@@ -159,6 +164,19 @@ have several predecessors, each a Task or a Milestone, and the one that finishes
 Linking adds to the links already there; *"unlink go-live from T-104"* removes only that one. A linked
 bar that starts too early is moved to its predecessor's finish. A link that would make a circle is
 refused.
+
+**Lag and lead.** A lag is a gap in work days between a predecessor and the bar that follows it. A lead is
+an overlap: the bar starts before its predecessor finishes.
+
+- *"Add 2 days lag after T-104"*, *"let testing start 3 days before build finishes"*, or right-click a
+  Task and say *"set a 10 day lag"*. *"Another 2 days"* adds to the gap there is now.
+- Before you press **Run**, AI Do shows the gap now, the new gap and the new start date. The bar moves
+  through the engine, with its allocations and the bars that follow it.
+- With several predecessors, AI Do asks which one to measure from. With none, it asks you to make a
+  predecessor first. A bar that has already started does not move.
+- The lag is not stored in a field. The gap or overlap stays the same when the predecessor moves later on.
+- The Critical Path Analysis report lists a lead as a date problem, because it does not know that the
+  overlap is planned.
 
 **Pins** (constraints, Timebars and Costbars). *"Pin T-104"*, *"pin the go-live milestone on 15 Mar"*
 (moves it there through the engine, then pins it), *"unpin everything under WP-2"*, *"which tasks are
@@ -570,9 +588,8 @@ not in them. It changes nothing in your plan. To make a change, use AI Do.
 
 These asks are planned but not built yet:
 
-- **Gantt charts and network diagrams** made to order (*"a Gantt chart of A029 for the next 3 months"*,
-  *"a network diagram of WP-2 with the critical path"*). Today use the Gantt view and the Critical Path
-  Analysis report.
+- **Network diagrams** (*"a network diagram of WP-2 with the critical path"*). Today use the links on the
+  Gantt Report and the Critical Path Analysis report.
 - **Resource levelling** (fixing over-allocation). Today AI Do opens the resource reports.
 
 ---

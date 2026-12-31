@@ -178,7 +178,7 @@ by being continuous rather than time-boxed, though the two are often combined.
 ## Lag Time
 
 Positive time inserted between activities, moving them further apart. In Timebars you do not
-enter it: drag the successor later and the gap is kept (see Project Scheduling Light).
+type it in a field: drag the successor later, or ask AI Do ("add 2 days lag after T-104"), and the gap is kept (see Project Scheduling Light).
 
 ## Late Finish
 
@@ -193,7 +193,7 @@ the backward pass.
 ## Lead Time
 
 Negative time that allows two activities to overlap where they would ordinarily
-be sequential. In Timebars you do not enter it: drag the successor so that it starts
+be sequential. In Timebars you do not type it in a field: drag the successor, or ask AI Do, so that it starts
 before its predecessor finishes, and the overlap is kept (see Project Scheduling Light).
 
 ## Management Reserve
@@ -276,7 +276,7 @@ than with whether it should exist.
 ## Project Scheduling Light
 
 The way Timebars links work. Links are finish-to-start only, a bar can have several predecessors, and
-the one that finishes last sets the date. There is no lead or lag to enter: you drag the bar to make a
+the one that finishes last sets the date. There is no lead or lag field: you drag the bar, or ask AI Do, to make a
 gap or an overlap, and it is kept when the predecessor moves.
 
 ## RAG Status

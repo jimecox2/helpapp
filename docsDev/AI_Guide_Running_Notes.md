@@ -94,3 +94,5 @@ Keep this file for changes after that, and add them to the guide too. The origin
   Coming later: lag / lead, Gantt and network diagrams, resource levelling). Glossary (Common_02a) added to the
   Complete Reference Guides; guide links may now hold a hyphen in the file name.
 - 24 Dec 2026: markdown from AI or a document is saved as formatted text with tables; AI Create log is below the box.
+- 31 Dec 2026: AI Do makes Gantt charts to order (`ganttChart`, opens the Gantt Report; Formal Print and Baseline are for
+  everyone) and sets lag / lead (`setLag`: moves the successor, nothing stored). Guide sections 2 and 5 updated.
