@@ -899,8 +899,8 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Gantt Report** | Table and Gantt chart side by side |
-| **Overdue, milestones** | Quick finds in the General Tabular View: overdue at the report date, and milestones in the next 30 days |
+| **Gantt Split View** | Table and Gantt chart side by side |
+| **Overdue, milestones** | Quick finds in the General Tabular View and the Gantt Split View: overdue at the report date, and milestones in the next 30 days |
 
 #### **Resource Reports**
 

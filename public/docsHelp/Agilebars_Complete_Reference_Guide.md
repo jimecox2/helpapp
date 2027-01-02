@@ -1326,8 +1326,7 @@ levels are optional. Clearing L5 on a large plan is usually the quickest way to
 turn a wall of allocations back into a readable portfolio.
 
 They apply to the **Timebar View, Legacy View, Filters View, and the Vertical and
-Horizontal Timelines**. They do not appear on the Gantt Schedule View, which has
-its own tick boxes in its filter panel, and not in Agilebars, which has no L1,
+Horizontal Timelines**. They do not appear in Agilebars, which has no L1,
 L3 or L5 hierarchy. They are also hidden while the Filter Menu is loaded — that
 menu already decides which rows are on screen, so the tick boxes would do
 nothing there.
@@ -1348,7 +1347,7 @@ bar spacing is chosen.
 | Filters View | Sets the row height. Bars always sit on even rows |
 | **Timebar View, Legacy View** | Nothing *until you tick Fit* — see below |
 | Vertical and Horizontal Timelines | Sets the spacing between points |
-| Gantt Schedule View, Kanban | Ignored — these lay themselves out |
+| Kanban | Ignored — it lays itself out |
 
 **Fit** is the trade-off tick box, and it only appears on the Timebar View (in all three products) and the Legacy View.
 
@@ -1434,7 +1433,7 @@ rather than one combined grid:
 
 | To edit | Go to |
 |---|---|
-| Bars, tasks, metadata | **Report Menu > Project > General Tabular View**, or the Gantt Report |
+| Bars, tasks, metadata | **Report Menu > Project > General Tabular View**, or the Gantt Split View |
 | The resource pool | **Report Menu > Resource > Shared Resource Pool** |
 | Picklist values | **Report Menu > Other > Picklist Values** |
 | Form and layout configuration | **Report Menu > Other >** Fields Values, Schema Values, CoreReport Values |
@@ -1575,11 +1574,11 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 
 ### Back to the Canvas
 
-While a report or a Gantt view is open, click **Back to canvas** beside the home icon in the black bar at the top.
+While a report is open, click **Back to canvas** beside the home icon in the black bar at the top.
 
 ### Choosing a View
 
-In Timebars and Costbars, **Main Menu > Views** lists six views of the same schedule. Hold the mouse over a name to read why to
+In Timebars and Costbars, **Main Menu > Views** lists five views of the same schedule. Hold the mouse over a name to read why to
 choose it. (Agilebars has two modes instead: Timescale, called Timebar View on the canvas, and Kanban.)
 
 | View | Choose it to | Moving bars |
@@ -1587,7 +1586,6 @@ choose it. (Agilebars has two modes instead: Timescale, called Timebar View on t
 | **Timebar View** | Build and sequence your schedule, link tasks and build the hierarchy, with complete control of where each bar sits | Left, right, up and down. With **Fit** ticked, left and right only |
 | **Legacy View** | See the bars as they looked before. It works like the Timebar View and shows the same schedule | The same as the Timebar View. You can also stretch a bar downwards to see its dates, hours and cost |
 | **Filters View** | Work on part of a large schedule | Left and right only |
-| **Gantt Split View** | See a table beside a Gantt chart, edit in the table, and print | Bars do not move |
 | **Vertical Timeline** | Tell the story of the schedule from top to bottom, in date order | You can arrange the boxes; dates do not change |
 | **Horizontal Timeline** | Show the schedule from left to right, for example on a slide | You can arrange the boxes; dates do not change |
 
@@ -1600,7 +1598,8 @@ In the Filters View bars sit on fixed rows. Set the space between the rows with 
 
 ### Gantt Split View
 
-**Main Menu > Views > Gantt Split View** shows a table beside a Gantt chart. Above the chart, **Bar labels** shows the names beside the bars and **Links** shows the lines between linked tasks. A line is drawn only when both tasks are on screen, and the lines are not printed. The Gantt Report has the same two boxes.
+The Gantt chart is a report: **Main Menu > Reports > Task > Gantt Split View**. It shows a table beside a Gantt chart. See
+[Gantt Split View](https://help.timebars.com/common-05-forms-reports-and-graphs-guide#gantt-split-view) in the Forms, Reports and Graphs Guide.
 
 ### Filter Menu
 The filter allows the user to drill down into specific levels in the hierarchy. All products enforce a 5 tier hierarchy known as levels abbreviated like this: L1, L2, L3, L4 and L5. In the graphic above the pink FM tab, when its double clicked it opens the Filter Menu and the user can click to drill and filter. When they click, the “isFilteredFrom” value is stored in indexedDB, so the next page reload it will hit drawBarsFromP3Menu(isFilteredFrom, tbID) function more on this later. The graphic below shows the Filter Menu, it can only render L1, L2 and L3 items. In this case the brown bar indicates it is an L1, Green is L2 and Orange is an L3 (See the “L” at bottom left of all bars). For example If the user clicks on an orange bar, the filtering will look like this:
@@ -1797,7 +1796,7 @@ tables. It is grouped into five menus: **PPM**, **Project**, **Task**,
 Projects by Portfolio, PPM Cards Report, Portfolio Detail and Portfolio Status and
 Balancing at portfolio level; the General Tabular View (every level, and the variance
 against the baseline), Detail Cards, Critical Path Analysis and Weekly Status at project
-level; the Gantt Report at task level.
+level; the Gantt Split View at task level.
 
 ### Resource Reports
 Resource Usage, the Supply and Demand Grids and the Shared Resource Pool.
@@ -4193,7 +4192,7 @@ Structure User Guide.*
 This guide covers everything on the **Report Menu**, and it comes in two parts.
 
 **Part A** is the reports about your work — tabular views, cards, charts, timelines and the
-Gantt Report, with the filters, grouping and inline editing that go with them.
+Gantt Split View, with the filters, grouping and inline editing that go with them.
 
 **Part B** is the four **Editable Reports** that configure the product itself: what the
 picklists offer, which fields sit on which form, and how the Core Form is laid out. They
@@ -4238,7 +4237,7 @@ menus:
 |---|---|
 | **PPM** | Projects by Portfolio, PPM Cards Report, Portfolio Detail Report, Portfolio Status and Balancing Report (the last two in Costbars) |
 | **Project** | General Tabular View, Detail Cards, Critical Path Analysis, Weekly Status |
-| **Task** | Gantt Report |
+| **Task** | Gantt Split View |
 | **Resource** | Resource Usage, Supply and Demand Grids, Shared Resource Pool |
 | **Other** | Print WBS, Picklist Values, Fields Values, Schema Values, CoreReport Values, Config Integrity |
 
@@ -4250,7 +4249,8 @@ to the Timebars Cloud Dashboard with one click.
 >
 > | Looking for | It is now |
 > |---|---|
-> | Items Overdue, Milestone Horizon | **Quick finds** in the **General Tabular View**, and tick boxes on the **Gantt Schedule View** header (reached from the Main Menu, not the Report Menu) |
+> | Items Overdue, Milestone Horizon | **Quick finds** in the **General Tabular View** and the **Gantt Split View** |
+> | Gantt Report, Gantt Schedule View | one report, the **Gantt Split View** under **Task** |
 > | Drilldown from Portfolio, Task Tabular Report | the **General Tabular View**: rows sit under their parent, and the **Down to** list sets how deep it goes |
 > | Baseline Variance | the **General Tabular View** with the column set **Variance Columns Standard** |
 > | Tabular Analysis, Analysis Cards (Costbars) | one link, **PPM Analysis**, with a Table / Cards switch. See the [Costbars User Guide](https://help.timebars.com/costbars-user-guide#ppm-analysis-table-and-cards) |
@@ -4364,98 +4364,42 @@ Column sets and other settings are kept in this browser. Full Backup does not ho
 
 #### Task Reports
 
-**Overdue and Milestone Horizon on the Gantt Schedule View**
+##### Gantt Split View
 
-These two tick boxes are on the header of the **Gantt Schedule View** (Main Menu). They are *overrides*: while one
-is ticked it replaces the L3/L4/L5 level filtering with its own result set. Ticking one clears the other, and touching
-any level tick box clears both and returns you to the normal view. In the General Tabular View, use **Quick finds**.
+The table of the General Tabular View with a Gantt chart beside it. The table decides which rows are there, and the chart
+follows: finds, sorting, grouping, closed rows and **Down to** work on both. Column sets and groupings are the same ones
+as in the General Tabular View. Bars do not move here; to move them, use the Timebar View.
 
-| Tick box | What it shows |
+| Above the chart | What it does |
 |---|---|
-| **Overdue** | Tasks **and** Milestones that are late — planned start *or* planned finish is in the past — **and** are still missing an actual start or an actual finish. A bar that is genuinely finished on time never appears |
-| **Milestone Horizon** | Milestones, except those whose start or finish is more than **14 days in the past**, so the list stays focused on what is coming up or has only just passed |
+| **Show** | Table and chart, table only, or chart only. Drag the line between them to give one more room |
+| **Show In** | Only the rows tagged for one report (see *Tagging Rows Into Reports* below) |
+| **−**, **+**, the slider and **Fit** | From quarters down to days, or the whole schedule in the window |
+| The calendar button | Goes to the report date, the red line on the chart |
+| **Bar labels** | The names beside the bars |
+| **Links** | The lines between linked tasks. They are printed too |
+| **Baseline** | The baseline dates as a thin grey bar under each bar. Bars without a baseline have none |
+| **Bar style** | The colours of the bars |
+| **Formal Print** | A chart for a meeting or a contract file, see below |
 
-Ticking **Overdue** also switches the columns to the variance set, because the question you are about to ask is "by how
-much?". Un-ticking it puts the default columns back.
-
-While either override is on, rows are banded by real hierarchy — Portfolio, Project and, where one genuinely exists,
-Sub-Project — so a long overdue list still reads as "whose is this?". A Task or Milestone with no Sub-Project sits
-directly under its Project band, and empty levels produce no placeholder band.
-
-**Gantt Report**
-
-A two-pane report: the filterable, editable table on the left, and the bars on a
-timescale on the right. Both panes always render the same filtered set, so what
-you see in the table is what you see on the timescale.
-
-- **Filter panel** (collapsible): name search, Reset Filters, and picklists for
-  Status, PM, Owner, State, Portfolio (L1) and Project (L2)
-- **L3 / L4 / L5 tick boxes** at the foot of the panel — same rule as elsewhere,
-  L1 and L2 always show
-- **Show In** picklist along the top — narrows to rows tagged for one report
-  (see *Tagging Rows Into Reports* below). It combines with everything else
-- **Columns** picker and **row spacing** picker along the top
-- **Grouping By** picklists — see the next section
-- Inline editing throughout, including **Predecessor** on Task and Project rows
-- L2 Project rows are emphasised: darker green band, larger bold name, and the
-  project name drawn on the timescale itself
-- **Baseline** tick box: the baseline dates as a thin grey bar under each bar
-- **Formal Print**: a title block (project, manager, sponsor, dates, report date), WBS numbers, the
-  report date line, link arrows and a legend, with the time scale fitted to a landscape page. **Print / PDF**
-  still prints the table and zoom you have on screen
+- **Overdue and milestones**: under **Quick finds**, as in the General Tabular View
+- **Print** gives the table and chart as you have them on screen, with every row that was found
+- **Formal Print** gives a title block (project, manager, sponsor, dates, report date), WBS numbers, name, start, finish and
+  % complete, the baseline if it is ticked, and a legend, with the chart fitted to a landscape page
 - **Charts made by AI Do**: ask for *"a Gantt chart for A012 from March to September, without
   allocations"* and the report opens with just that. A line at the top says what it shows; **Clear** brings
   the full report back
-- Sort by clicking any column header; while grouping is on, the clicked column
-  sorts the tasks *inside* each band rather than the whole list
 
-> The Overdue and Milestone Horizon tick boxes are deliberately **not** on the
-> Gantt Report — they live on the Gantt Schedule View, and as Quick finds in
-> the General Tabular View. The Gantt Report's job is the grouped structural view.
+##### Grouping the Table and Chart
 
-#### Grouping the Gantt Report
+The General Tabular View and the Gantt Split View show rows under their parent to begin with. To group them by owner,
+phase, finish month or another field, pick a grouping in the **View** menu. Make the groupings in **Configure > Grouping**:
+up to five, each with one to five fields in order. Those with **Show in menu** ticked are in the View menu.
 
-Set one or both **Grouping By** picklists and the Gantt Report stops being a
-flat hierarchy and reorganises the tasks under bands. The structure is:
+- Rows with no value for the field are kept in a band called *(blank)*
+- A band has no dates, so it has no bar in the chart
 
-```
-L1 Portfolio                (real row)
-  L2 Project                (real row)   ← grouping starts under L2
-    ▸ Sub-Project           (light orange band, showing the Sub-Project name)
-        ▸ Owner: Jane       (group band)
-            task, task…
-        ▸ Owner: Sam        (group band)
-            task…
-        ▸ Owner: Not Tagged (muted band)
-            task…
-    (if the project has no Sub-Projects, the group bands sit directly under L2)
-```
-
-Points worth knowing:
-
-- **The whole data set is grouped, not one project.** Every Portfolio, and every
-  Project under it, is drawn with its own bands. Filter to a single Project on
-  the L2 picklist if you want to look at just one
-- **Two levels of grouping.** Set the first picklist to group, set the second to
-  sub-divide inside each of those bands. Leave either on *No grouping* to use
-  fewer levels
-- **Nothing is ever hidden.** Tasks with no value for the grouping field are
-  collected under a **Not Tagged** band rather than dropped. Tasks whose parent
-  was removed by a filter are still shown at the end
-- **Bands are labels, not bars.** A band has no dates, so the right-hand pane
-  draws a band across the row instead of a bar
-- **Allocations (L5) are not grouped** — grouping works on Tasks, Milestones and
-  Gates
-- Inside a band, tasks are ordered by planned start until you click a column
-  header
-
-The dimensions on offer are Sched Status, Owner, WBS, Priority, Phase, Category,
-Department, Product, Weighting and Risk/Issue/CR. The list is a single
-configurable set — adding a dimension to it makes it appear in **both** grouping
-picklists at once, so the report can be extended without redesigning the panel.
-
-> **Blank group bands?** Grouping fields are usually tagged at Project level and
-> left empty on the tasks below, which would put everything into *Not Tagged*.
+> **Large blank band?** Grouping fields are usually filled in on the Project and left empty on the tasks below.
 > **Recalculate All** fixes this — see *Grouping Fields Are Filled Down the
 > Hierarchy* below.
 
@@ -4714,7 +4658,7 @@ Not every grid is editable, and the difference is deliberate.
 
 | Report | Editing |
 |---|---|
-| Schedule and metadata reports — General Tabular View, PPM Analysis, Gantt Report, Detail Cards | **inline** — click a cell and type; picklist cells open a picker |
+| Schedule and metadata reports — General Tabular View, PPM Analysis, Gantt Split View, Detail Cards | **inline** — click a cell and type; picklist cells open a picker |
 | Shared Resource Pool | inline, plus a full edit form |
 | Picklist Values, Fields Values, Schema Values, CoreReport Values | **read-only in the grid**; the grid finds the row, the form edits it |
 
@@ -4754,7 +4698,7 @@ so a link can never make a circle.
 
 Most people tag a project once — one Department, one Product, one PM — and leave
 the tasks below it blank. Grouping and filtering would then be nearly useless:
-every task would land in the *Not Tagged* band.
+every task would land in the *(blank)* band.
 
 **Recalculate All** solves this. As part of the recalculation, empty grouping
 fields inherit the value of their **nearest tagged ancestor**, all the way down
@@ -7153,8 +7097,8 @@ Do looks at first.
 | Reports | *"open the weekly status report"*, *"show me what is overdue"* |
 | Gantt charts | *"make a Gantt chart for A012 from March to September, without allocations"*, *"Gantt of everything still open in this project, with the baseline"*, *"print a formal Gantt chart for the steering committee"* |
 
-A Gantt chart opens in the **Gantt Report**. A line above it says what the chart shows, and **Clear** brings
-the full report back. See the Gantt Report in the
+A Gantt chart opens in the **Gantt Split View**. A line above it says what the chart shows, and **Clear** brings
+the full report back. See the Gantt Split View in the
 [Forms, Reports and Graphs Guide](https://help.timebars.com/common-05-forms-reports-and-graphs-guide).
 
 Questions (who is free, risk review, sprint read-out) answer straight away in the bar. Anything that
@@ -7648,7 +7592,7 @@ not in them. It changes nothing in your plan. To make a change, use AI Do.
 These asks are planned but not built yet:
 
 - **Network diagrams** (*"a network diagram of WP-2 with the critical path"*). Today use the links on the
-  Gantt Report and the Critical Path Analysis report.
+  Gantt Split View and the Critical Path Analysis report.
 - **Resource levelling** (fixing over-allocation). Today AI Do opens the resource reports.
 
 ---

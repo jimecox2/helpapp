@@ -722,7 +722,7 @@ Then the format checks:
 - [ ] Resources appear in the pool and can be assigned
 - [ ] Picklist dropdowns on the metadata forms show the expected values
 - [ ] Baseline comparison displays correctly, if you loaded one
-- [ ] Reports run — try the General Tabular View and the Gantt Report
+- [ ] Reports run — try the General Tabular View and the Gantt Split View
 - [ ] **Config Integrity** (Report Menu → Other) reports nothing unresolved
 
 If the canvas does not refresh, click Refresh on the top menu. If totals look wrong, run

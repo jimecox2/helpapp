@@ -94,8 +94,8 @@ Do looks at first.
 | Reports | *"open the weekly status report"*, *"show me what is overdue"* |
 | Gantt charts | *"make a Gantt chart for A012 from March to September, without allocations"*, *"Gantt of everything still open in this project, with the baseline"*, *"print a formal Gantt chart for the steering committee"* |
 
-A Gantt chart opens in the **Gantt Report**. A line above it says what the chart shows, and **Clear** brings
-the full report back. See the Gantt Report in the
+A Gantt chart opens in the **Gantt Split View**. A line above it says what the chart shows, and **Clear** brings
+the full report back. See the Gantt Split View in the
 [Forms, Reports and Graphs Guide](Common_05_Forms_Reports_And_Graphs_Guide.md).
 
 Questions (who is free, risk review, sprint read-out) answer straight away in the bar. Anything that
@@ -589,7 +589,7 @@ not in them. It changes nothing in your plan. To make a change, use AI Do.
 These asks are planned but not built yet:
 
 - **Network diagrams** (*"a network diagram of WP-2 with the critical path"*). Today use the links on the
-  Gantt Report and the Critical Path Analysis report.
+  Gantt Split View and the Critical Path Analysis report.
 - **Resource levelling** (fixing over-allocation). Today AI Do opens the resource reports.
 
 ---

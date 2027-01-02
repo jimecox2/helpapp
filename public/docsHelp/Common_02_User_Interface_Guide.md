@@ -353,8 +353,7 @@ levels are optional. Clearing L5 on a large plan is usually the quickest way to
 turn a wall of allocations back into a readable portfolio.
 
 They apply to the **Timebar View, Legacy View, Filters View, and the Vertical and
-Horizontal Timelines**. They do not appear on the Gantt Schedule View, which has
-its own tick boxes in its filter panel, and not in Agilebars, which has no L1,
+Horizontal Timelines**. They do not appear in Agilebars, which has no L1,
 L3 or L5 hierarchy. They are also hidden while the Filter Menu is loaded — that
 menu already decides which rows are on screen, so the tick boxes would do
 nothing there.
@@ -375,7 +374,7 @@ bar spacing is chosen.
 | Filters View | Sets the row height. Bars always sit on even rows |
 | **Timebar View, Legacy View** | Nothing *until you tick Fit* — see below |
 | Vertical and Horizontal Timelines | Sets the spacing between points |
-| Gantt Schedule View, Kanban | Ignored — these lay themselves out |
+| Kanban | Ignored — it lays itself out |
 
 **Fit** is the trade-off tick box, and it only appears on the Timebar View (in all three products) and the Legacy View.
 
@@ -461,7 +460,7 @@ rather than one combined grid:
 
 | To edit | Go to |
 |---|---|
-| Bars, tasks, metadata | **Report Menu > Project > General Tabular View**, or the Gantt Report |
+| Bars, tasks, metadata | **Report Menu > Project > General Tabular View**, or the Gantt Split View |
 | The resource pool | **Report Menu > Resource > Shared Resource Pool** |
 | Picklist values | **Report Menu > Other > Picklist Values** |
 | Form and layout configuration | **Report Menu > Other >** Fields Values, Schema Values, CoreReport Values |
@@ -602,11 +601,11 @@ A new milestone is placed on its own row below the bar you dropped it on. If it 
 
 ## Back to the Canvas
 
-While a report or a Gantt view is open, click **Back to canvas** beside the home icon in the black bar at the top.
+While a report is open, click **Back to canvas** beside the home icon in the black bar at the top.
 
 ## Choosing a View
 
-In Timebars and Costbars, **Main Menu > Views** lists six views of the same schedule. Hold the mouse over a name to read why to
+In Timebars and Costbars, **Main Menu > Views** lists five views of the same schedule. Hold the mouse over a name to read why to
 choose it. (Agilebars has two modes instead: Timescale, called Timebar View on the canvas, and Kanban.)
 
 | View | Choose it to | Moving bars |
@@ -614,7 +613,6 @@ choose it. (Agilebars has two modes instead: Timescale, called Timebar View on t
 | **Timebar View** | Build and sequence your schedule, link tasks and build the hierarchy, with complete control of where each bar sits | Left, right, up and down. With **Fit** ticked, left and right only |
 | **Legacy View** | See the bars as they looked before. It works like the Timebar View and shows the same schedule | The same as the Timebar View. You can also stretch a bar downwards to see its dates, hours and cost |
 | **Filters View** | Work on part of a large schedule | Left and right only |
-| **Gantt Split View** | See a table beside a Gantt chart, edit in the table, and print | Bars do not move |
 | **Vertical Timeline** | Tell the story of the schedule from top to bottom, in date order | You can arrange the boxes; dates do not change |
 | **Horizontal Timeline** | Show the schedule from left to right, for example on a slide | You can arrange the boxes; dates do not change |
 
@@ -627,7 +625,8 @@ In the Filters View bars sit on fixed rows. Set the space between the rows with 
 
 ## Gantt Split View
 
-**Main Menu > Views > Gantt Split View** shows a table beside a Gantt chart. Above the chart, **Bar labels** shows the names beside the bars and **Links** shows the lines between linked tasks. A line is drawn only when both tasks are on screen, and the lines are not printed. The Gantt Report has the same two boxes.
+The Gantt chart is a report: **Main Menu > Reports > Task > Gantt Split View**. It shows a table beside a Gantt chart. See
+[Gantt Split View](Common_05_Forms_Reports_And_Graphs_Guide.md#gantt-split-view) in the Forms, Reports and Graphs Guide.
 
 ## Filter Menu
 The filter allows the user to drill down into specific levels in the hierarchy. All products enforce a 5 tier hierarchy known as levels abbreviated like this: L1, L2, L3, L4 and L5. In the graphic above the pink FM tab, when its double clicked it opens the Filter Menu and the user can click to drill and filter. When they click, the “isFilteredFrom” value is stored in indexedDB, so the next page reload it will hit drawBarsFromP3Menu(isFilteredFrom, tbID) function more on this later. The graphic below shows the Filter Menu, it can only render L1, L2 and L3 items. In this case the brown bar indicates it is an L1, Green is L2 and Orange is an L3 (See the “L” at bottom left of all bars). For example If the user clicks on an orange bar, the filtering will look like this:
@@ -824,7 +823,7 @@ tables. It is grouped into five menus: **PPM**, **Project**, **Task**,
 Projects by Portfolio, PPM Cards Report, Portfolio Detail and Portfolio Status and
 Balancing at portfolio level; the General Tabular View (every level, and the variance
 against the baseline), Detail Cards, Critical Path Analysis and Weekly Status at project
-level; the Gantt Report at task level.
+level; the Gantt Split View at task level.
 
 ## Resource Reports
 Resource Usage, the Supply and Demand Grids and the Shared Resource Pool.
