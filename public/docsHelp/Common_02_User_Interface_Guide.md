@@ -821,10 +821,10 @@ tables. It is grouped into five menus: **PPM**, **Project**, **Task**,
 **Resource** and **Other**.
 
 ## PPM, Project and Task Reports
-Projects by Portfolio, Drilldown from Portfolio, Portfolio Detail and Portfolio Status
-and Balancing at portfolio level; the General Tabular View, Detail Cards, Baseline
-Variance, Critical Path Analysis and Weekly Status at project level; the Task
-Tabular Report and the Gantt Report at task level.
+Projects by Portfolio, PPM Cards Report, Portfolio Detail and Portfolio Status and
+Balancing at portfolio level; the General Tabular View (every level, and the variance
+against the baseline), Detail Cards, Critical Path Analysis and Weekly Status at project
+level; the Gantt Report at task level.
 
 ## Resource Reports
 Resource Usage, the Supply and Demand Grids and the Shared Resource Pool.

@@ -23,7 +23,7 @@
 4. [Getting Started with PPM](#getting-started-with-ppm)
 5. [The Five-Step PPM Process](#the-five-step-ppm-process)
 6. [Resource Management (Supply vs. Demand)](#resource-management-supply-vs-demand)
-7. [Project Views (Tabular and Card)](#project-views-tabular-and-card)
+7. [PPM Analysis (Table and Cards)](#ppm-analysis-table-and-cards)
 8. [Portfolio Balancing with the Balanced Scorecard](#portfolio-balancing-with-the-balanced-scorecard)
 9. [Advanced Features](#advanced-features)
 10. [Troubleshooting](#troubleshooting)
@@ -68,7 +68,7 @@ Costbars extends the core Timebars platform with specialized PPM capabilities:
 
 - **Bubble Chart Selection** – Visual quadrant analysis showing SV Score vs. AE Score with bubble size representing budget/hours
 - **Balanced Scorecard** – Portfolio balance analysis across strategic alignment, risk distribution, investment mix, and timeline spread
-- **Tabular and Card Views** – Multiple viewing modes for analyzing project portfolios
+- **PPM Analysis** – Your projects as a table or as cards, with quick finds for project selection
 
 ### **Resource Capacity Management**
 
@@ -131,7 +131,7 @@ Configure strategic metadata to determine Strategic Value (SV) Scores. Set value
 - **Investment Objective** – Run/Grow/Transform classification
 - **Investment Strategy** – Strategic pillar alignment
 
-**Tip:** Use the Edit Metadata Icon to launch the Core Form from Tabular or Card View, or use the spreadsheet sync process.
+**Tip:** Use the Edit Metadata Icon to launch the Core Form from PPM Analysis, or use the spreadsheet sync process.
 
 ### **Prerequisite: Complete Project Assessments**
 
@@ -381,75 +381,52 @@ The grid displays **5 summary rows** that help you identify over-allocation and 
 
 ---
 
-## Project Views (Tabular and Card)
+## PPM Analysis (Table and Cards)
 
-Costbars provides two specialized views for analyzing your project portfolio: Tabular View and Card View.
+**PPM Analysis** on the PPM Analysis Actions Menu shows your portfolios and projects as a table or as cards. The
+**Table / Cards** switch at the top left changes between them and keeps your finds, sorting, grouping and levels. The next
+time it opens as you left it.
 
-### **Tabular View**
+### **Table**
 
-A spreadsheet-style interface for data-intensive portfolio analysis.
+- **Columns** offers the sets made for PPM: **PPM Standard**, **PPM Advanced** and **Investment Metadata**. To add another
+  set, open it in the General Tabular View (Report Menu > Project) and tick **Show in PPM Analysis** in its **Column set** menu
+- Click a cell to edit it. The two icons at the start of a row open the Core Form and the Cost and Hours form
+- **Print** and **CSV** give every project that was found
 
-**How to Access:**
-1. From the PPM Page, click **Tabular View** in the actions menu
-2. The spreadsheet-style grid opens
+Finds, column menus, Configure and grouping work as in the
+[General Tabular View](Common_05_Forms_Reports_And_Graphs_Guide.md#general-reports).
 
-**Key Columns:**
+### **Cards**
 
-| Column | Description |
-|--------|-------------|
-| ID | Project identifier (e.g., L2:PJ01) |
-| Type | Project type classification |
-| Name | Project name |
-| Product | Timebars/Agilebars/Costbars |
-| Status | In-Flight, Approved, Proposed, etc. |
-| SV Score | Strategic Value Score (0-100) |
-| AE Score | Ability to Execute Score (0-100) |
-| F Score | Final Combined Score |
-| Selected | Yes/No indicator from selection process |
-| Decision | Approve/Review/Reject recommendation |
+One card per project, with status, health, resource demand, scores and the system decision. **Decision Review** opens the
+investment alignment and notes, so you can change **Selected?** in a meeting. **Project Charter** opens the charter.
 
-**Use Cases:**
-- Quickly sort and filter large project lists
-- Export to Excel for further analysis
-- Bulk edit project metadata
-- Review scoring results across entire portfolio
+> **Cards always show the same fields.** They do not follow the column set, so the buttons that only change the table are
+> off while you look at cards. Finds, sorting, grouping and levels work in both.
 
-### **Card View**
+### **Quick finds for project selection**
 
-A visual, card-based interface for intuitive portfolio review.
+They work in the table and in the cards. The first four are the areas of the bubble chart, with SV and AE scores cut at 50.
 
-**How to Access:**
-1. From the PPM Page, click **Cards View** in the actions menu
-2. The card grid displays
+| Quick find | Shows |
+|---|---|
+| Strategically aligned, more likely to succeed | SV and AE score of 50 or more |
+| Strategically aligned, less likely to succeed | SV score of 50 or more, AE score below 50: reduce the risk first |
+| Misaligned low risk projects | SV score below 50, AE score of 50 or more: easy, but worth the money? |
+| Misaligned and risky projects | Both scores below 50 |
+| Strong, but not selected yet | Proposed, in the first area, and Selected is not Yes |
+| Selected with a final score below 50 | Selections to look at again |
+| In flight but misaligned | Running projects with an SV score below 50 |
+| Waiting for a decision | Open projects that wait for input, review or approval |
+| In flight with red or yellow health | Running projects with Overall Health Red or Yellow |
+| Long projects (over 12 months) | Open projects in the long time horizon |
+| Not scored yet | Open projects without an SV or AE score |
+| Facts missing for the score cards | Open projects without a score, objective, strategy, category or sponsor |
 
-**Card Elements:**
+> The finds that use scores need both scores as numbers: run **1. Prioritize** and **2. AE Score** first.
 
-Each card displays:
-- Project name and ID
-- Product type (Costbars/Timebars/Agilebars)
-- Status badge (color-coded)
-- SV Score and AE Score (with color indicators)
-- Budget/forecast information
-- Selection status (Yes/No)
-- Decision recommendation
-
-**Use Cases:**
-- Executive presentations and portfolio reviews
-- Visual pattern recognition (e.g., many red scores)
-- Quick scanning of portfolio health
-- Stakeholder communication
-
-### **Editing Metadata from Views**
-
-**From Tabular View:**
-- Click the **Edit Metadata Icon** on any row
-- Core Form launches with full project details
-- Make changes and save
-
-**From Card View:**
-- Click any card to expand
-- Access editing options
-- Update fields and save
+To combine finds, or to find on any other field, use **Find**.
 
 ---
 
@@ -730,7 +707,7 @@ Deep dive into the scoring methodology, data requirements, and formula specifica
 
 ### **Projects Not Appearing in Views**
 
-**Problem:** Expected projects don't show in Tabular/Card/Bubble Chart
+**Problem:** Expected projects don't show in PPM Analysis or the Bubble Chart
 
 **Solutions:**
 - Confirm Status is not "Closed"
@@ -796,8 +773,7 @@ Costbars shares many features with Timebars and Agilebars. For guidance on these
 | Level | Open resource leveling view for capacity optimization |
 | Select / Bubble Chart | Run selection algorithm with visual quadrant analysis |
 | Balance / Score Card | Review portfolio balance across multiple dimensions |
-| Tabular View | Spreadsheet-style data view for analysis |
-| Cards View | Visual card-based view for reviews |
+| PPM Analysis | Projects as a table or as cards, with quick finds |
 | Process Help ❓ | Open PPM documentation |
 
 ### **Score Interpretation**
@@ -900,7 +876,7 @@ Set values for each project:
 - **Investment Objective**
 - **Investment Strategy**
 
-> **Tip:** Use the Edit Metadata Icon to launch the Core Form from Tabular or Card View, or use the spreadsheet sync process.
+> **Tip:** Use the Edit Metadata Icon to launch the Core Form from PPM Analysis, or use the spreadsheet sync process.
 
 ---
 
@@ -1093,8 +1069,7 @@ Review the Score Card—is it in balance? Discover anomalies and perform project
 | Level | Open resource leveling view |
 | Select/Bubble Chart | Run selection algorithm |
 | Balance/Score Card | Review portfolio balance |
-| Tabular View | Spreadsheet-style data view |
-| Cards View | Visual card-based view |
+| PPM Analysis | Projects as a table or as cards |
 | Process Help ❓ | Open PPM documentation |
 
 #### Score Color Coding

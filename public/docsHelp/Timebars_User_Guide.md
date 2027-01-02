@@ -875,7 +875,7 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **General Tabular View** | Tabular view with search and filtering for all bars |
+| **General Tabular View** | One table with every level: your own columns, finds, grouping and calculated fields |
 | **General Card View** | Card view with search and filtering |
 | **Print WBS** | Work Breakdown Structure in markdown format (copy/paste into markdown editor) – includes number, name, and description |
 
@@ -883,17 +883,15 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Drilldown from Portfolio** | Portfolio Report with Color Hierarchy – visual drill-down by portfolio/program/project |
-| **PPM Tabular Report** | PPM Tabular view with search, filtering, and project selection features |
+| **Projects by Portfolio** | Portfolios and projects in one table, with PPM columns and Quick finds |
 | **PPM Cards Report** | PPM Cards view with search and filtering |
 
 #### **Project Reports**
 
 | Report | Description |
 |--------|-------------|
-| **General Tabular View** | One table with every level and a choice of column sets |
+| **General Tabular View** | One table with every level. The column set **Variance Columns Standard** shows dates, cost and hours against the baseline |
 | **Detail Cards** | A card per bar with health, dates, cost, hours and status |
-| **Baseline Variance** | Dates, cost and hours against the baseline |
 | **Critical Path Analysis** | Longest path, float, schedule problems and stale data |
 | **Weekly Status** | One project's week, with drafted summaries |
 
@@ -901,8 +899,8 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Items Overdue** | Milestones that are past the baseline by one or more days |
-| **Milestone Horizon** | Approaching milestones to watch for in the near future |
+| **Gantt Report** | Table and Gantt chart side by side |
+| **Overdue, milestones** | Quick finds in the General Tabular View: overdue at the report date, and milestones in the next 30 days |
 
 #### **Resource Reports**
 

@@ -920,7 +920,7 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **General Tabular View** | Tabular view with search and filtering for all bars |
+| **General Tabular View** | One table with every level: your own columns, finds, grouping and calculated fields |
 | **General Card View** | Card view with search and filtering |
 | **Print WBS** | Work Breakdown Structure in markdown format (copy/paste into markdown editor) – includes number, name, and description |
 
@@ -928,17 +928,15 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Drilldown from Portfolio** | Portfolio Report with Color Hierarchy – visual drill-down by portfolio/program/project |
-| **PPM Tabular Report** | PPM Tabular view with search, filtering, and project selection features |
+| **Projects by Portfolio** | Portfolios and projects in one table, with PPM columns and Quick finds |
 | **PPM Cards Report** | PPM Cards view with search and filtering |
 
 ##### **Project Reports**
 
 | Report | Description |
 |--------|-------------|
-| **General Tabular View** | One table with every level and a choice of column sets |
+| **General Tabular View** | One table with every level. The column set **Variance Columns Standard** shows dates, cost and hours against the baseline |
 | **Detail Cards** | A card per bar with health, dates, cost, hours and status |
-| **Baseline Variance** | Dates, cost and hours against the baseline |
 | **Critical Path Analysis** | Longest path, float, schedule problems and stale data |
 | **Weekly Status** | One project's week, with drafted summaries |
 
@@ -946,8 +944,8 @@ The Reports menu launches editable HTML reports that you can:
 
 | Report | Description |
 |--------|-------------|
-| **Items Overdue** | Milestones that are past the baseline by one or more days |
-| **Milestone Horizon** | Approaching milestones to watch for in the near future |
+| **Gantt Report** | Table and Gantt chart side by side |
+| **Overdue, milestones** | Quick finds in the General Tabular View: overdue at the report date, and milestones in the next 30 days |
 
 ##### **Resource Reports**
 
@@ -1802,10 +1800,10 @@ tables. It is grouped into five menus: **PPM**, **Project**, **Task**,
 **Resource** and **Other**.
 
 ### PPM, Project and Task Reports
-Projects by Portfolio, Drilldown from Portfolio, Portfolio Detail and Portfolio Status
-and Balancing at portfolio level; the General Tabular View, Detail Cards, Baseline
-Variance, Critical Path Analysis and Weekly Status at project level; the Task
-Tabular Report and the Gantt Report at task level.
+Projects by Portfolio, PPM Cards Report, Portfolio Detail and Portfolio Status and
+Balancing at portfolio level; the General Tabular View (every level, and the variance
+against the baseline), Detail Cards, Critical Path Analysis and Weekly Status at project
+level; the Gantt Report at task level.
 
 ### Resource Reports
 Resource Usage, the Supply and Demand Grids and the Shared Resource Pool.
@@ -3190,7 +3188,7 @@ approved"*, *"which baselines does this project have"*, *"make BL02 the active b
 
 #### Reports
 
-The **Baseline Variance** report (Report Menu) shows the variance columns plus Overall Health and Status
+In the **General Tabular View** (Report Menu > Project), the column set **Variance Columns Standard** shows the variance columns plus Overall Health and Status
 as they were at baseline time (`BL Overall Health`, `BL Status`, `BL Sch. Status`) next to
 their values now, and `BL Taken On` and `BL Note`.
 
@@ -4244,9 +4242,9 @@ menus:
 
 | Menu | Contains |
 |---|---|
-| **PPM** | Projects by Portfolio, PPM Cards Report, Drilldown from Portfolio, Portfolio Detail Report, Portfolio Status and Balancing Report (the last two in Costbars) |
-| **Project** | General Tabular View, Detail Cards, Baseline Variance, Critical Path Analysis, Weekly Status |
-| **Task** | Task Tabular Report, Gantt Report |
+| **PPM** | Projects by Portfolio, PPM Cards Report, Portfolio Detail Report, Portfolio Status and Balancing Report (the last two in Costbars) |
+| **Project** | General Tabular View, Detail Cards, Critical Path Analysis, Weekly Status |
+| **Task** | Gantt Report |
 | **Resource** | Resource Usage, Supply and Demand Grids, Shared Resource Pool |
 | **Other** | Print WBS, Picklist Values, Fields Values, Schema Values, CoreReport Values, Config Integrity |
 
@@ -4258,7 +4256,10 @@ to the Timebars Cloud Dashboard with one click.
 >
 > | Looking for | It is now |
 > |---|---|
-> | Items Overdue, Milestone Horizon | tick-box filters inside the **Task Tabular Report**, and on the **Gantt Schedule View** header (reached from the Main Menu, not the Report Menu) |
+> | Items Overdue, Milestone Horizon | **Quick finds** in the **General Tabular View**, and tick boxes on the **Gantt Schedule View** header (reached from the Main Menu, not the Report Menu) |
+> | Drilldown from Portfolio, Task Tabular Report | the **General Tabular View**: rows sit under their parent, and the **Down to** list sets how deep it goes |
+> | Baseline Variance | the **General Tabular View** with the column set **Variance Columns Standard** |
+> | Tabular Analysis, Analysis Cards (Costbars) | one link, **PPM Analysis**, with a Table / Cards switch. See the [Costbars User Guide](https://help.timebars.com/costbars-user-guide#ppm-analysis-table-and-cards) |
 > | Project Charter, Project Assessment | embedded on Project cards in **Detail Cards** |
 > | Portfolio Status and Balancing Report | its own item under **PPM**, on the menu of a Portfolio bar, and a tab per portfolio in **Portfolio Detail Report** |
 > | Editable Grids / Data Management Grids | **removed** — each store now has its own report, see *Configuration reports* below |
@@ -4268,21 +4269,22 @@ to the Timebars Cloud Dashboard with one click.
 #### General Reports
 
 **General Tabular View**
-- Comprehensive data table displaying all projects, tasks, milestones, and allocations
-- Powerful search, filter, and sort capabilities across all fields
-- Opens with 12 **Main Columns** that fit a screen. Pick another set in **Columns** above the table; the app remembers it in this browser, and **Reset Filters** goes back to Main Columns
-- Column sets include:
-  - Default Fields: Essential project information
-  - Common Fields: Frequently accessed metadata
-  - Notes & Descriptions: Detailed project narratives
-  - Allocation Fields: Resource assignment details
-  - KPI Fields: Key performance indicators
-  - Variance Fields: Baseline comparison metrics
-  - Investment Fields: Strategic alignment (Costbars)
-  - Project Charter Fields: Comprehensive investment analysis
-- Export to Excel/CSV with one click
-- Color-coded rows by type (Portfolio, Project, Task, Milestone)
-- Click any row to open the edit form
+
+One table with every level, from portfolio to allocation. You set it up yourself and it stays that way in this browser.
+
+- **Columns**: pick a column set. It opens with 12 **Main Columns** that fit a screen; others cover the schedule, notes, KPIs, risks and issues, investment, charter and **variance against the baseline**
+- **Column set** menu: save your own set, rename it, make it the default, or move sets to another browser with Export and Import
+- **Configure**: choose fields and headings, make calculated fields, set the limits for the health colours, and set up groupings
+- Drag a heading to move a column, drag its edge to change the width, and use its menu to sort, group or freeze
+- **Down to**: how deep the table goes. Close or open a row with the arrow beside its name
+- **Finds**: a box above every column. Type words, `=`, `!=`, `<`, `>`, `a..b`, `blank` or `!blank`, or tick values in its list. Finds on several columns work together. **Find** opens them all in a panel, and can find in a field that is not shown
+- **Quick finds**: overdue at the report date, late or slipping, milestones in the next 30 days, milestones from 14 days ago, red cost, and risks, issues and change requests
+- **Fields from the project**: Product, Phase, Category, Department, Stage and Priority can be added as *(project)* columns, so a task shows its project's value
+- Click a cell to edit it. The two icons at the start of a row open the Core Form and the Cost and Hours form
+- **Print** and **CSV** give every row that was found, with the columns shown
+- There are no totals in this table
+
+Column sets and other settings are kept in this browser. Full Backup does not hold them, so use Export and Import.
 
 **General Card View**
 - Visual card layout showing projects and tasks
@@ -4298,14 +4300,6 @@ to the Timebars Cloud Dashboard with one click.
 - Copy and paste into markdown editors for sharing
 - Export as documentation for project charters or scope baselines
 
-**All Drilldown (Portfolio Hierarchy)**
-- Interactive 5-tier hierarchy visualization
-- Shows complete structure: Portfolio → Program → Project → Task/Milestone → Allocation
-- Collapse and expand any level to focus on specific areas
-- Color-coded levels for instant recognition
-- Validates parent-child relationships and identifies orphaned items
-- Export hierarchy as diagrams (Mermaid or GraphViz formats)
-
 #### PPM Reports
 
 **Portfolio Status and Balancing Report** (Costbars)
@@ -4313,28 +4307,19 @@ to the Timebars Cloud Dashboard with one click.
 - From the Report Menu it opens on the first portfolio in the hierarchy; pick another one at the top
 - From the menu of a Portfolio bar (right-click) it opens on that portfolio
 
-**PPM Tabular Report**
-- Strategic portfolio analysis with dual scoring dimensions
-- **Strategic Value (SV) Score**: Alignment with organizational objectives
-- **Ability to Execute (AE) Score**: Resource availability and capability
-- **Final Decision Score**: Weighted combination for prioritization
-- Weekly resource demand grid (32 weeks visibility)
-- Investment category, objective, strategy, and initiative fields
-- System-generated decision notes
-- Search and filter by project selection criteria
-- Export for portfolio review meetings
+**Projects by Portfolio**
+- Portfolios and their projects in the same table as the General Tabular View, opening with the column set **PPM Standard**
+- **Quick finds** for project selection: the four areas of the bubble chart, strong but not selected, selected with a low score, in flight but misaligned, waiting for a decision, and more
+- Every column set can be used here
+
+**PPM Analysis** (Costbars)
+- The same table, opened from the PPM Analysis Actions Menu, with a switch to cards. See the [Costbars User Guide](https://help.timebars.com/costbars-user-guide#ppm-analysis-table-and-cards)
 
 **PPM Cards Report**
 - Card-based view of portfolio projects with visual indicators
 - Expandable tabs for Benefits, Impact Analysis, and Notes
 - Health dashboard with 7 dimensions
 - Filter by investment category, status, priority
-
-**Drilldown from Portfolio**
-- Portfolio report with color hierarchy showing all levels
-- Visual representation of portfolio structure
-- Click to drill down into specific portfolios or programs
-- Shows relationships between portfolios, programs, and projects
 
 **PPM Stop Light Report**
 - Visual health dashboard with color-coded status indicators
@@ -4366,31 +4351,11 @@ to the Timebars Cloud Dashboard with one click.
 - Real-time health monitoring
 - Color-coded cards by project status
 
-**All Tabular**
-- One large table showing all columns and all rows available
-- Complete dataset with every field in the system
-- Advanced filtering across 100+ fields
-- Export entire dataset to Excel or CSV
-- Useful for comprehensive data analysis
-
 **Project Stop Light Report**
 - Individual project health metrics with color indicators
 - Drill-down into specific performance areas
 - Track trends over time
 - Early warning system for project issues
-
-**Baseline Variance Report**
-- Compare actual performance against approved baselines
-- Variance calculations for:
-  - Start Date Variance (days early/late)
-  - Finish Date Variance (days early/late)
-  - Duration Variance (work days)
-  - Work Variance (hours)
-  - Cost Variance (budget units)
-- Advanced filtering with operators (>, <, =, >=, <=)
-- Filter by hierarchy level (L1-L5)
-- Type, status, priority, owner filters
-- Earned value analysis support
 
 **Project Charter Document**
 - Comprehensive investment analysis report
@@ -4405,42 +4370,22 @@ to the Timebars Cloud Dashboard with one click.
 
 #### Task Reports
 
-The Task menu holds two reports over the same data. The **Task Tabular Report**
-is a table; the **Gantt Report** is the same table with a timescale beside it.
+**Overdue and Milestone Horizon on the Gantt Schedule View**
 
-**Task Tabular Report**
-- Every Task, Milestone and Gate across the whole hierarchy in one table
-- Free text name search, plus picklist filters for Status, PM, Owner, State,
-  Portfolio (L1) and Project (L2)
-- **L3 / L4 / L5 tick boxes** decide how deep the table goes. L1 Portfolio and
-  L2 Project rows are always shown; the three lower levels are opt-out
-- Column-set picker — Default, Schedule Standard, Schedule Advanced, Notes,
-  Variance, Risks & Issues, All Columns
-- **Inline editing** — click a cell and type; picklist cells open a picker and
-  save on the tap (see *Direct Editing* below)
-- Two override tick boxes replace the retired *Items Overdue* and
-  *Milestone Horizon* reports (see below)
-
-**Overdue and Milestone Horizon (the two override tick boxes)**
-
-These sit above the table on the Task Tabular Report, and on the header of the
-**Gantt Schedule View** (Main Menu). They are *overrides*: while one is ticked it
-replaces the L3/L4/L5 level filtering with its own result set. They are mutually
-exclusive — ticking one clears the other — and touching any level tick box
-clears both and returns you to the normal view.
+These two tick boxes are on the header of the **Gantt Schedule View** (Main Menu). They are *overrides*: while one
+is ticked it replaces the L3/L4/L5 level filtering with its own result set. Ticking one clears the other, and touching
+any level tick box clears both and returns you to the normal view. In the General Tabular View, use **Quick finds**.
 
 | Tick box | What it shows |
 |---|---|
 | **Overdue** | Tasks **and** Milestones that are late — planned start *or* planned finish is in the past — **and** are still missing an actual start or an actual finish. A bar that is genuinely finished on time never appears |
-| **Milestone Horizon** | Milestones. On the Task Tabular Report this is *every* Milestone. On the Gantt Schedule View it is limited to a recent horizon — nothing whose start or finish is more than **14 days in the past** — so the list stays focused on what is coming up or has only just passed |
+| **Milestone Horizon** | Milestones, except those whose start or finish is more than **14 days in the past**, so the list stays focused on what is coming up or has only just passed |
 
-Ticking **Overdue** on the Gantt Schedule View also switches the columns to the
-variance set, because the question you are about to ask is "by how much?".
-Un-ticking it puts the default columns back.
+Ticking **Overdue** also switches the columns to the variance set, because the question you are about to ask is "by how
+much?". Un-ticking it puts the default columns back.
 
-While either override is on, rows are banded by real hierarchy — Portfolio,
-Project and, where one genuinely exists, Sub-Project — so a long overdue list
-still reads as "whose is this?". A Task or Milestone with no Sub-Project sits
+While either override is on, rows are banded by real hierarchy — Portfolio, Project and, where one genuinely exists,
+Sub-Project — so a long overdue list still reads as "whose is this?". A Task or Milestone with no Sub-Project sits
 directly under its Project band, and empty levels produce no placeholder band.
 
 **Gantt Report**
@@ -4471,8 +4416,8 @@ you see in the table is what you see on the timescale.
   sorts the tasks *inside* each band rather than the whole list
 
 > The Overdue and Milestone Horizon tick boxes are deliberately **not** on the
-> Gantt Report — they live on the Task Tabular Report and the Gantt Schedule
-> View. The Gantt Report's job is the grouped structural view.
+> Gantt Report — they live on the Gantt Schedule View, and as Quick finds in
+> the General Tabular View. The Gantt Report's job is the grouped structural view.
 
 #### Grouping the Gantt Report
 
@@ -4775,7 +4720,7 @@ Not every grid is editable, and the difference is deliberate.
 
 | Report | Editing |
 |---|---|
-| Schedule and metadata reports — General Tabular View, Task Tabular, Gantt Report, Detail Cards | **inline** — click a cell and type; picklist cells open a picker |
+| Schedule and metadata reports — General Tabular View, PPM Analysis, Gantt Report, Detail Cards | **inline** — click a cell and type; picklist cells open a picker |
 | Shared Resource Pool | inline, plus a full edit form |
 | Picklist Values, Fields Values, Schema Values, CoreReport Values | **read-only in the grid**; the grid finds the row, the form edits it |
 

@@ -922,7 +922,7 @@ approved"*, *"which baselines does this project have"*, *"make BL02 the active b
 
 ### Reports
 
-The **Baseline Variance** report (Report Menu) shows the variance columns plus Overall Health and Status
+In the **General Tabular View** (Report Menu > Project), the column set **Variance Columns Standard** shows the variance columns plus Overall Health and Status
 as they were at baseline time (`BL Overall Health`, `BL Status`, `BL Sch. Status`) next to
 their values now, and `BL Taken On` and `BL Note`.
 

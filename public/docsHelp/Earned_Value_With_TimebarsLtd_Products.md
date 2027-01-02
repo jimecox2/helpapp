@@ -427,10 +427,10 @@ If you need AC **booked** from timesheets or an accounting system, keep cost and
 
 | Report | Use in the cycle |
 |---|---|
-| **Baseline Variance** (Report Menu → Project) | Forecast against baseline per bar, with the health and status at baseline time and the baseline note |
+| **General Tabular View**, column set Variance Columns Standard (Report Menu → Project) | Forecast against baseline per bar, with the health and status at baseline time and the baseline note |
 | **Critical Path Analysis** | Is the slip on the critical path? Float against the Project Finish milestone |
 | **Weekly Status** | Drafts the executive summary and status summary from the data |
-| **Task Tabular / Gantt**, with Items Overdue and Milestone Horizon filters | What is late now and what is due next |
+| **General Tabular View**, Quick finds for overdue bars and coming milestones | What is late now and what is due next |
 | **Resource Usage** and the Supply and Demand grids | Whether the plan to recover is resourced |
 | **Earned Value** (Timebars Cloud) | The trend: S curve, indices, Earned Schedule forecast |
 
@@ -767,7 +767,7 @@ Yes. The Excel trend workbook is built for it: one row per bar or Project per re
 - [Cloud Publishing Guide – Project Trends](Common_07_Cloud_Publishing_Guide.md#14-project-trends) and [Earned Value Report](Common_07_Cloud_Publishing_Guide.md#earned-value-report): every screen and rule in detail
 - [Data Model and Scheduling Engine Guide](Common_03_Data_Model_and_Scheduling_Engine_Guide.md): the engine, rollups, health automation and baselines
 - [Risks, Issues & Change Requests User Guide](Common_05_Risks_Issues_Change_Requests_User_Guide.md): the change process
-- [Forms, Reports and Graphs Guide](Common_05_Forms_Reports_And_Graphs_Guide.md): Baseline Variance and the other reports
+- [Forms, Reports and Graphs Guide](Common_05_Forms_Reports_And_Graphs_Guide.md): The General Tabular View with the variance columns, and the other reports
 - [AI Guide](Common_14_AI_Guide.md#part-1-ai-do): status updates in plain words
 - [Agilebars User Guide](Agilebars_User_Guide.md), [Timebars User Guide](Timebars_User_Guide.md), [Costbars User Guide](Costbars_User_Guide.md)
 
